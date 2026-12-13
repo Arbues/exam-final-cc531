@@ -1,0 +1,5 @@
+consulta,modelo,tipo,entorno,tiempo_seg,filas_train,filas_test,accuracy,precision,recall,f1,rmse,mse,mae,r2
+Q1,MLP,regresion,cluster,57.48,94135,40471,,,,,3.250980,10.568872,2.381214,0.221405
+Q2,SVM,regresion,cluster,44.79,94130,40476,,,,,3.210503,10.307332,1.259755,-0.067080
+Q3,RandomForest,clasificacion,cluster,332.01,94097,40509,0.673702,0.672543,0.673702,0.660890,,,,
+Q4,KNN,clasificacion,cluster,59.62,10000,1000,0.453000,0.404029,0.453000,0.403541,,,,

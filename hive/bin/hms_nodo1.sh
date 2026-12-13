@@ -5,18 +5,17 @@
 #
 # Comparte los binarios de Hive y la instancia PostgreSQL user-space de
 # hive/bin/hms.sh (hive/pgsql, 127.0.0.1:5433), pero con:
-#   - OTRA base de datos del metastore: metastore_nodo1
+#   - OTRA base de datos del metastore: metastore_nodo1 (catálogo independiente)
 #   - OTRA configuración (hive/conf_nodo1/hive-site.xml), para no tocar la del
 #     metastore del clúster
-#   - OTRO socket de escucha: 127.0.2.11:9083 (el del clúster sigue en
-#     0.0.0.0:9083; dos procesos no pueden atar la misma dirección:puerto)
+#   - OTRO socket de escucha: 0.0.0.0:9084, publicado como thrift://nodo1:9084
 #
-# CÓMO se ata el thrift a 127.0.2.11: Hive 3.1.3 NO tiene la propiedad
-# metastore.thrift.bind.host (llegó en Hive 4.x): HiveMetaStore.startMetaStore
-# crea el socket con SecurityUtils.getServerSocket("0.0.0.0", port) de forma
-# fija cuando no hay Kerberos. Por eso el JVM escucha en 9084 (0.0.0.0) y
-# thrift_proxy.py publica 127.0.2.11:9083 -> 127.0.0.1:9084, dejando las dos
-# escuchas independientes: 0.0.0.0:9083 (clúster) y 127.0.2.11:9083 (nodo1).
+# POR QUÉ 9084 Y NO 9083: Hive 3.1.3 no tiene la propiedad
+# metastore.thrift.bind.host (se añadió en 4.x); HiveMetaStore.startMetaStore
+# ata el socket con SecurityUtils.getServerSocket("0.0.0.0", port) de forma
+# fija cuando no hay Kerberos. Y Linux no permite atar 127.0.2.11:9083 con otro
+# proceso ya escuchando en 0.0.0.0:9083 (el metastore del clúster): da
+# "BindException: Address already in use". Por eso el nodo único usa 9084.
 #
 #   hms_nodo1.sh init    crea la base metastore_nodo1, escribe hive-site.xml y
 #                        crea el esquema con schematool (idempotente).
@@ -41,21 +40,16 @@ HIVE_HOME="$HIVE_DIR/apache-hive-${HIVE_VERSION}-bin"
 CONF_NODO1="$HIVE_DIR/conf_nodo1"
 
 PGSQL_DIR="$HIVE_DIR/pgsql"
-PGDATA="$HIVE_DIR/pgdata"
 PGPORT=5433
 PGUSER="hive"
 PGDB="metastore_nodo1"
 
-# endpoint publicado del thrift de nodo1 (IP del nodo único, no 0.0.0.0)
+# Endpoint del metastore del nodo único. El cliente (Spark del nodo1) lo usa
+# como thrift://nodo1:9084 (= 127.0.2.11:9084 dentro del /etc/hosts del nodo).
 HMS_BIND="127.0.2.11"
-HMS_PORT=9083
-# puerto real del JVM del metastore (Hive 3.1.3 ata 0.0.0.0 y 9083 ya está
-# ocupado por el metastore del clúster; el proxy publica 9083 en 127.0.2.11)
-HMS_PORT_JVM=9084
+HMS_PORT=9084
 HMS_LOG="$LOGS/metastore_nodo1.log"
 HMS_PID="$LOGS/metastore_nodo1.pid"
-PROXY_LOG="$LOGS/thrift_proxy.log"
-PROXY_PID="$LOGS/thrift_proxy.pid"
 HMS_MARCA="-Dmm.hms=nodo1"          # marca en la línea de comandos del proceso
 # el metastore corre fuera del namespace del nodo único y no resuelve el
 # hostname 'nodo1': se usa la IP del NameNode, igual que hace el ELT del clúster
@@ -136,13 +130,11 @@ escribir_hive_site() {
   <property><name>metastore.schema.verification</name><value>true</value></property>
   <property><name>metastore.schema.verification.record.version</name><value>false</value></property>
 
-  <!-- 3. thrift atado SOLO a la IP del nodo único: 0.0.0.0:9083 ya está
-          ocupado por el metastore del clúster -->
-  <!-- el JVM del metastore escucha en el puerto interno 9084; el endpoint
-       publicado a los clientes es 127.0.2.11:9083 (thrift_proxy.py) -->
+  <!-- 3. thrift: puerto propio (9083 lo ocupa el metastore del clúster; Hive
+          3.1.3 no permite fijar la IP de escucha) -->
   <property><name>hive.metastore.uris</name><value>thrift://$HMS_BIND:$HMS_PORT</value></property>
-  <property><name>hive.metastore.port</name><value>$HMS_PORT_JVM</value></property>
-  <property><name>metastore.thrift.port</name><value>$HMS_PORT_JVM</value></property>
+  <property><name>hive.metastore.port</name><value>$HMS_PORT</value></property>
+  <property><name>metastore.thrift.port</name><value>$HMS_PORT</value></property>
 
   <!-- 4. warehouse: HDFS del propio nodo único -->
   <property><name>metastore.warehouse.dir</name><value>$WAREHOUSE_URI</value></property>
@@ -171,64 +163,37 @@ init_esquema() {
   fi
 }
 
-# ss muestra el bind comodín como '*:puerto' o '[::]:puerto' y el de una IP
-# concreta como 'ip:puerto'
-# el JVM del metastore ata comodín (Hive 3.1.3 lo fuerza): vale cualquier variante
-jvm_arrancado() {
+# ss muestra el bind comodín como '*:puerto' o '[::]:puerto'
+hms_arrancado() {
   ss -lntH 2>/dev/null | awk '{print $4}' \
-    | grep -qxE "(0\.0\.0\.0|\*|\[::\]):$HMS_PORT_JVM"
-}
-
-# el proxy debe estar EXACTAMENTE en 127.0.2.11:9083 (no vale el comodín: ese
-# es el metastore del clúster)
-proxy_arrancado() {
-  ss -lntH 2>/dev/null | awk '{print $4}' | grep -qx "127\.0\.2\.11:$HMS_PORT"
-}
-
-hms_arrancado() { jvm_arrancado && proxy_arrancado; }
-
-proxy_start() {
-  if proxy_arrancado; then log "el proxy ya publica $HMS_BIND:$HMS_PORT"; return 0; fi
-  setsid nohup python3 "$HIVE_DIR/bin/thrift_proxy.py" "$HMS_BIND" "$HMS_PORT" \
-      127.0.0.1 "$HMS_PORT_JVM" >>"$PROXY_LOG" 2>&1 < /dev/null &
-  echo $! > "$PROXY_PID"
-  for _ in $(seq 1 20); do
-    if proxy_arrancado; then log "proxy thrift publicando $HMS_BIND:$HMS_PORT -> 127.0.0.1:$HMS_PORT_JVM"; return 0; fi
-    sleep 1
-  done
-  tail -20 "$PROXY_LOG"; die "el proxy no abrió $HMS_BIND:$HMS_PORT"
-}
-
-jvm_start() {
-  if jvm_arrancado; then log "el JVM del metastore de nodo1 ya escucha en :$HMS_PORT_JVM"; return 0; fi
-  export HIVE_LOG_DIR="$LOGS"
-  : > "$HMS_LOG"
-  # setsid + nohup: sobrevive al cierre de la sesión (no hay systemd).
-  # -p 9084: puerto thrift interno. Hive 3.1.3 ata 0.0.0.0 de forma fija.
-  # $HMS_MARCA (-Dmm.hms=nodo1) identifica el proceso en pgrep.
-  setsid nohup "$HIVE_HOME/bin/hive" --service metastore -p "$HMS_PORT_JVM" \
-      >"$HMS_LOG" 2>&1 < /dev/null &
-  echo $! > "$HMS_PID"
-  for _ in $(seq 1 60); do
-    if jvm_arrancado; then log "JVM del metastore de nodo1 escuchando en :$HMS_PORT_JVM (pid $(cat "$HMS_PID"))"; return 0; fi
-    sleep 2
-  done
-  tail -40 "$HMS_LOG"; die "el JVM del metastore de nodo1 no abrió el puerto $HMS_PORT_JVM"
+    | grep -qxE "(0\.0\.0\.0|\*|\[::\]):$HMS_PORT"
 }
 
 hms_start() {
+  if hms_arrancado; then log "el metastore de nodo1 ya escucha en :$HMS_PORT"; return 0; fi
   pg_arrancada || die "PostgreSQL detenido: arranca primero hive/bin/hms.sh start"
   crear_base; escribir_hive_site; init_esquema
-  jvm_start
-  proxy_start
-  log "Hive Metastore de nodo1 disponible en thrift://$HMS_BIND:$HMS_PORT"
+  export HIVE_LOG_DIR="$LOGS"
+  : > "$HMS_LOG"
+  # setsid + nohup: sobrevive al cierre de la sesión (no hay systemd).
+  # -p 9084: puerto thrift del nodo único. $HMS_MARCA (-Dmm.hms=nodo1)
+  # identifica el proceso en pgrep sin confundirlo con el del clúster.
+  setsid nohup "$HIVE_HOME/bin/hive" --service metastore -p "$HMS_PORT" \
+      >"$HMS_LOG" 2>&1 < /dev/null &
+  echo $! > "$HMS_PID"
+  for _ in $(seq 1 60); do
+    if hms_arrancado; then
+      log "Hive Metastore de nodo1 escuchando en :$HMS_PORT (pid $(cat "$HMS_PID"))"
+      return 0
+    fi
+    sleep 2
+  done
+  tail -40 "$HMS_LOG"; die "el metastore de nodo1 no abrió el puerto $HMS_PORT"
 }
 
 hms_stop() {
   local pids=""
-  [[ -s "$PROXY_PID" ]] && pids="$pids $(cat "$PROXY_PID")"
-  pids="$pids $(pgrep -f 'thrift_proxy.py 127.0.2.11' || true)"
-  [[ -s "$HMS_PID" ]] && pids="$pids $(cat "$HMS_PID")"
+  [[ -s "$HMS_PID" ]] && pids="$(cat "$HMS_PID")"
   pids="$pids $(pgrep -f 'mm.hms=nodo1' || true)"
   pids="$(echo "$pids" | tr ' ' '\n' | sort -u | grep -E '^[0-9]+$' || true)"
   if [[ -n "$pids" ]]; then
@@ -239,13 +204,13 @@ hms_stop() {
   else
     log "el metastore de nodo1 no estaba corriendo"
   fi
-  rm -f "$HMS_PID" "$PROXY_PID"
+  rm -f "$HMS_PID"
 }
 
 verificar() {
   local out="$EVIDENCIAS/21_metastore_nodo1.txt"
   preparar_entorno
-  hms_arrancado || die "el metastore de nodo1 no escucha en $HMS_BIND:$HMS_PORT; ejecuta '$0 start'"
+  hms_arrancado || die "el metastore de nodo1 no escucha en :$HMS_PORT; ejecuta '$0 start'"
   {
     echo "=============================================================="
     echo " HIVE METASTORE DEL NODO ÚNICO (nodo1) — examen final CC531"
@@ -255,16 +220,14 @@ verificar() {
     echo "--- 1. configuración ---------------------------------------------"
     echo "HIVE_CONF_DIR : $CONF_NODO1/hive-site.xml"
     echo "base metastore: $PGDB @ 127.0.0.1:$PGPORT (instancia compartida con el clúster)"
-    echo "thrift        : $HMS_BIND:$HMS_PORT  (JVM en :$HMS_PORT_JVM + proxy TCP)"
+    echo "thrift        : 0.0.0.0:$HMS_PORT   (publicado como thrift://nodo1:$HMS_PORT)"
     echo "warehouse     : $WAREHOUSE_URI"
     echo
-    echo "--- 2. las dos escuchas en 9083 (clúster + nodo1) ----------------"
+    echo "--- 2. dos metastores independientes escuchando -------------------"
     ss -lntp 2>/dev/null | grep -E ':(9083|9084) ' || true
     echo
-    echo "--- 3. procesos metastore (JVM, proxy y referencia del clúster) ---"
+    echo "--- 3. procesos metastore (nodo1 y clúster) -----------------------"
     pgrep -af 'org.apache.hadoop.hive.metastore.HiveMetaStore' | sed 's/ -cp .*//' | cut -c1-150
-    echo "--- proxy -------------------------------------------------------"
-    pgrep -af 'thrift_proxy.py' | cut -c1-150
     echo
     echo "--- 4. esquema en PostgreSQL (schematool -info, base $PGDB) -------"
     cat "$LOGS/schematool-info.log"
@@ -290,8 +253,7 @@ case "${1:-}" in
   stop)   preparar_entorno; hms_stop ;;
   status) preparar_entorno
           pg_arrancada && echo "PostgreSQL   : arriba (127.0.0.1:$PGPORT)" || echo "PostgreSQL   : detenido"
-          jvm_arrancado && echo "Metastore n1 : JVM escuchando :$HMS_PORT_JVM" || echo "Metastore n1 : JVM detenido"
-          proxy_arrancado && echo "Proxy thrift : $HMS_BIND:$HMS_PORT" || echo "Proxy thrift : detenido"
+          hms_arrancado && echo "Metastore n1 : escuchando :$HMS_PORT" || echo "Metastore n1 : detenido"
           ss -lnt 2>/dev/null | grep -E ':(9083|9084) ' || true
           if esquema_iniciado; then echo "Esquema      : inicializado en $PGDB"
           else echo "Esquema      : no inicializado (ejecuta: $0 init)"; fi ;;

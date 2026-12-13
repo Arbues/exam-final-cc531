@@ -1,0 +1,12 @@
+{"metrica":"entorno","valor":"cluster"}
+{"metrica":"modelo","valor":"KNN_clasificacion"}
+{"metrica":"filas_total","valor":"134606"}
+{"metrica":"filas_train","valor":"10000"}
+{"metrica":"filas_test","valor":"1000"}
+{"metrica":"k","valor":"5"}
+{"metrica":"accuracy","valor":"0.453000"}
+{"metrica":"precision","valor":"0.404029"}
+{"metrica":"recall","valor":"0.453000"}
+{"metrica":"f1","valor":"0.403541"}
+{"metrica":"tiempo_seg","valor":"59.62"}
+{"metrica":"curva","valor":"1:0.4000,3:0.4270,5:0.4530,7:0.4400,9:0.4550"}

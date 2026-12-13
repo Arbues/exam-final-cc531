@@ -32,7 +32,7 @@ HMS_URI="thrift://master:9083"
 NU_IP="127.0.2.11"
 NU_URI="hdfs://nodo1:9000"
 NU_SPARK_URI="spark://nodo1:7077"
-NU_HMS_URI="thrift://nodo1:9083"
+NU_HMS_URI="thrift://nodo1:9084"   # 9083 lo ocupa el metastore del clúster (Hive 3.1.3 ata 0.0.0.0)
 
 # --- utilidades ---------------------------------------------------------------
 nodo_ip()  { local n="$1"; for f in "${NODOS[@]}"; do IFS='|' read -r nn ip _ <<<"$f"; [[ "$nn" == "$n" ]] && { echo "$ip"; return 0; }; done; return 1; }
