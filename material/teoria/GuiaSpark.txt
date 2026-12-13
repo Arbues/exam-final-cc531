@@ -1,0 +1,316 @@
+GuiaSpark.md                                                                                                    2026-12-05
+
+
+
+
+    Guía de Instalación de Spark
+    A continuación se expone como instalar Spark 3.5.8 en un cluster corriendo Hadoop 3.3.6 para el curso de
+    Análisis de Macrodatos.
+
+
+    Requisitos
+               VirtualBox instalado
+               Cluster de Hadoop instalado y configurado. (Guía anterior)
+
+
+    Paso 0: Recomendaciones previas
+    Snapshots en VirtualBox
+
+    Para evitar problemas irreparables al instalar y configurar Spark, recomiendo crear un snapshot de tus
+    maquinas virtuales en VirtualBox. De ese modo puedes empezar desde cero cuantas veces necesites.
+
+         1. Selecciona una máquina virtual. En el panel derecho, selecciona la pestaña Instantáneas.
+         2. En el lado inferior del panel derecho, ingresa un nombre para la instantánea y haz clic en Tomar.
+         3. Tendrás un nuevo snapshot guardado. Si en algun momento tienes que empezar de cero, selecciona
+               esa instantánea y haz clic en Restaurar en la barra superior de VirtualBox.
+
+    Almacenamiento de Ubuntu Server
+
+    Además, por defecto, al instalar Ubuntu Server en las máquinas virtuales el sistema operativo no ocupa todo
+    el espacio que tiene disponible. En esta parte del curso el almacenamiento por defecto que ocupa empieza a
+    ser insuficiente, por lo que te recomiendo obligar a Ubuntu Server a que ocupe todo el disco. Solo tienes que
+    ejecutar este comando en cada uno de tus nodos:
+
+
+
+         sudo lvextend -l +100%FREE /dev/mapper/ubuntu--vg-ubuntu--lv --resizefs
+
+
+
+    Ampliar el espacio temporal para Spark
+
+    Por defecto, Spark intenta descomprimir sus librerías internas en el directorio /tmp del sistema. A veces este
+    espacio suele ser muy pequeño y provoca errores. Para evitar contratiempos, hay que crear una carpeta
+    temporal especifica para Spark que luego incluiremos en los archivos de configuración para que pueda usarla.
+    En cada nodo, ejecutamos:
+
+
+
+         mkdir -p $HOME/spark-tmp
+
+
+
+    Paso 1: Descargar Spark
+    En el nodo MASTER, ejecuta lo siguiente:
+
+
+
+                                                               1/5
+GuiaSpark.md                                                                              2026-12-05
+
+
+
+
+         # Descargar Spark en carpeta temporal
+         cd /tmp
+         wget https://archive.apache.org/dist/spark/spark-3.5.8/spark-3.5.8-bin-hadoop3.tgz
+
+         # Extraer el contenido en la carpeta /opt
+         sudo tar -xvf /tmp/spark-3.5.8-bin-hadoop3.tgz -C /opt/
+
+         # Renombra la carpeta para facilitar el tipeo y que se vea mas limpio
+         sudo mv /opt/spark-3.5.8-bin-hadoop3 /opt/spark
+
+         # Dar los permisos necesarios para ejecutar Spark
+         sudo chown -R $USER:$USER /opt/spark
+
+
+
+    Paso 2: Configurar variables de entorno
+    En el nodo MASTER, abre las variables de entorno con:
+
+
+
+         nano ~/.bashrc
+
+
+
+    Dentro de este archivo, agrega al final:
+
+
+
+         # [...]
+         export SPARK_HOME=/opt/spark
+         export HADOOP_CONF_DIR=$HADOOP_HOME/etc/hadoop
+         export YARN_CONF_DIR=$HADOOP_HOME/etc/hadoop
+         export SPARK_LOCAL_DIRS=$HOME/spark-tmp
+         export PATH=$PATH:$SPARK_HOME/bin:$SPARK_HOME/sbin
+
+
+
+    Carga los cambios con:
+
+
+
+         source ~/.bashrc
+
+
+
+    Y finalmente, comprueba que Spark funciona utilizando:
+
+
+
+         spark-shell --version
+
+
+
+    Paso 3: Modificar spark-env.sh
+    En el nodo MASTER ejecutar:
+
+
+
+
+                                                       2/5
+GuiaSpark.md                                                                                                 2026-12-05
+
+
+
+
+         cd /opt/spark/conf
+
+         # Copiamos el template que viene en Spark por defecto
+         cp spark-env.sh.template spark-env.sh
+         nano spark-env.sh
+
+
+
+    En el nuevo archivo spark-env.sh, escribimos al final:
+
+
+
+         export JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64 # MODIFICA Si usas otra
+         version de Java
+         export HADOOP_CONF_DIR=$HADOOP_HOME/etc/hadoop
+         export YARN_CONF_DIR=$HADOOP_HOME/etc/hadoop
+
+
+
+    Paso 4: Modificar spark-defaults.conf
+    De igual manera al paso anterior, en el nodo MASTER ejecutar:
+
+
+
+         cp spark-defaults.conf.template spark-defaults.conf
+         nano spark-defaults.conf
+
+
+
+    Al final de este archivo, agregar:
+
+
+
+         spark.master yarn
+         spark.submit.deployMode client
+         spark.eventLog.enabled true
+         spark.eventLog.dir hdfs:///spark-logs
+         spark.history.fs.logDirectory hdfs:///spark-logs
+         spark.local.dir $HOME/spark-tmp
+         spark.yarn.jars local:/opt/spark/jars/*
+         spark.hadoop.validateOutputSpecs false
+
+
+
+    Paso 5: Crear carpeta de logs para Spark
+    Primero, asegurarse que Hadoop este corriendo:
+
+
+
+         start-dfs.sh
+         start-yarn.sh
+
+
+
+    Una vez este corriendo el cluster, creamos la carpeta donde se guardarán los logs de Spark, y le damos los
+    permisos correspondientes:
+
+
+
+                                                         3/5
+GuiaSpark.md                                                                                                  2026-12-05
+
+
+
+
+         hdfs dfs -mkdir /spark-logs
+         hdfs dfs -chmod 777 /spark-logs
+
+
+
+    Paso 6: Sincronización con los workers
+    Una vez instalado y configurado Spark en el nodo MASTER, podemos pasar esta instalación a los WORKERS.
+    Por cada worker, debes hacer desde el nodo MASTER:
+
+
+
+         scp -r /opt/spark hadoop@worker1:/tmp/
+         scp ~/.bashrc hadoop@worker1:~/.bashrc
+
+
+
+    Paso 7: Configuración adicional en workers
+    Ahora solo falta cargar algunas configuraciones. Para esto, en cada nodo WORKER se debe hacer lo siguiente:
+
+
+
+         # 1. Mover los archivos transferidos a la carpeta /opt/
+         sudo mv /tmp/spark /opt/spark
+
+         # 2. Asignar permisos
+         sudo chown -R $USER:$USER /opt/spark
+
+         # 3. Cargar los cambios hechos en las variables de entorno
+         source ~/.bashrc
+
+
+
+    Paso 8: Demo con Scala: Conteo de errores
+    Para verificar que el cluster funcione correctamente, podemos ejecutar una tarea sencilla: contar el número de
+    veces que ocurre un ERROR leyendo un log de prueba.
+
+
+
+         # Construimos el log de prueba
+         echo "INFO: System boot up successful" > /tmp/dummy.log
+         echo "ERROR: Database connection failed" >> /tmp/dummy.log
+         echo "WARN: High CPU utilization detected" >> /tmp/dummy.log
+         echo "ERROR: Out of memory in container 3" >> /tmp/dummy.log
+         echo "INFO: Retrying connection..." >> /tmp/dummy.log
+         echo "ERROR: Authentication handshake timeout" >> /tmp/dummy.log
+
+         # Creamos una carpeta en HDFS y pasamos el archivo a este
+         hdfs dfs -mkdir /logs
+         hdfs dfs -put -f /tmp/dummy.log /logs/system_traffic.txt
+
+
+
+    Luego iniciamos una sesión interactiva de Scala utilizando:
+
+
+
+                                                          4/5
+GuiaSpark.md                                                                                                 2026-12-05
+
+
+
+
+         spark-shell --master yarn --deploy-mode client
+
+
+
+    Finalmente podemos ejecutar las siguientes funciones:
+
+
+
+         // Leer el log
+         val logFile = spark.read.textFile("hdfs:///logs/system_traffic.txt")
+
+         // Contar las veces que ocurrió un error
+         val errorCount = logFile.filter(line => line.contains("ERROR")).count()
+
+         // Imprimir el resultado
+         println(s"Errores detectados: $errorCount")
+
+
+
+    Paso 9: Demo con ML: Clustering con KMeans
+    Con problemas mas complejos es mucho mas ventajoso tener un archivo .scala para ejecutar, en lugar de
+    escribir cada expresión en el shell. Aquí un pequeño ejemplo de, a partir de un .csv se puede hacer un
+    clustering utilizando el algoritmo K-Means, ejecutando directamente un archivo .scala.
+
+    Por convenienvia, tanto el archivo .scala como .csv los bajamos directamente de un repositorio. Si quieres
+    ver más a detalle como funciona puedes revisar el codigo sin problemas
+
+    Para descargar los archivos desde github usando comandos:
+
+
+
+         # Para descargar el .csv
+         wget https://raw.githubusercontent.com/HectorBobbio/Ayudantia-Macrodatos-
+         2026I/refs/heads/main/points.csv -O /tmp/points.csv
+
+         # Para descargar el .scala
+         wget https://raw.githubusercontent.com/HectorBobbio/Ayudantia-Macrodatos-
+         2026I/refs/heads/main/kmeans_demo.scala -O /tmp/kmeans_demo.scala
+
+
+
+    Luego, debemos colocar el dataset en el hdfs.
+
+
+
+         hdfs dfs -mkdir -p /ejemplo-scala
+         hdfs dfs -put -f /tmp/points.csv /ejemplo-scala/points.csv
+
+
+
+    Finalmente, podemos ejecutar el script de la siguiente forma:
+
+
+
+         spark-shell --master yarn --deploy-mode client -i /tmp/kmeans_demo.scala
+
+
+
+
+                                                         5/5
+

@@ -1,0 +1,7 @@
+# Distribuciones y datos generados: se reproducen con bin/hms.sh init
+apache-hive-*-bin/
+pgsql/
+pgdata/
+logs/
+bin/classes/
+bin/ListMetastoreDbs.java

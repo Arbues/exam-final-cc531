@@ -1,0 +1,29 @@
+Proyecto Lake
+El desafío del Almacenamiento de Datos
+Data Lake Volumen
+Data Lake: Velocidad
+Data Lake: Variedad
+Credicorp
+Evaluación de la situación actual
+Metodología del proyecto Credicorp
+     Arquitectura Referencial
+
+
+
+Framework
+everis Big Data
+& Analitic
+Paso posteriores al Assessment (evaluación)
+Proyecto Data Lake MiBanco
+• Despliegue de la Arquitectura.
+• Modelo de Gestión Comercial.
+• Lead de Clientes Nuevos.
+• Enciclopedia de Variables.
+Ecosistema
+Rutas de Ejecución
+Modelo Unificado UDV
+CN1: Modelo Gestión Comercial
+CN2: Lead Clientes Nuevos
+CN3: Enciclopedia Variables
+Team Mi Banco
+

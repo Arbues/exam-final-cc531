@@ -1,0 +1,443 @@
+OLAP
+Arquitectura de un DWH
+  •   OLTP
+  •   Load Manager
+  •   DW Manager
+  •   Query Manager
+ARQUITECTURA DE UN DATA WAREHOUSING
+Arquitectura de un DWH
+                                         OLAP
+    Fuentes                              Server
+    externas         Adquisición                       Extracción de
+                                                                       OLAP
+                      de datos                             datos
+
+
+                                                                       Consultas/
+                                                         Consultas y   Reportes
+                       Integración       Datos           análisis de
+                        de Datos                           datos
+                                       Warehouse
+                                                                       Minería
+                                                                       de datos
+
+
+                                        Metadata
+
+
+          Fuentes                      Supervisión
+          internas                    Administración
+
+                                     Construcción y
+                                     mantenimiento
+Arquitectura
+
+
+
+
+• Los datos son extraídos desde aplicaciones, bases de datos, archivos, etc.
+• Los datos son integrados, transformados y limpiados, para ser cargados en el DW
+• La información del DW se estructura en cubos multidimensionales, los cuales preparan
+  esta información para responder a consultas dinámicas con una buena performance.
+• Los usuarios acceden a los cubos multidimensionales del DW utilizando herramientas de
+  consulta, exploración, análisis, reportes, etc.
+OLTP
+• OLTP (On Line Transaction Processing), información
+  transaccional generada por la empresa en su operación.
+
+• Diferentes formatos, procedencia, función, configuración.
+   • Archivos de textos.
+   • Hipertextos.
+   • Hojas de cálculos.
+   • Informes semanales, mensuales, anuales, etc.
+   • Bases de datos transaccionales.
+ETL
+  ETL (Extracción, Transformación y Carga).
+• Extracción. Desde los OLTP
+• Transformación. Manipulación, integración, solución de
+  inconsistencias.
+• Carga. Carga en el DWH
+ETL. Extracción
+• Extrae los datos relevantes desde diversas
+  fuentes OLTP.
+                                       Aplicaciones a
+            CRM       ERP       TXT      la medida      Otras
+
+• Procesamiento sin paralizar el OLTP, ni el DWH
+• Gestiona los metadatos del proceso ETL.
+• Facilita la integración de fuentes internas y externas.
+• Tablas auxiliares y temporales para cálculos intermedios.
+• El DWH se puebla desde estas tablas.
+ETL . Transformación
+                                             Archivos
+                                              planos
+                                                        BDR              ERP    CRM
+
+• Convierte datos inconsistentes en datos
+  compatibles y congruentes, para ser
+  cargados en el DW.                                           ETL
+
+   • Codificación.
+   • Medida de atributos.                      ETL        BD Temporal             ETL
+
+
+   • Convenciones de nombramiento.
+   • Fuentes múltiples.                                       Sistema
+                                                                                Evaluar
+                                                                               Calidad de
+                                                              Objetivo           datos
+
+
+
+
+• Limpieza de Datos (Data Cleaning).                                           Registros de
+                                                                                excepción
+
+   • Datos no existentes (missing values).
+   • Datos extremos (outliers)                                                 Corrección
+                                                                                de datos
+                                                                                 por el
+                                                                                usuario
+ETL . Transformación
+             Codificación.           Medida de atributos.
+
+
+
+
+     Convenciones de nombramiento.    Fuentes múltiples.
+ETL. Transformación
+Datos no existentes
+• El dato no existe por que:
+   • No fue registrado en el momento
+   • En la integración de BD una de
+     ellas no tiene esa columna
+
+
+Datos extremos
+• Se presenta por que:
+   • Caso excepcional
+   • Error de digitación.
+ETL. Carga
+• Carga el DWH con:
+  • Datos transformados que residen en
+    tablas temporales.
+  • Datos de OLTP que tienen
+    correspondencia directa.
+El proceso ETL
+
+
+
+• Extracción. Se extraen datos relevantes desde los OLTP y se depositan en tablas temporales.
+• Transformación. Se integran y transforman los datos en las tablas temporales para evitar
+  inconsistencias.
+• Carga. Se carga desde las tablas temporales al DHW.
+                                                                                Si existe
+                                                                                correspondencia
+                                                                                directa entre los
+                                                                                datos del OLTP y
+                                                                                del DWH, se
+                                                                                procede a la
+                                                                                carga.
+Tareas del ETL
+• Initial Load (Carga Inicial)
+    • Primera carga.
+    • Movimiento de gran cantidad de datos.
+    • Fuerte consumo de tiempo.
+• Incremental Load (Carga Incremental o actualización)
+    • Mantenimiento o refresco periódico (frecuencia de actualización)
+    • Movimiento de pocos datos (nuevos o modificados).
+    • Problema control de cambios (desde la fecha anterior)
+        •   Identificar las instancias de los OLTP involucradas.
+        •   Utilizar disparadores (triggers) en los OLTP.
+        •   Recurrir a marcas de tiempo (Time Stamp).
+        •   Comparar los datos existentes en los dos ambientes (OLTP y DW).
+• Full Load (Carga total)
+    • Si el control de cambios es complejo, cargar desde cero.
+Administración del DWH
+• Transforma los datos fuentes en un modelo dimensional.
+• Gestiona los datos mediante tablas de hechos y de dimensiones
+  (repositorio de datos)
+• Las tablas de hechos y dimensiones permiten crear cubos OLAP
+• Permite ejecutar sentencias MDX (Multidimensional Expressions).
+• Define las políticas de particionamiento de la tabla de hechos para
+  mejorar la eficiencia de las consultas.
+• Ejecuta copias de respaldo.
+Base de Datos Multidimensionales
+• Una BDMD se usa para crear aplicaciones OLAP.
+• Cada tabla almacena registros de la forma:
+                                    D1, D2, D3, … M1, M2, M3….
+• Cada tabla se relaciona a un hipercubo (o un cubo OLAP)
+
+
+
+
+              DBR                               BMDM             CUBO
+Base de Datos Multidimensionales
+                                                                        Fact Table
+• Cada tabla almacena registros de la forma:                            Time
+                            D1, D2, D3, … M1, M2, M3….                  Product
+                                                                        Customer
+                                                                        Employee
+• Di es una dimensión                                                   Total
+   • Describe un aspecto del negocio.                                   Quantity
+   • Define la organización lógica de los datos.                        Freight
+   • Provee un medio para analizar datos del negocio.                   Descount
+   • Permite filtrar y manipular los datos almacenados
+
+• Mi es una medida (hecho)
+   • Siempre son numéricas
+   • Cruzan todas las dimensiones en todos los niveles.
+   • Son indicadores sumarizados (sumas, promedios, mínimo, máximo, total, %)
+                                             Tabla de
+
+Modelos Multidimensionales                   hechos
+
+
+                                                           Tablas de
+                                                        dimensiones
+
+• Esquema en Estrella     Dimensiones
+
+
+  (Star Scheme).
+
+                                   Medidas
+
+
+
+
+• Esquema Copo de Nieve
+  (Snowflake Scheme).
+
+
+• Esquema Constelación
+  (Starflake Scheme).
+Esquema Estrella         Tabla de
+                          hechos
+
+
+
+
+                                     Tablas de
+                                    dimensiones
+     Dimensiones
+
+
+
+
+      Medidas o hechos
+Esquema Copo de Nieve
+Esquema Constelación
+Tabla de dimensiones
+• Definen la organización lógica de los datos.
+
+
+
+
+• Tiene una PK (única) y columnas de referencia:
+    •   Clave principal (PK) o identificador único.
+    •   Clave foráneas.
+    •   Datos de referencia primarios (identifican la dimensión)
+    •   Datos de referencia secundarios (complementan la descripción).
+
+
+• No siempre la PK del OLTP, corresponde con la PK de la tabla de dimensión relacionada (¿por
+  qué?)
+Tablas de Hechos                                                 Dimensiones
+
+
+
+• Las tablas de hechos contienen hechos.
+• Los hechos o medidas son los valores de datos que se
+  analizan (son numéricos).
+• La tabla de hechos tiene una clave primaria compuesta por
+  las claves primarias de las tablas de dimensiones
+  relacionadas a este.
+
+• Los hechos son aquellos datos que residen en una tabla de
+  hechos y que son utilizados para crear indicadores, a través
+  de sumarizaciones preestablecidas al momento de crear un       Medidas o
+  cubo multidimensional.                                          hechos
+Hechos o medidas
+• Las medidas representan los valores que son analizados:
+   • Cantidad de pacientes admitidos
+   • Llamadas efectuadas.
+   • ImporteTotal = precioProducto * cantidadVendida
+   • Rentabilidad = utilidad / PN
+   • CantidadVentas = cantidad
+   • PromedioGeneral = AVG(notasFinales)
+• Valores numéricos porque estos valores son las bases de las cuales el
+  usuario puede realizar cálculos.
+• Si la medida es no numérica debemos codificarla a un valor numérico y
+  cuando tengamos que exponerla decodificarla para mostrarla con el valor
+  original.
+Hechos o medidas
+• Características de las medidas:
+   • Deben ser numéricas.
+   • Cruzan todas las dimensiones en todos los niveles.
+• Las medidas pueden clasificarse en:
+   Naturales
+   • Estas formas de agregación pueden ser:
+   • Suma: es la operación que suma los valores de las columnas
+   • Cuenta: realiza un conteo de los valores
+   • Mínima: devuelve un valor mínimo
+   • Máxima: proporciona el mayor de los valores
+   • Cuenta de Distintos: cuenta los valores diferentes
+   Calculadas
+   • Cálculos Matemáticos
+   • Expresiones condicionales
+   • Alertas
+Cubos Multidimensionales o hipercubos
+• Representa o convierte datos planos que se encuentran en filas y columnas, en
+  una matriz de N dimensiones.
+• Los atributos existen a lo largo de varios ejes o dimensiones y la intersección de
+  ellas representa el valor que tomará el indicador.
+La idea de multidimensionalidad
+
+                          Region
+
+
+
+
+                          Sales                     granularity
+                  Year              Product
+                                    category
+        Quarter                                Product
+                                                type
+                                                         Product
+                    3 dimensiones
+El Cubo   Región
+
+              Mobiles   Fax     Standard
+                                                    Vaud
+
+                                                    Fribourg
+
+                                                    Neuchatel
+
+
+                                             1999      Tipo de
+                                                       Producto
+                                     1998
+
+                              1997
+
+   Año
+                    Ventas de telefonos Standard en 1997
+                    en la región Vaud
+
+
+                                                                  28
+Indicadores, Atributos y Jerarquías
+
+Los objetos a incluir en un cubo son:
+• Los indicadores, son sumarizaciones (suma, conteo, promedio, etc),
+  efectuadas sobre algún hecho. Dependen de los atributos/jerarquías que
+  se utilicen para analizarlos.
+
+• Los atributos, son criterios utilizados para analizar los indicadores. Se
+  basan, en los datos de referencia de las tablas de dimensiones.
+  En un cubo, los atributos son los ejes del mismo.
+  Son campos o criterios de análisis, pertenecientes a tablas de dimensiones.
+Indicadores, Atributos y Jerarquías
+• Una jerarquía representa una relación lógica entre
+  dos o más atributos; si poseen una relación
+  “padre-hĳo”.
+• Tienen las siguientes características:
+   • Existen varias en un mismo cubo.
+   • Tienen dos o más niveles.
+   • Relación “1-n” o “padre-hĳo” entre atributos
+     consecutivos de un nivel superior y uno inferior.
+• Se pueden identificar cuando existen relaciones
+  “1-n” o “padre-hĳo” entre los propios atributos
+  de un cubo.
+Granularidad
+• La granularidad es el nivel de detalle en que se almacena la
+  información.
+• Por ejemplo:
+   • Datos de ventas o compras de una
+     empresa, pueden registrarse día a día
+   • Datos pertinentes a pagos de sueldos o
+     cuotas de socios, podrán almacenarse
+     a nivel de mes.
+• A mayor nivel de detalle, mayor posibilidad analítica, ya que los
+  mismos podrán ser resumidos o sumarizados.
+• Los datos con granularidad fina (nivel de detalle) podrán ser resumidos
+  hasta obtener una granularidad media o gruesa. No sucede lo mismo
+  en sentido contrario.
+Consultas
+• Ejecuta consultas relacionales, tales como Join y agregaciones, y de
+  consultas propias del análisis de datos, como drill-up y drill-down.
+• Una consulta consiste en obtener indicadores desde una tabla de hechos,
+  restringidas por las propiedades o condiciones de los atributos.
+• Las operaciones pueden ser:
+   • Drill-down.
+   • Drill-up.
+   • Drill-across.
+   • Roll-across.
+   • Pivot.
+   • Page.
+Ejemplo
+• Sea el siguiente esquema estrella
+                                  Datos
+Matricialmente   Drill-down
+                              originales
+                                           Drill-down
+                                         Drill-up
+Matricialmente   Drill-up       Datos
+                            originales
+Drill-across
+                       Se analiza a
+          Datos        mayor detalle
+                       agregando un
+      originales       criterio más
+
+
+
+
+      Drill-across
+
+
+
+
+      Matricialmente
+Matricialmente   Roll-across       Datos
+                               originales
+                                            Roll-across
+Pivot
+                         Selecciona el
+            Datos        orden de
+                         visualización
+        originales       de atributos e
+                         indicadores
+
+
+
+
+        Roll-across
+
+
+
+
+        Matricialmente
+Page
+• Presenta el cubo dividido en secciones, mediante valores de un
+  atributo, como si se tratase de páginas de un libro:
+Page
+• Pivot permite realizar las siguientes acciones:
+  1. Mover un atributo o indicador desde el encabezado de fila al encabezado de
+     columna.
+  2. Mover un atributo o indicador desde el encabezado de columna al
+     encabezado de fila.
+  3. Cambiar el orden de los atributos o indicadores del encabezado de columna.
+  4. Cambiar el orden de los atributos o indicadores del encabezado de fila.
+
+• Es muy útil cuando las consultas devuelven muchos registros y es
+  necesario desplazarse por los datos para poder verlos en su
+  totalidad.
+Matricialmente   Página 1       Datos
+                            originales   Page
+Matricialmente   Página 1       Datos
+                            originales   Page
+Mg. Samuel Oporto Díaz
+

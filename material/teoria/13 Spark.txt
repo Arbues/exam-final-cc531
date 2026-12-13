@@ -1,0 +1,442 @@
+Spark Streaming
+Que es Spark Streaming?
+Framework para procesamiento de flujos a gran escala
+• Se escala a cientos de nodos
+• Puede lograr latencias del orden de segundos
+• Se integra con el procesamiento batch e interactivo de Spark
+• Proporciona una API simple tipo batch para implementar algoritmos
+  complejos
+• Puede absorber flujos de datos en vivo desde Kafka, Flume, ZeroMQ,
+  etc.
+Motivación
+Muchas aplicaciones importantes deben procesar grandes flujos de
+datos en vivo y entregar resultados en tiempo casi real:
+• Tendencias en redes sociales
+• Estadísticas de sitios web
+• Sistemas de detección de intrusos
+• etc.
+
+• Requieren clústeres grandes para manejar las cargas de trabajo
+
+• Requieren latencias de pocos segundos
+Necesidad de un framework
+…para construir aplicaciones de procesamiento de flujo tan
+complejas
+
+
+
+           Pero ¿cuáles son los requisitos
+              de dicho marco?
+Requerimientos
+
+• Escalable a grandes clústeres
+• Latencias de segunda escala
+• Modelo de programación simple
+Caso de estudio: Conviva, Inc.
+• Monitoreo en tiempo real de metadatos de videos en línea
+• Clientes como HBO, ESPN, ABC, SyFy, etc.
+                               • Sistema distribuido de procesamiento de flujos personalizado
+                               • Miles de métricas complejas sobre millones de
+• Dos pilas de                   sesiones de video
+  procesamiento                • Requiere muchas docenas de nodos para procesar
+
+                                Backend con Hadoop para análisis offline
+                                Genera reportes diarios y mensuales
+                                Computación similar a la del sistema de streaming
+  Caso de estudio: XYZ, Inc.
+• Cualquier empresa que quiera procesar datos en vivo tiene este
+  problema:
+• El doble del esfuerzo para implementar cualquier nueva función
+• El doble de bugs que resolver
+• El doble de dolor de
+  cabeza
+Requirements
+
+• Escalable a grandes clústeres
+• Latencias de segunda escala
+• Modelo de programación simple
+• Integrado con procesamiento por lotes e interactivo
+Procesamiento de flujo con estado
+• Los sistemas de streaming tradicionales tienen un
+  modelo de procesamiento basado en eventos,                    mutable state
+  registro por registro.                               input
+• Cada nodo tiene un estado mutable.                  records
+• Para cada registro, se actualiza el estado y se               node 1
+  envían nuevos registros.
+• ¡El estado se pierde si el                                                node 3
+  nodo muere!                                         input
+                                                                node 2
+• Lograr que el procesamiento de flujos con estado sea un
+  registro tolerante a fallos es un desafío.
+
+                                                                                 12
+Sistemas existentes
+Storm
+• Reproduce el registro si no es procesado por un nodo
+• Procesa cada registro al menos una vez
+• ¡Puede actualizar el estado mutable dos veces!
+• ¡El estado mutable puede perderse debido a un fallo!
+
+Trident
+• Usa transacciones para actualizar el estado
+• Procesa cada registro exactamente una vez
+• Las actualizaciones por transacción de estado son lentas   13
+Requerimientos
+
+• Escalable a grandes clústeres
+• Latencias de segunda escala
+• Modelo de programación simple
+• Integrado con procesamiento por lotes e interactivo
+• Tolerancia a fallos eficiente en cálculos con estado
+Spark Streaming
+
+
+                  15
+Procesamiento de flujo discretizado
+ Ejecutar un cálculo de transmisión como una serie de trabajos por
+ lotes muy pequeños y deterministas.          live data stream   Spark
+▪ Divida la transmisión en vivo en lotes de X                  Streaming
+    segundos.
+                                                    batches of X seconds
+▪   Spark trata cada lote de datos como RDD y los
+    procesa mediante operaciones RDD.
+                                                                           Spark
+▪   Finalmente, los resultados procesados ​de las       processed
+    operaciones RDD se devuelven en lotes.                results
+
+
+                                                                                   19
+Procesamiento de flujo discretizado
+ Ejecutar un cálculo de transmisión como una serie de trabajos por
+ lotes muy pequeños y deterministas.              live data stream   Spark
+▪ Tamaños de lote de tan solo ½ segundo, latencia
+   de aproximadamente 1 segundo.                                   Streaming
+
+▪   Potencial para combinar el procesamiento por   batches of X seconds
+    lotes y el procesamiento en streaming en el
+    mismo sistema.
+                                                                          Spark
+                                                       processed
+                                                         results
+
+
+                                                                                  20
+ Ejemplo 1 – Hashtags from Twitter
+ val tweets = ssc.twitterStream(<Twitter username>, <Twitter password>)
+
+
+DStream: una secuencia de RDD que representa un flujo de datos
+
+
+  Twitter Streaming API    batch @ t    batch @ t+1    batch @ t+2
+
+       tweets DStream
+
+
+                                                                 almacenado en memoria
+                                                                 como un RDD (inmutable,
+                                                                       distribuido)
+  Ejemplo 1 – Hashtags from Twitter
+val tweets = ssc.twitterStream(<Twitter username>, <Twitter password>)
+val hashTags = tweets.flatMap (status => getTags(status))
+
+new DStream               transformation: modificar datos en un Dstream para crear otro DStream
+
+                                 batch @ t      batch @ t+1     batch @ t+2
+
+       tweets DStream
+
+                                      flatMap         flatMap         flatMap
+
+       hashTags Dstream                                         …
+                                                                                new RDDs created for
+       [#cat, #dog, … ]                                                             every batch
+Ejemplo 1 – Hashtags from Twitter
+val tweets = ssc.twitterStream(<Twitter username>, <Twitter password>)
+val hashTags = tweets.flatMap (status => getTags(status))
+hashTags.saveAsHadoopFiles("hdfs://...")
+
+                    output operation: Colocar data en almacenamiento externo
+                      batch @ t     batch @ t+1    batch @ t+2
+ tweets DStream
+                           flatMa         flatMa         flatMa
+                              p              p              p
+ hashTags DStream
+                           save           save           save
+                                                                  Cada batch se
+                                                                  guarda en un
+                                                                     HDFS
+   Tolerancia a fallos
+                                          tweets                Data          de
+• Los RDD recuerdan la secuencia de        RDD                  entrada
+  operaciones que los crearon a partir                          replicada     en
+  de los datos de entrada originales                            memoria
+  tolerantes a fallas.
+                                                     flatMap
+• Los lotes de datos de entrada se
+  replican en la memoria de varios
+  nodos de trabajo, por lo tanto, son     hashTags
+  tolerantes a fallas.                      RDD                 Particiones
+                                                                 perdidas
+• Los datos perdidos debido a una falla                        recalculadas
+  del trabajador se pueden volver a                             sobre otros
+  calcular a partir de los datos de                               workers
+  entrada
+Conceptos clave
+DStream: secuencia de RDD que representa un flujo de datos
+• Twitter, HDFS, Kafka, Flume, ZeroMQ, Akka Actor, sockets TCP
+
+Transformaciones: modifica datos de un DStream a otro
+• Operaciones RDD estándar: map, countByValue, reduce, join, etc.
+• Operaciones con estado: window, countByValueAndWindow, etc.
+
+Operaciones de salida: envía datos a una entidad externa
+• saveAsHadoopFiles: guarda en HDFS
+• foreach: realiza cualquier acción con cada lote de resultados
+Ejemplo 2 – Count the hashtags
+val tweets = ssc.twitterStream(<Twitter username>, <Twitter password>)
+val hashTags = tweets.flatMap (status => getTags(status))
+val tagCounts = hashTags.countByValue()
+
+                                 batch @ t          batch @ t+1          batch @ t+2
+tweets
+                                      flatMa              flatMa               flatMa
+                                         p                   p                    p
+hashTags
+                                      map                 map            …
+                                                                               map
+
+
+                                      reduceByKey          reduceByKey          reduceByKey
+tagCounts
+[(#cat, 10), (#dog, 25), ... ]
+Ejemplo 3 – Count the hashtags over last 10 mins
+val tweets = ssc.twitterStream(<Twitter username>, <Twitter password>)
+val hashTags = tweets.flatMap (status => getTags(status))
+val tagCounts = hashTags.window(Minutes(10), Seconds(1)).countByValue()
+
+
+          Operación de
+                             longitud de la   intervalo
+            ventana
+                             ventana          deslizante
+           corrediza
+ Ejemplo 3 – Counting the hashtags over last 10
+ mins
+val tagCounts = hashTags.window(Minutes(10), Seconds(1)).countByValue()
+
+
+               t-1            t            t+1   t+2      t+3
+  hashTags
+
+                     sliding window
+
+                                  countByValue
+   tagCounts                                                     contar todos
+                                                                los datos en la
+                                                                    ventana
+ Smart window-based countByValue
+val tagCounts = hashtags.countByValueAndWindow(Minutes(10), Seconds(1))
+
+
+             t-1         t          t+1        t+2       t+3
+ hashTags
+               countByValue
+                                                                     Añade los
+                                                                  recuentos del
+                                                                  nuevo lote en
+                              Restar     los
+                              recuentos del          –        +     la ventana
+ tagCounts                    lote antes de               ?
+                              la ventana
+                                                     +
+Demo
+Procesamiento con estado tolerante a fallos
+Todos los datos intermedios son RDD, por lo tanto, se pueden volver a calcular si
+                                 se pierden.
+              t-1          t          t+1          t+2         t+3
+hashTags
+
+
+
+
+tagCounts
+Procesamiento con estado tolerante a fallos
+• Los datos de estado no se pierden incluso si un
+  nodo de trabajo falla.
+• No cambia el valor del resultado.
+
+• Semántica de "exactamente una vez" para todas
+  las transformaciones.
+• ¡Sin doble conteo!
+
+
+
+
+                                                    34
+Performance
+Puede procesar 6 GB/seg (60 millones de registros/seg) de datos en 100
+nodos con una latencia inferior a un segundo.
+Probado con 100 flujos de datos en 100 instancias EC2 con 4 núcleos cada una
+
+                                7                                                                 3.5
+                                                                                                            WordCount
+
+
+
+
+                                                                      Cluster Throughput (GB/s)
+                                          Grep
+
+
+
+
+   Cluster Thhroughput (GB/s)
+                                6                                                                  3
+                                5                                                                 2.5
+                                4                                                                  2
+                                3                                                                 1.5
+                                2                                                                  1
+                                                             1 sec                                                               1 sec
+                                1                                                                 0.5
+                                                             2 sec                                                               2 sec
+                                0                                                                  0
+                                    0          50               100                                     0          50                    100
+                                        # Nodes in Cluster                                                  # Nodes in Cluster
+                                                                                                                                               36
+Comparando con otros
+                                                                             Grep
+
+                                              Throughput per node
+                                                                     120
+Higher throughput than Storm                                          80                           Spark
+▪ Spark Streaming: 670k records/second/node                           40
+
+                                                    (MB/s)
+                                                                                                   Storm
+▪ Storm: 115k records/second/node                                      0
+                                                                            100             1000
+▪ Apache S4: 7.5k records/second/node                                       Record Size (bytes)
+
+
+                                                                           WordCount
+
+                                               Throughput per node
+                                                                      30
+
+                                                                      20                           Spark
+
+
+
+                                                     (MB/s)
+                                                                      10                           Storm
+                                                                       0
+                                                                            100             1000
+                                                                            Record Size (bytes)
+                                                                                                       37
+Recuperación de fallos
+rápido
+ Se recupera de fallas/rezagos en 1 segundo
+
+
+
+
+                                              38
+Aplicaciones reales: Conviva
+Monitoreo en tiempo real de metadatos
+de video                                                              4
+
+
+
+
+                                        Active sessions (millions)
+                                                                     3.5
+• Se logró una latencia de 1 a 2
+  segundos.                                                           3
+                                                                     2.5
+• Millones de sesiones de video
+                                                                      2
+  procesadas.
+                                                                     1.5
+• Escalabilidad lineal con el tamaño
+                                                                      1
+  del clúster.
+                                                                     0.5
+                                                                      0
+                                                                           0   20          40          60   80
+                                                                                    # Nodes in Cluster
+
+
+
+                                                                                                             39
+ Aplicación real: Mobile Millennium Project
+Estimación del tiempo de tránsito del tráfico
+mediante aprendizaje automático en línea
+con observaciones GPS.
+• Simulaciones de Monte Carlo con cadenas
+   de Markov con observaciones GPS.
+• Consume muchos recursos de CPU;
+   requiere docenas de máquinas para un
+   cálculo útil.
+• Se escala linealmente con el tamaño del
+   clúster.
+
+
+
+
+                                                40
+Visión: una pila para gobernarlos
+a todos
+             Stream               Ad-hoc
+           Processing Spark       Queries
+                         +
+                       Shark
+                         +
+                       Spark
+                     Streaming
+
+                       Batch
+                     Processing
+Spark program vs Spark Streaming program
+Spark Streaming program on Twitter stream
+val tweets = ssc.twitterStream(<Twitter username>, <Twitter password>)
+val hashTags = tweets.flatMap (status => getTags(status))
+hashTags.saveAsHadoopFiles("hdfs://...")
+
+
+
+
+Spark program on Twitter log file
+val tweets = sc.hadoopFile("hdfs://...")
+val hashTags = tweets.flatMap (status => getTags(status))
+hashTags.saveAsHadoopFile("hdfs://...")
+       Visión: una pila para gobernarlos   $ ./spark-shell
+
+       a todos                             scala> val file = sc.hadoopFile(“smallLogs”)
+                                           ...
+                                           scala> val filtered = file.filter(_.contains(“ERROR”))
+                                           ...
+• Explora datos de forma interactiva con   scala> valProcessProductionData
+                                             object    mapped = file.map(...)
+                                                                           {
+                                           ... def main(args: Array[String]) {
+  Spark Shell/PySpark para identificar           val sc = new SparkContext(...)
+  problemas.                                     val file = sc.hadoopFile(“productionLogs”)
+                                                 val filtered = file.filter(_.contains(“ERROR”))
+                                                 val mapped = file.map(...)
+                                                 ...
+• Usa el mismo código en programas             object
+                                               }       ProcessLiveStream {
+                                                 def main(args: Array[String]) {
+  independientes     de   Spark    para      }
+                                                   val sc = new StreamingContext(...)
+  identificar problemas en los registros           val stream = sc.kafkaStream(...)
+                                                   val filtered = file.filter(_.contains(“ERROR”))
+  de producción.                                   val mapped = file.map(...)
+                                                   ...
+                                                 }
+• Usa código similar en Spark Streaming        }
+
+  para    identificar   problemas     en
+  transmisiones de registros en vivo.
+

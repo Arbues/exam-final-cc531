@@ -1,0 +1,93 @@
+Análisis de Datos
+Análisis de Datos
+• Se encarga de:
+   • Extraer.
+   • Transformar.
+   • Explorar.
+• Ayuda en la toma de decisiones:
+   • Se entiende la información para conocimiento y conclusiones.
+   • Aumentar las ganancias o reducir las perdidas.
+• Análisis en Negocio y en lo Académico.
+Análisis de Datos
+Ejemplos.
+• Análisis de redes sociales.
+   • Indicadores de popularidad.
+   • Segmentación.
+   • Tendencias.
+• Análisis de series temporales.
+   • Medir eventos en el tiempo.
+   • Detectar tendencias o patrones.
+   • Pronosticar comportamiento a futuro.
+• Etc…
+• Data Analysis.                           • Machine Learning.
+• Data Wrangling.                          • Big Data.
+• Data Mining.                             • Data Science.
+• Data Analytics.                          • Data Lakehouse
+• Data Cleaning.                           • Analytics Cloud
+• Data Preparation.                        • Business Analytics
+• Data Mart.                               • Analytics Server
+• Data Warehouse.                          • NLP
+• Data Lake.                               • ¿¿Knowledge ChatGPT??
+• Data Mesh                                • Augmented Analytics
+• Data Binning.                            • NLQ (Natural Language Query)
+• Estadística Descriptica e Inferencial.   • NLG (Natural Language Generation)
+• Business Intelligence.                   • NLU (Natural Language Understanding)
+                                           • Anomaly Detection
+                                           • LLM
+                                                                                                              Generar
+Data Analytics                                                                                              Oportunidades
+
+
+                                                                          Predecir y Actuar
+
+                                                                                                                              Qué nuevos
+
+
+
+
+Ventaja Competitiva
+                                                                                        Optimización                       negocios puedo
+                                                                                                                             ofrecer a mis
+                                                                                                                                 clientes?
+                         Sentir y Responder                               Análisis
+                                                                          Predictivo                         Qué es lo mejor que
+                                                              Análisis                                            puede pasar?
+                                                             Predictivo
+                                                  Reportes   Genérico
+                                                   ad hoc
+                                                                                                     Qué pasará?
+                                                  y OLAP
+                                       Reportes
+                      Data    Data     estándar
+                              Limpia                                              Por qué ocurrió?
+                      Cruda
+
+                                                              Qué pasó?
+
+
+                                                                                             Madurez de la analítica
+Proceso de Data Science
+Proceso de Data Science
+Proceso de Data Science
+Proceso de Data Science
+Data Mining
+Proceso de Data Science
+Proceso de Data Science
+Proceso de Data Science
+Proceso de Data Science
+Procesos
+• Extraer Datos.
+   • Obtener datos reales (o simularlos).
+• Transformar datos.
+   • Manipular, limpiar datos.
+   • Calcular promedios, máximos, rangos.
+• Resultados.
+   • Informar.
+   • Reformular análisis (bucle).
+Procesos
+Que hace un Data Analysis
+• Utiliza Herramientas para extraer información de interés.
+• Buscar, transformar y agrupar datos.
+• Explorar y analizar información.
+• Generar reportes y presentaciones.
+

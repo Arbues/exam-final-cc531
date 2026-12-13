@@ -1,0 +1,24 @@
+% ============================================================================
+% Presentación del Examen Final — CC531 A Análisis en Macrodatos 2026-2
+% 20 láminas · 12 minutos de exposición · una lámina por ítem del enunciado
+% Compilar: latexmk -pdf -interaction=nonstopmode presentacion.tex
+% Las cifras que dependen de una ejecución van como \pend{clave}.
+% ============================================================================
+\documentclass[10pt,aspectratio=169,t]{beamer}
+\input{estilo}
+
+\title{Clúster Spark sobre HDFS con Hive Metastore}
+\subtitle{Comparación de rendimiento clúster vs.\ nodo único sobre datos de salud de la PNDA}
+\author{Arbués Enrique Pérez Villanueva \and Sergio Sebastián Pezo Jiménez}
+\institute{CC531 A — Análisis en Macrodatos · UNI, Facultad de Ciencias}
+\date{16 de diciembre de 2026}
+
+\begin{document}
+\input{secciones/01-arquitectura}
+\input{secciones/02-dataset}
+\input{secciones/03-elt}
+\input{secciones/04-consultas}
+\input{secciones/05-rendimiento}
+\input{secciones/06-metricas}
+\input{secciones/07-cierre}
+\end{document}

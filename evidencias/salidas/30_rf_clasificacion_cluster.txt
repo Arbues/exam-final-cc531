@@ -1,0 +1,112 @@
+### 30_rf_clasificacion — entorno=cluster — master=spark://master:7077 — 2026-12-13T18:33:23-05:00
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+Spark context Web UI available at http://10.255.255.254:4041
+Spark context available as 'sc' (master = spark://master:7077, app id = app-20261213183340-0027).
+Spark session available as 'spark'.
+[Q3] filas en ml_dataset = 134606
+[Q3] train=94097 test=40509 features=10
+	at scala.Predef$.require(Predef.scala:281)
+	at org.apache.spark.ml.tree.impl.DecisionTreeMetadata$.buildMetadata(DecisionTreeMetadata.scala:151)
+	at org.apache.spark.ml.tree.impl.RandomForest$.run(RandomForest.scala:274)
+	at org.apache.spark.ml.classification.RandomForestClassifier.$anonfun$train$1(RandomForestClassifier.scala:168)
+	at org.apache.spark.ml.util.Instrumentation$.$anonfun$instrumented$1(Instrumentation.scala:191)
+	at scala.util.Try$.apply(Try.scala:213)
+	at org.apache.spark.ml.util.Instrumentation$.instrumented(Instrumentation.scala:191)
+	at org.apache.spark.ml.classification.RandomForestClassifier.train(RandomForestClassifier.scala:139)
+	at org.apache.spark.ml.classification.RandomForestClassifier.train(RandomForestClassifier.scala:47)
+	at org.apache.spark.ml.Predictor.fit(Predictor.scala:114)
+	at $line14.$read$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw.$anonfun$curva$1(/home/arbues/macrodatos/exam_final/code/ml/30_rf_clasificacion.scala:66)
+	at $line14.$read$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw.$anonfun$curva$1$adapted(/home/arbues/macrodatos/exam_final/code/ml/30_rf_clasificacion.scala:64)
+	at scala.collection.immutable.List.map(List.scala:293)
+	at $line14.$read$$iw$$iw$$iw$$iw$$iw$$iw$$iw$$iw.<init>(/home/arbues/macrodatos/exam_final/code/ml/30_rf_clasificacion.scala:64)
+	at $line14.$read$$iw$$iw$$iw$$iw$$iw$$iw$$iw.<init>(/home/arbues/macrodatos/exam_final/code/ml/30_rf_clasificacion.scala:152)
+	at $line14.$read$$iw$$iw$$iw$$iw$$iw$$iw.<init>(/home/arbues/macrodatos/exam_final/code/ml/30_rf_clasificacion.scala:154)
+	at $line14.$read$$iw$$iw$$iw$$iw$$iw.<init>(/home/arbues/macrodatos/exam_final/code/ml/30_rf_clasificacion.scala:156)
+	at $line14.$read$$iw$$iw$$iw$$iw.<init>(/home/arbues/macrodatos/exam_final/code/ml/30_rf_clasificacion.scala:158)
+	at $line14.$read$$iw$$iw$$iw.<init>(/home/arbues/macrodatos/exam_final/code/ml/30_rf_clasificacion.scala:160)
+	at $line14.$read$$iw$$iw.<init>(/home/arbues/macrodatos/exam_final/code/ml/30_rf_clasificacion.scala:162)
+	at $line14.$read$$iw.<init>(/home/arbues/macrodatos/exam_final/code/ml/30_rf_clasificacion.scala:164)
+	at $line14.$read.<init>(/home/arbues/macrodatos/exam_final/code/ml/30_rf_clasificacion.scala:166)
+	at $line14.$read$.<init>(/home/arbues/macrodatos/exam_final/code/ml/30_rf_clasificacion.scala:170)
+	at $line14.$read$.<clinit>(/home/arbues/macrodatos/exam_final/code/ml/30_rf_clasificacion.scala)
+	at $line14.$eval$.$print$lzycompute(/home/arbues/macrodatos/exam_final/code/ml/30_rf_clasificacion.scala:7)
+	at $line14.$eval$.$print(/home/arbues/macrodatos/exam_final/code/ml/30_rf_clasificacion.scala:6)
+	at $line14.$eval.$print(/home/arbues/macrodatos/exam_final/code/ml/30_rf_clasificacion.scala)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:566)
+	at scala.tools.nsc.interpreter.IMain$ReadEvalPrint.call(IMain.scala:747)
+	at scala.tools.nsc.interpreter.IMain$Request.loadAndRun(IMain.scala:1020)
+	at scala.tools.nsc.interpreter.IMain.$anonfun$interpret$1(IMain.scala:568)
+	at scala.reflect.internal.util.ScalaClassLoader.asContext(ScalaClassLoader.scala:36)
+	at scala.reflect.internal.util.ScalaClassLoader.asContext$(ScalaClassLoader.scala:116)
+	at scala.reflect.internal.util.AbstractFileClassLoader.asContext(AbstractFileClassLoader.scala:41)
+	at scala.tools.nsc.interpreter.IMain.loadAndRunReq$1(IMain.scala:567)
+	at scala.tools.nsc.interpreter.IMain.interpret(IMain.scala:594)
+	at scala.tools.nsc.interpreter.IMain.interpret(IMain.scala:564)
+	at scala.tools.nsc.interpreter.ILoop.$anonfun$pasteCommand$11(ILoop.scala:795)
+	at scala.tools.nsc.interpreter.IMain.withLabel(IMain.scala:111)
+	at scala.tools.nsc.interpreter.ILoop.interpretCode$1(ILoop.scala:795)
+	at scala.tools.nsc.interpreter.ILoop.pasteCommand(ILoop.scala:801)
+	at org.apache.spark.repl.SparkILoop.$anonfun$process$8(SparkILoop.scala:177)
+	at org.apache.spark.repl.SparkILoop.$anonfun$process$8$adapted(SparkILoop.scala:176)
+	at scala.collection.immutable.List.foreach(List.scala:431)
+	at org.apache.spark.repl.SparkILoop.loadInitFiles$1(SparkILoop.scala:176)
+	at org.apache.spark.repl.SparkILoop.$anonfun$process$4(SparkILoop.scala:166)
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23)
+	at scala.tools.nsc.interpreter.ILoop.$anonfun$mumly$1(ILoop.scala:166)
+	at scala.tools.nsc.interpreter.IMain.beQuietDuring(IMain.scala:206)
+	at scala.tools.nsc.interpreter.ILoop.mumly(ILoop.scala:163)
+	at org.apache.spark.repl.SparkILoop.loopPostInit$1(SparkILoop.scala:153)
+	at org.apache.spark.repl.SparkILoop.$anonfun$process$10(SparkILoop.scala:221)
+	at org.apache.spark.repl.SparkILoop.withSuppressedSettings$1(SparkILoop.scala:189)
+	at org.apache.spark.repl.SparkILoop.startup$1(SparkILoop.scala:201)
+	at org.apache.spark.repl.SparkILoop.process(SparkILoop.scala:236)
+	at org.apache.spark.repl.Main$.doMain(Main.scala:78)
+	at org.apache.spark.repl.Main$.main(Main.scala:58)
+	at org.apache.spark.repl.Main.main(Main.scala)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:566)
+	at org.apache.spark.deploy.JavaMainApplication.start(SparkApplication.scala:52)
+	at org.apache.spark.deploy.SparkSubmit.org$apache$spark$deploy$SparkSubmit$$runMain(SparkSubmit.scala:1034)
+	at org.apache.spark.deploy.SparkSubmit.doRunMain$1(SparkSubmit.scala:199)
+	at org.apache.spark.deploy.SparkSubmit.submit(SparkSubmit.scala:222)
+	at org.apache.spark.deploy.SparkSubmit.doSubmit(SparkSubmit.scala:91)
+	at org.apache.spark.deploy.SparkSubmit$$anon$2.doSubmit(SparkSubmit.scala:1125)
+	at org.apache.spark.deploy.SparkSubmit$.main(SparkSubmit.scala:1134)
+	at org.apache.spark.deploy.SparkSubmit.main(SparkSubmit.scala)
+
+java.lang.IllegalArgumentException: requirement failed: DecisionTree requires maxBins (= 32) to be at least as large as the number of values in each categorical feature, but categorical feature 8 has 43 values. Consider removing this and other categorical features with a large number of values, or add more training examples.
+  at scala.Predef$.require(Predef.scala:281)
+  at org.apache.spark.ml.tree.impl.DecisionTreeMetadata$.buildMetadata(DecisionTreeMetadata.scala:151)
+  at org.apache.spark.ml.tree.impl.RandomForest$.run(RandomForest.scala:274)
+  at org.apache.spark.ml.classification.RandomForestClassifier.$anonfun$train$1(RandomForestClassifier.scala:168)
+  at org.apache.spark.ml.util.Instrumentation$.$anonfun$instrumented$1(Instrumentation.scala:191)
+  at scala.util.Try$.apply(Try.scala:213)
+  at org.apache.spark.ml.util.Instrumentation$.instrumented(Instrumentation.scala:191)
+  at org.apache.spark.ml.classification.RandomForestClassifier.train(RandomForestClassifier.scala:139)
+  at org.apache.spark.ml.classification.RandomForestClassifier.train(RandomForestClassifier.scala:47)
+  at org.apache.spark.ml.Predictor.fit(Predictor.scala:114)
+  at $anonfun$curva$1(/home/arbues/macrodatos/exam_final/code/ml/30_rf_clasificacion.scala:66)
+  at $anonfun$curva$1$adapted(/home/arbues/macrodatos/exam_final/code/ml/30_rf_clasificacion.scala:64)
+  at scala.collection.immutable.List.map(List.scala:293)
+  ... 60 elided
+Welcome to
+      ____              __
+     / __/__  ___ _____/ /__
+    _\ \/ _ \/ _ `/ __/  '_/
+   /___/ .__/\_,_/_/ /_/\_\   version 3.5.8
+      /_/
+         
+Using Scala version 2.12.18 (OpenJDK 64-Bit Server VM, Java 11.0.33.1)
+Type in expressions to have them evaluated.
+Type :help for more information.
+
+scala> :quit
+
+### código de salida: 0
+### TIEMPO_PARED_SEG=74.27

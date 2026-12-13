@@ -1,0 +1,167 @@
+% Láminas 1-6 · portada, panorama, clúster, despliegue, Hive Metastore, nodo único
+% Tiempo previsto: 4 min 30 s
+
+% ---------------------------------------------------------------------------
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[tinta] (current page.north west) rectangle (current page.south east);
+  \fill[acento] ([yshift=-2.2cm]current page.north west) rectangle ([yshift=-2.28cm]current page.north east);
+  \node[anchor=north west,align=left,text width=13.4cm] at ([xshift=1.1cm,yshift=-1.15cm]current page.north west)
+    {{\scriptsize\bfseries\color{acento}EXAMEN FINAL · CC531 A · ANÁLISIS EN MACRODATOS · UNI}};
+  \node[anchor=north west,align=left,text width=13.6cm] at ([xshift=1.1cm,yshift=-2.85cm]current page.north west)
+    {{\LARGE\bfseries\color{white}Clúster Spark sobre HDFS\\[2pt] con Hive Metastore}\\[7pt]
+     {\normalsize\color{borde}Comparación de rendimiento entre un clúster de tres nodos y un nodo único\\
+      sobre datos de salud de la Plataforma Nacional de Datos Abiertos}};
+  \node[anchor=south west,align=left,text width=13.6cm] at ([xshift=1.1cm,yshift=0.95cm]current page.south west)
+    {{\small\color{white}Arbués Enrique Pérez Villanueva · Sergio Sebastián Pezo Jiménez}\\[3pt]
+     {\scriptsize\color{gris}16 de diciembre de 2026 · Prof.\ Eduardo Yauri Lozano}};
+\end{tikzpicture}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Cinco piezas, dos entornos, una sola base de datos}
+  \respuesta{Un clúster de 3 nodos con HDFS replicado, catálogo Hive compartido y el mismo código
+  corriendo también en un nodo único de igual capacidad.}
+  \vspace{2pt}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.46\textwidth}
+      \begin{tikzpicture}[x=1cm,y=1cm]
+        \cifra{3}{nodos: 1 maestro\\+ 2 esclavos}
+        \node[anchor=west] at (3.0,0) {};
+      \end{tikzpicture}\\[2pt]
+      \begin{tikzpicture}[x=1cm,y=1cm]
+        \cifra{139\,161}{exámenes de laboratorio\\60,17 MB en 2 cortes}
+      \end{tikzpicture}
+    \column{0.52\textwidth}
+      \begin{tikzpicture}[x=1cm,y=1cm]
+        \cifra{4}{consultas: 2 de regresión\\+ 2 de clasificación}
+      \end{tikzpicture}\\[2pt]
+      \begin{tikzpicture}[x=1cm,y=1cm]
+        \cifra{8 vCPU · 4 GB}{en clúster y en nodo único:\\la misma capacidad agregada}
+      \end{tikzpicture}
+  \end{columns}
+  \vspace{4pt}
+  {\footnotesize\color{texto2}Spark 3.5.8 · Hadoop 3.3.6 · Hive 3.1.3 · PostgreSQL 16 · Java 11 · Parquet sobre HDFS}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{\chip{ÍTEM 1}{clúster Spark + HDFS}¿Cómo está armado el clúster?}
+  \respuesta{El maestro solo guarda metadatos y dirige; los dos esclavos guardan bloques y ejecutan.}
+  \vspace{4pt}
+  \begin{center}
+  \begin{tikzpicture}[font=\scriptsize,>=Latex,
+    caja/.style={draw=tinta!45,line width=0.7pt,rounded corners=3pt,align=center,
+                 inner sep=4pt,fill=white,text width=4.0cm},
+    disc/.style={draw=texto2!55,dashed,rounded corners=3pt,align=center,
+                 inner sep=3pt,fill=fondo2},
+    fl/.style={-{Latex[length=1.9mm]},draw=texto2!80},
+    et/.style={font=\tiny,text=texto2,inner sep=1pt,fill=white}]
+
+    \node[caja] (m) at (0,1.5) {\textbf{master · 127.0.1.11}\\[1pt]
+      \scriptsize NameNode 9000/9870\\ SecondaryNameNode 9868\\ Spark master 7077\\ Hive Metastore 9083};
+    \node[caja] (s1) at (6.4,2.4) {\textbf{slave1 · 127.0.1.12}\\[1pt]
+      \scriptsize DataNode 9864/9866\\ Spark worker 7078\\ \tiny 4 vCPU · 2 GB};
+    \node[caja] (s2) at (6.4,0.4) {\textbf{slave2 · 127.0.1.13}\\[1pt]
+      \scriptsize DataNode 9884/9886\\ Spark worker 7078\\ \tiny 4 vCPU · 2 GB};
+    \node[disc] (pg) at (-3.3,-1.1) {PostgreSQL 16 · :5433\\ catálogo, 74 tablas};
+    \node[disc] (wh) at (3.2,-1.1) {HDFS: warehouse\\ bloques 128 MB · réplica 2};
+    \draw[fl] (m) -- node[et,above]{JDBC} (pg.east);
+    \draw[fl] (m) -- node[et,above,sloped]{HDFS} (s1);
+    \draw[fl] (m) -- node[et,below,sloped]{HDFS} (s2);
+    \draw[fl] (s1) -- (s2);
+    \draw[fl] (m.south) -- node[et,right]{Parquet} (wh.north);
+  \end{tikzpicture}
+  \end{center}
+  \nota{Cada nodo tiene hostname, \texttt{/etc/hosts}, IP de loopback e directorios de datos propios:
+  tres máquinas aisladas, no tres procesos del mismo archivo de configuración.}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{\chip{ÍTEM 1}{capturas}Seis pasos, cada uno verificado}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.40\textwidth}
+      {\footnotesize
+      \begin{enumerate}\setlength{\itemsep}{2pt}
+        \item Descarga del entorno: Hadoop 3.3.6, Spark 3.5.8, JDK 11.
+        \item \texttt{generar-conf.sh}: configuración de los 4 nodos.
+        \item Formateo del NameNode y arranque de HDFS.
+        \item DataNodes de \texttt{slave1} y \texttt{slave2}.
+        \item Spark master 7077 y los dos workers.
+        \item Metastore 9083 y prueba de humo.
+      \end{enumerate}}
+      \vspace{3pt}
+      \nota{Todo el ciclo vive en \texttt{cluster/bin/} y es idempotente.}
+    \column{0.57\textwidth}
+      \centering
+      \captura{../evidencias/capturas/02-hdfs-format.png}{2.4cm}\hfill
+      \captura{../evidencias/capturas/03-datanodes.png}{2.4cm}\\[4pt]
+      \captura{../evidencias/capturas/04-spark-workers.png}{2.4cm}\hfill
+      \captura{../evidencias/capturas/05-dfsadmin-report.png}{2.4cm}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{\chip{ÍTEM 2}{Hive Metastore}¿Por qué un catálogo y no tablas temporales?}
+  \respuesta{Porque una base lógica necesita nombre, columnas y ubicación persistentes que los tres nodos vean igual.}
+  \vspace{3pt}
+  \centering
+  \begin{tikzpicture}[font=\scriptsize,>=Latex,
+    caja/.style={draw=tinta!45,rounded corners=3pt,align=center,inner sep=4pt,fill=white},
+    fl/.style={-{Latex[length=1.9mm]},draw=texto2!80},
+    et/.style={font=\tiny,text=texto2,inner sep=1pt,fill=white}]
+    \node[caja,text width=2.5cm] (m) at (0,1.6) {\textbf{master}\\Spark SQL};
+    \node[caja,text width=2.5cm] (s1) at (3.3,1.6) {\textbf{slave1}\\Spark SQL};
+    \node[caja,text width=2.5cm] (s2) at (6.6,1.6) {\textbf{slave2}\\Spark SQL};
+    \node[caja,text width=8.6cm,fill=fondo2] (hms) at (3.3,0.15)
+      {\textbf{Hive Metastore 3.1.3} · \texttt{thrift://master:9083}\\
+       \tiny catálogo \texttt{examen\_cc531} · esquema 3.1.0};
+    \node[caja,text width=4.4cm] (pg) at (0.9,-1.4) {PostgreSQL 16 · :5433\\ \tiny 74 tablas: \textit{DBS}, \textit{TBLS}, \textit{PARTITIONS}};
+    \node[caja,text width=3.6cm] (hdfs) at (6.4,-1.4) {HDFS\\ \tiny Parquet de las tablas};
+    \draw[fl] (m) -- node[et,left]{thrift} (hms);
+    \draw[fl] (s1) -- (hms);
+    \draw[fl] (s2) -- (hms);
+    \draw[fl] (hms) -- node[et,left]{JDBC} (pg);
+    \draw[fl,dashed] (hms) -- node[et,right]{datos} (hdfs);
+  \end{tikzpicture}
+  \vspace{2pt}
+
+  {\footnotesize\color{texto2}Evidencia: \texttt{getAllDatabases() -> [default, examen\_cc531]} y la base
+  creada desde \texttt{master} aparece en la tabla \texttt{DBS} de PostgreSQL; tras reiniciar el
+  servicio, el catálogo sigue igual.}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{\chip{ÍTEM 3}{nodo único}¿Contra qué se compara?}
+  \respuesta{Contra un nodo con los mismos 8 vCPU y 4 GB, para que el speedup mida distribución y no hardware.}
+  \vspace{4pt}
+  \centering
+  {\footnotesize
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \encabezado{Entorno} & \encabezado{vCPU} & \encabezado{Memoria} & \encabezado{Replicación HDFS} & \encabezado{Catálogo} \\
+    \midrule
+    Clúster (master + 2 esclavos) & 8 & 4 GB & 2 & Hive 3.1.3 + PostgreSQL \\
+    Nodo único (\texttt{nodo1})   & 8 & 4 GB & 1 & Hive 3.1.3 + PostgreSQL \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{8pt}
+
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      {\footnotesize\bfseries\color{tinta}Lo que cambia}\\[2pt]
+      {\footnotesize
+      \begin{itemize}\setlength{\itemsep}{1pt}
+        \item URI: \texttt{hdfs://master:9000} vs.\ \texttt{hdfs://nodo1:9000}
+        \item Metastore: \texttt{:9083} de cada entorno
+        \item Dos ejecutores de 1 GB vs.\ uno de 4 GB
+      \end{itemize}}
+    \column{0.48\textwidth}
+      {\footnotesize\bfseries\color{tinta}Lo que no cambia}\\[2pt]
+      {\footnotesize
+      \begin{itemize}\setlength{\itemsep}{1pt}
+        \item El código Scala de las 4 consultas
+        \item El esquema y la partición 70/30
+        \item La semilla 531 de cada modelo
+      \end{itemize}}
+  \end{columns}
+\end{frame}

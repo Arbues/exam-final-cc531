@@ -1,0 +1,160 @@
+==============================================================
+ VERIFICACIÓN HIVE METASTORE — examen final CC531
+ host: DESKTOP-I5DH4P1   fecha: 2026-12-13T18:11:10-05:00
+ usuario: arbues (sin root)   JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
+==============================================================
+
+--- 1. versiones --------------------------------------------------
+openjdk version "11.0.33.1" 2026-11-17
+OpenJDK Runtime Environment (build 11.0.33.1+1-post-1ubuntu1-26.04.1-Ubuntu)
+OpenJDK 64-Bit Server VM (build 11.0.33.1+1-post-1ubuntu1-26.04.1-Ubuntu, mixed mode, sharing)
+PostgreSQL: postgres (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg26.04+1)
+Hive:       3.1.3 (esquema 3.1.0) en /home/arbues/macrodatos/exam_final/hive/apache-hive-3.1.3-bin
+Hive jars:  257 jars en lib/
+JDBC:       postgresql-42.7.4.jar (1086687 bytes)
+
+--- 2. postgres escuchando en 5433 --------------------------------
+127.0.0.1:5433 - accepting connections
+LISTEN 0      200                                 127.0.0.1:5433       0.0.0.0:*    users:(("postgres",pid=87535,fd=6))
+
+--- 3. proceso del metastore --------------------------------------
+87854 /usr/lib/jvm/java-11-openjdk-amd64/bin/java -Dproc_jar --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --a
+
+--- 4. puerto 9083 escuchando -------------------------------------
+LISTEN 0      50                                          *:9083             *:*    users:(("java",pid=87854,fd=621))  
+Connection to 127.0.0.1 9083 port [tcp/*] succeeded!
+nc -z 127.0.0.1 9083 -> abierto
+Connection to 127.0.1.11 9083 port [tcp/*] succeeded!
+nc -z 127.0.1.11 9083 (IP del nodo master) -> abierto
+
+--- 5. esquema en PostgreSQL (schematool -info) -------------------
+SLF4J: Class path contains multiple SLF4J bindings.
+SLF4J: Found binding in [jar:file:/home/arbues/macrodatos/exam_final/hive/apache-hive-3.1.3-bin/lib/log4j-slf4j-impl-2.17.1.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/home/arbues/macrodatos/exam_final/.descargas/hadoop-3.3.6/share/hadoop/common/lib/slf4j-reload4j-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+Metastore connection URL:	 jdbc:postgresql://127.0.0.1:5433/metastore
+Metastore Connection Driver :	 org.postgresql.Driver
+Metastore connection User:	 hive
+Hive distribution version:	 3.1.0
+Metastore schema version:	 3.1.0
+schemaTool completed
+
+--- 6. tablas del esquema metastore en la base 'metastore' --------
+                   List of relations
+ Schema |             Name              | Type  | Owner 
+--------+-------------------------------+-------+-------
+ public | BUCKETING_COLS                | table | hive
+ public | CDS                           | table | hive
+ public | COLUMNS_V2                    | table | hive
+ public | CTLGS                         | table | hive
+ public | DATABASE_PARAMS               | table | hive
+ public | DBS                           | table | hive
+ public | DB_PRIVS                      | table | hive
+ public | DELEGATION_TOKENS             | table | hive
+ public | FUNCS                         | table | hive
+ public | FUNC_RU                       | table | hive
+ public | GLOBAL_PRIVS                  | table | hive
+ public | IDXS                          | table | hive
+ public | INDEX_PARAMS                  | table | hive
+ public | I_SCHEMA                      | table | hive
+ public | KEY_CONSTRAINTS               | table | hive
+ public | MASTER_KEYS                   | table | hive
+ public | METASTORE_DB_PROPERTIES       | table | hive
+ public | MV_CREATION_METADATA          | table | hive
+ public | MV_TABLES_USED                | table | hive
+ public | NOTIFICATION_LOG              | table | hive
+ public | NOTIFICATION_SEQUENCE         | table | hive
+ public | NUCLEUS_TABLES                | table | hive
+ public | PARTITIONS                    | table | hive
+ public | PARTITION_EVENTS              | table | hive
+ public | PARTITION_KEYS                | table | hive
+ public | PARTITION_KEY_VALS            | table | hive
+ public | PARTITION_PARAMS              | table | hive
+ public | PART_COL_PRIVS                | table | hive
+ public | PART_COL_STATS                | table | hive
+ public | PART_PRIVS                    | table | hive
+ public | ROLES                         | table | hive
+ public | ROLE_MAP                      | table | hive
+ public | SCHEMA_VERSION                | table | hive
+ public | SDS                           | table | hive
+ public | SD_PARAMS                     | table | hive
+ public | SEQUENCE_TABLE                | table | hive
+ public | SERDES                        | table | hive
+ public | SERDE_PARAMS                  | table | hive
+ public | SKEWED_COL_NAMES              | table | hive
+ public | SKEWED_COL_VALUE_LOC_MAP      | table | hive
+ public | SKEWED_STRING_LIST            | table | hive
+ public | SKEWED_STRING_LIST_VALUES     | table | hive
+ public | SKEWED_VALUES                 | table | hive
+ public | SORT_COLS                     | table | hive
+ public | TABLE_PARAMS                  | table | hive
+ public | TAB_COL_STATS                 | table | hive
+ public | TBLS                          | table | hive
+ public | TBL_COL_PRIVS                 | table | hive
+ public | TBL_PRIVS                     | table | hive
+ public | TYPES                         | table | hive
+ public | TYPE_FIELDS                   | table | hive
+ public | VERSION                       | table | hive
+ public | WM_MAPPING                    | table | hive
+ public | WM_POOL                       | table | hive
+ public | WM_POOL_TO_TRIGGER            | table | hive
+ public | WM_RESOURCEPLAN               | table | hive
+ public | WM_TRIGGER                    | table | hive
+ public | aux_table                     | table | hive
+ public | compaction_queue              | table | hive
+ public | completed_compactions         | table | hive
+ public | completed_txn_components      | table | hive
+ public | hive_locks                    | table | hive
+ public | materialization_rebuild_locks | table | hive
+ public | min_history_level             | table | hive
+ public | next_compaction_queue_id      | table | hive
+ public | next_lock_id                  | table | hive
+ public | next_txn_id                   | table | hive
+ public | next_write_id                 | table | hive
+ public | repl_txn_map                  | table | hive
+ public | runtime_stats                 | table | hive
+ public | txn_components                | table | hive
+ public | txn_to_write_id               | table | hive
+ public | txns                          | table | hive
+ public | write_set                     | table | hive
+(74 rows)
+
+tablas: 74
+filas en DBS: 2
+
+--- 7. cliente thrift: bases de datos lógicas ---------------------
+SLF4J: Class path contains multiple SLF4J bindings.
+SLF4J: Found binding in [jar:file:/home/arbues/macrodatos/exam_final/hive/apache-hive-3.1.3-bin/lib/log4j-slf4j-impl-2.17.1.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/home/arbues/macrodatos/exam_final/.descargas/hadoop-3.3.6/share/hadoop/common/lib/slf4j-reload4j-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+2026-12-13T18:11:12,645 INFO [main] org.apache.hadoop.hive.metastore.HiveMetaStoreClient - Trying to connect to metastore with URI thrift://localhost:9083
+2026-12-13T18:11:12,679 INFO [main] org.apache.hadoop.hive.metastore.HiveMetaStoreClient - Opened a connection to metastore, current connections: 1
+2026-12-13T18:11:12,859 WARN [main] org.apache.hadoop.util.NativeCodeLoader - Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-12-13T18:11:13,029 INFO [main] org.apache.hadoop.hive.metastore.HiveMetaStoreClient - Connected to metastore.
+getAllDatabases() -> [default, examen_cc531]
+dropDatabase('examen_cc531') OK  (ya existia, se recrea)
+createDatabase('examen_cc531') OK
+getAllDatabases() -> [default, examen_cc531]
+getDatabase('examen_cc531').getLocationUri() -> file:/home/arbues/macrodatos/exam_final/data/warehouse/examen_cc531
+getAllTables('examen_cc531') -> []
+2026-12-13T18:11:13,617 INFO [main] org.apache.hadoop.hive.metastore.HiveMetaStoreClient - Closed a connection to metastore, current connections: 0
+
+--- 8. consulta directa a PostgreSQL (respaldo del catálogo) ------
+     NAME     |                           DB_LOCATION_URI                           
+--------------+---------------------------------------------------------------------
+ default      | file:/home/arbues/macrodatos/exam_final/data/warehouse
+ examen_cc531 | file:/home/arbues/macrodatos/exam_final/data/warehouse/examen_cc531
+(2 rows)
+
+
+--- 9. cola del log del metastore (hive/logs/hive.log) ------------
+2026-12-13T18:11:13,622  INFO [pool-6-thread-3] metastore.HiveMetaStore: 3: Cleaning up thread local RawStore...
+2026-12-13T18:11:13,623  INFO [pool-6-thread-3] HiveMetaStore.audit: ugi=arbues	ip=127.0.0.1	cmd=Cleaning up thread local RawStore...	
+2026-12-13T18:11:13,624  INFO [pool-6-thread-3] metastore.HiveMetaStore: 3: Done cleaning up thread local RawStore
+2026-12-13T18:11:13,624  INFO [pool-6-thread-3] HiveMetaStore.audit: ugi=arbues	ip=127.0.0.1	cmd=Done cleaning up thread local RawStore	
+2026-12-13T18:11:13,625  INFO [pool-6-thread-3] metastore.HiveMetaStore: 3: Done cleaning up thread local RawStore
+2026-12-13T18:11:13,625  INFO [pool-6-thread-3] HiveMetaStore.audit: ugi=arbues	ip=127.0.0.1	cmd=Done cleaning up thread local RawStore	
+
+RESULTADO: metastore operativo, catálogo persistido en PostgreSQL.

@@ -1,0 +1,296 @@
+Lakehouse: Una nueva generación de plataformas
+abiertas que unifican el almacenamiento de datos
+           y las analı́ticas avanzadas.
+
+
+                                        Aguilar Coronel Andy Franco1
+                                           Email: aaguilarc@uni.pe1
+
+
+                                                    Abstract
+         Este artı́culo está basado en “Lakehouse: A New Generation of Open Platforms that Unify DataWare-
+     housing and Advanced Analytics” publicado en el CIDR el 2021, se detalla el pronóstico de una nueva
+     evolución en los almacenes de datos a la que se le llama Lakehouse, la cual se adapta mejor a las necesi-
+     dades actuales como datos no estructurados, machine learning, tiempos de evaluación teniendo en cuenta
+     la obsolescencia de datos y costos operativos, ası́ como también los desafı́os que se deben afrontar.
+
+
+1    Introducción                                               En la segunda generación se comenzaron a descar-
+                                                             gar todos los datos sin procesar en data lakes, usando
+La historia de los almacenes de datos comenzó con           sistemas de almacenamiento de bajo costo con una
+el objetivo de ayudar a los lı́deres empresariales a         API de archivos que almacenan datos en formatos
+obtener conocimientos analı́ticos mediante la recopi-        de archivos genéricos y generalmente abiertos, como
+lación de datos de bases de datos operacionales en          Apache Parquet y ORC. Este enfoque comenzó con
+almacenes centralizados, que luego se podı́an utilizar       el movimiento de Apache Hadoop, utilizando el Sis-
+para la toma de decisiones y la inteligencia empre-          tema de Archivos Hadoop (HDFS) para un almace-
+sarial (BI). En estos almacenes, los datos se escribı́an     namiento económico. El data lake era una arquitec-
+utilizando un esquema en el momento de la escritura,         tura de esquema, en el momento de la lectura per-
+lo que garantizaba que el modelo de datos estuviera          mitı́a la agilidad de almacenar cualquier dato a bajo
+optimizado para el consumo de BI posterior. Éste            costo, pero, por otro lado, aplazaba el problema de
+es el concepto de la primera generación de platafor-        la calidad y administración de los datos para más
+mas de análisis de datos y tenı́an dos desafı́os, En        adelante. En esta arquitectura, un pequeño subcon-
+primer lugar combinaban la computación y el almace-         junto de datos en el data lake se le realizaba luego
+namiento en un dispositivo en las instalaciones, lo que      el ETL (ETL - Extract Transform and Load) a un
+obligaba a las empresas a aprovisionar y pagar por la        almacén de datos para las aplicaciones de soporte de
+carga máxima de usuarios y los datos bajo gestión, lo      decisiones y BI. El uso de formatos abiertos también
+que resultaba muy costoso a medida que los conjun-           permitió el acceso directo a los datos del data lake
+tos de datos crecı́an. En segundo lugar, no solo los         por parte de una amplia gama de otros motores de
+conjuntos de datos estaban creciendo rápidamente,           análisis, como sistemas de aprendizaje automático.
+sino que cada vez más conjuntos de datos eran com-
+pletamente no estructurados, como el video, audio y          A partir de 2015, los data lakes en la nube comen-
+documentos de texto, que los almacenes de datos no zaron a reemplazar al HDFS. Estos tienen una dura-
+podı́an almacenar ni consultar en absoluto.              bilidad superior (a menudo > a 10 nueves), repli-
+
+                                                         1
+cación geográfica y, lo más importante, un costo ex-        temas necesitan procesar conjuntos de datos grandes
+tremadamente bajo. El resto de la arquitectura es              utilizando código no SQL complejo. Leer estos datos
+en gran medida la misma en la nube que en los sis-             a través de ODBC/JDBC es ineficiente y no hay
+temas de segunda generación. Esta arquitectura de             forma de acceder directamente a los formatos propi-
+dos niveles, data lake + almacén de datos, ahora es           etarios internos del almacén.
+dominante en la industria.                                         Costo total de propiedad. Además de pagar
+    En las plataformas de primera generación, a todos         por la ETL continua, los usuarios pagan el doble del
+los datos se le realizaba ETL desde los sistemas de            costo de almacenamiento por los datos copiados en
+datos operacionales directamente hacia un almacén             un almacén de datos, y los almacenes comerciales
+de datos. En las arquitecturas actuales, los datos             bloquean los datos en formatos propietarios que au-
+se le hacen ETL primero en los data lakes y luego              mentan el costo de migrar datos o cargas de trabajo
+nuevamente en los almacenes de datos, lo que genera            a otros sistemas.
+complejidad, demoras y nuevos modos de falla.                      Las Soluciones que aporta el Lakehouse son las
+    Las arquitecturas de datos actuales                        siguientes:
+comúnmente sufren de cuatro problemas:                            Gestión confiable de datos en los data lakes.
+    Confiabilidad. Mantener la consistencia entre              Un Lakehouse debe ser capaz de almacenar datos en
+el “data lake” y el almacén de datos es difı́cil y cos-       bruto, de manera similar a los data lakes actuales,
+toso. Se requiere ingenierı́a continua para realizar la        al mismo tiempo que admite procesos de ETL/ELT
+extracción, transformación y carga (ETL) de datos            que curan estos datos para mejorar su calidad para
+entre los dos sistemas y hacer que estén disponibles          el análisis.
+para el soporte de decisiones de alto rendimiento y                Soporte para aprendizaje automático y
+la inteligencia empresarial (BI). Cada paso de ETL             ciencia de datos. El soporte de los sistemas de
+también corre el riesgo de provocar fallas o introducir       aprendizaje automático para la lectura directa de
+errores que reduzcan la calidad de los datos, por ejem-        formatos de data lake ya los coloca en una buena
+plo, debido a diferencias sutiles entre los motores del        posición para acceder eficientemente a una Lake-
+“data lake” y del almacén de datos.                           house.
+    Obsolescencia de los datos. Los datos en el                    Rendimiento de SQL. Las Lakehouses deberán
+almacén de datos están obsoletos en comparación             proporcionar un rendimiento de SQL de vanguardia
+con los del data lake, y los nuevos datos a menudo             sobre los masivos conjuntos de datos Parquet/ORC
+tardan dı́as en cargarse. Esto representa un retro-            que se han acumulado en la última década. Estos
+ceso en comparación con la primera generación de             formatos que son clásicos aceptan SQL, incluso los
+sistemas de análisis, donde los nuevos datos opera-           datos propietarios.
+cionales estaban disponibles de inmediato para con-
+sultas. Según una encuesta realizada por Dimen-               2    Desafı́os del DataWarehousing
+sional Research y Fivetran, el 86% de los analistas
+utilizan datos desactualizados y el 62% informa que            En primer lugar, el principal problema reportado por
+esperan recursos de ingenierı́a varias veces al mes.           los usuarios de datos empresariales hoy en dı́a suele
+    Soporte limitado para análisis avanzados.                 ser la calidad y confiabilidad de los datos. Implemen-
+Las empresas desean hacer preguntas predictivas uti-           tar canalizaciones de datos correctas es muy compli-
+lizando sus datos de almacén, por ejemplo, “¿a                cado, pero las arquitecturas de datos actuales de dos
+qué clientes debo ofrecer descuentos?”. A pesar               niveles que tienen un data lake y un almacén por sep-
+de la amplia investigación sobre la convergencia de           arado, agregan una complejidad adicional que empe-
+aprendizaje automático (ML) y gestión de datos,              ora este problema.
+ninguno de los principales sistemas de aprendizaje                 En segundo lugar, cada vez más aplicaciones em-
+automático, como TensorFlow, PyTorch y XGBoost,               presariales requieren datos actualizados, pero las ar-
+funciona bien en los almacenes de datos. A diferen-            quitecturas actuales aumentan la falta de actualidad
+cia de las consultas de inteligencia empresarial (BI),         de los datos al tener un área de preparación separada
+que extraen una pequeña cantidad de datos, estos sis-         para los datos entrantes antes del almacén y utilizar
+
+                                                           2
+trabajos periódicos de ETL/ELT para cargarlos. Las           implementar una Lakehouse sobre un sistema de al-
+aplicaciones empresariales como sistemas de soporte           macenamiento local como HDFS.
+al cliente y motores de recomendación no pueden fun-
+cionar bien con datos desactualizados, e incluso los
+analistas humanos que consultan almacenes informan            3.1   Implementación de un sistema Lake-
+con datos desactualizados, este es un problema im-                  house
+portante.
+                                                              La primera idea clave que proponemos para imple-
+    En tercer lugar, una gran cantidad de datos ahora         mentar una Lakehouse es que el sistema almacene
+son no estructurados en muchas industrias, ya que             los datos en un almacenamiento de objetos de bajo
+las organizaciones recopilan imágenes, datos de sen-         costo (por ejemplo, Amazon S3) utilizando un for-
+sores, documentos, etc. Las organizaciones necesitan          mato de archivo estándar como Apache Parquet, pero
+sistemas fáciles de usar para gestionar estos datos,         implemente una capa de metadatos transaccional en
+pero los almacenes de datos SQL y su API no están            la parte superior del almacenamiento de objetos que
+diseñadas para este objetivo.                                define qué objetos forman parte de una versión de
+    Por último, la mayorı́a de las organizaciones            tabla. Esto permite que el sistema implemente carac-
+están implementando aplicaciones de aprendizaje au-          terı́sticas de gestión como transacciones ACID o ver-
+tomático y ciencia de datos, pero no son adecuadas           sionado dentro de la capa de metadatos, al tiempo
+para los almacenes de datos y los data lakes.                 que mantiene la mayor parte de los datos en el al-
+                                                              macenamiento de objetos de bajo costo y permite a
+3    La arquitectura de la Lakehouse                          los clientes leer directamente objetos de este almace-
+                                                              namiento utilizando un formato de archivo estándar
+Definimos una Lakehouse como un sistema de                    en la mayorı́a de los casos.
+gestión de datos basado en almacenamiento de bajo                 Aunque una capa de metadatos agrega capaci-
+costo y de acceso directo que también propor-                dades de gestión, no es suficiente para lograr un
+ciona caracterı́sticas tradicionales de administración       buen rendimiento de SQL. Los data warehouses uti-
+y rendimiento de un sistema de gestión de bases de           lizan varias técnicas para obtener un rendimiento de
+datos analı́ticas, como transacciones ACID, version-          vanguardia, como almacenar datos activos en dis-
+ado de datos, auditorı́a, indexación, almacenamiento         positivos rápidos como SSD, mantener estadı́sticas,
+en caché y optimización de consultas. Por lo tanto,         construir métodos de acceso eficientes como ı́ndices
+las Lakehouses combinan los principales beneficios de         y co-optimizar el formato de datos y el motor de
+los data lakes y los data warehouses: almacenamiento          cálculo. En una Lakehouse basada en formatos de
+de bajo costo en un formato abierto accesible por             almacenamiento existentes, no es posible cambiar el
+una variedad de sistemas proveniente del primero,             formato, pero mostramos que es posible implemen-
+y caracterı́sticas de gestión y optimización potentes       tar otras optimizaciones que dejan los archivos de
+provenientes del último. La pregunta clave es si se          datos sin cambios, incluyendo el almacenamiento en
+pueden combinar estos beneficios de manera efectiva,          caché, estructuras de datos auxiliares como ı́ndices y
+el soporte de las Lakehouses también implica que se          estadı́sticas, y optimizaciones de disposición de datos.
+renuncie a ciertos aspectos de la independencia de                 Finalmente, las Lakehouses pueden acelerar las
+datos, que ha sido un elemento fundamental en el              cargas de trabajo de análisis avanzado y brindarles
+diseño de los sistemas de bases de datos relacionales.       mejores caracterı́sticas de gestión de datos gracias
+    Destacamos que las Lakehouses se adaptan es-              al desarrollo de las APIs declarativas de DataFrame.
+pecialmente bien a entornos en la nube con alma-              Muchas bibliotecas de ML, como TensorFlow y Spark
+cenamiento y procesamiento separados: diferentes              MLlib, ya pueden leer formatos de archivos de data
+aplicaciones de cómputo pueden ejecutarse bajo de-           lake. Por lo tanto, la forma más sencilla de inte-
+manda en nodos de cómputo completamente sepa-                grarlas con una Lakehouse serı́a consultar la capa
+rados (por ejemplo, un clúster de GPU para ML)               de metadatos para determinar qué archivos for-
+mientras acceden directamente a los mismos datos              man parte actualmente de una tabla y simplemente
+de almacenamiento. Sin embargo, también se podrı́a           pasar esos archivos a la biblioteca de ML. También
+
+                                                          3
+la mayorı́a de estos sistemas admiten una API de independientes del formato de datos elegido, por lo
+DataFrame para la preparación de datos que crea más que se pueden aplicar tanto con formatos existentes
+oportunidades de optimización.                       como futuros.
+                                                                    Caching: Cuando se utiliza una capa de
+3.2   Capas de metadatos para la gestión                       metadatos transaccional como Delta Lake, es se-
+      de datos                                                  guro para un sistema Lakehouse almacenar en caché
+                                                                archivos del objeto store en la nube en dispositivos
+El primer componente que permitirá la adaptación
+                                                                de almacenamiento más rápidos, como SSD y RAM
+a Lakehouses son las capas de metadatos sobre el
+                                                                en los nodos de procesamiento. Las transacciones en
+almacenamiento de data lake que pueden elevar su
+                                                                ejecución pueden determinar fácilmente cuándo los
+nivel de abstracción para implementar transacciones
+                                                                archivos en caché siguen siendo válidos para su lec-
+ACID y otras caracterı́sticas de gestión. Las organi-
+                                                                tura.
+zaciones han diseñado capas de gestión de datos más
+ricas sobre estos sistemas pasando de S3 o HDFS que                 Datos auxiliares: Aunque un Lakehouse nece-
+no son atómicas a Apache Hive ACID que realiza un              sita exponer el formato de almacenamiento de la
+seguimiento de qué archivos de datos forman parte de           tabla base para E/S directa, puede mantener otros
+una tabla de Hive en una versión de tabla dada. En             datos que ayuden a optimizar las consultas en
+los últimos años, nuevos sistemas han proporcionado           archivos auxiliares sobre los cuales tiene control total.
+aún más capacidades y mejorado la escalabilidad. En               Distribución de datos: La distribución de
+2016, Databricks comenzó a desarrollar Delta Lake,             datos juega un papel importante en el rendimiento del
+que almacena la información sobre qué objetos for-            acceso. Incluso cuando fijamos un formato de alma-
+man parte de una tabla en el propio “data lake”                 cenamiento, hay múltiples decisiones de distribución
+como un registro de transacciones lo que le permite             que pueden ser optimizadas por el sistema Lakehouse,
+escalar a miles de millones de objetos por tabla, otro          la más obvia es el orden de los registros: qué registros
+es Apache Hudi, que comenzó en Uber, es otro sis-              se agrupan juntos y, por lo tanto, son más fáciles de
+tema en esta área enfocado en simplificar la ingestión        leer en conjunto, también se pueden imaginar nuevos
+de transmisión en los data lakes, aunque no admite             formatos que admitan la colocación de columnas en
+escritura concurrente.                                          diferentes órdenes dentro de cada archivo de datos,
+    La experiencia con estos sistemas ha demostrado             la elección de estrategias de compresión de manera
+que generalmente proporcionan un rendimiento sim-               diferente para varios grupos de registros, u otras es-
+ilar o mejor que los data lakes sin procesar, al                trategias
+tiempo que agregan caracterı́sticas de gestión alta-
+                                                                   Resultados de rendimiento. En Databricks,
+mente útiles como transacciones, clonación sin copia
+                                                                combinamos estas tres optimizaciones del sistema
+y acceso a versiones anteriores de una tabla. Además,
+                                                                Lakehouse con un nuevo motor de ejecución en C++
+son fáciles de adoptar para las organizaciones que ya
+                                                                para Apache Spark llamado Delta Engine, Delta En-
+tienen un data lake. Además, las capas de metadatos
+                                                                gine proporciona un rendimiento comparable o mejor
+son un lugar natural para implementar caracterı́sticas
+                                                                que estos sistemas a un costo más bajo.
+de cumplimiento de la calidad de los datos.
+                                                                    Direcciones futuras y diseños alternativos.
+                                                                El diseño de sistemas Lakehouse de alto rendimiento,
+3.3   Rendimiento de SQL en un Lakehouse
+                                                                pero directamente accesibles es un área rica para tra-
+Una pregunta importante es como darle un buen                   bajos futuros. Una dirección clara que aún no hemos
+rendimiento SQL si se deja atrás el diseño tradicional.       explorado es el diseño de nuevos formatos de alma-
+La respuesta depende de varios factores, como los re-           cenamiento de data lake que funcionen mejor en este
+cursos de hardware disponibles y si podemos cambiar             caso de uso, por ejemplo, formatos que brinden más
+el formato de almacenamiento de objetos de datos en             flexibilidad al sistema Lakehouse para implementar
+lugar de utilizar estándares existentes.                       optimizaciones de distribución de datos o ı́ndices, o
+    Proponemos varias técnicas para implementar op-            que simplemente se adapten mejor al hardware mod-
+timizaciones de rendimiento de SQL en un Lakehouse              erno.
+
+                                                            4
+3.4   Acceso eficiente para análisis avanza- a las cargas de trabajo acceso directo al almace-
+      dos                                     namiento de objetos. No hemos visto una imple-
+                                                               mentación generalizada de sistemas que agreguen este
+Las bibliotecas de análisis avanzado suelen estar es-         tipo de capa de servicio.
+critas utilizando código imperativo que no se puede
+                                                                    ¿Cuáles son los formatos de almace-
+ejecutar como SQL, pero aún ası́ necesitan acceder a
+                                                               namiento y las API de acceso adecuados? La
+grandes cantidades de datos. Existe una interesante
+                                                               interfaz de acceso a un Lakehouse incluye el formato
+pregunta de investigación sobre cómo diseñar las ca-
+                                                               de almacenamiento en bruto, las bibliotecas de cliente
+pas de acceso a datos en estas bibliotecas para max-
+                                                               para leer directamente este formato (por ejemplo, al
+imizar la flexibilidad del código. Un enfoque con el
+                                                               leer en TensorFlow) y una interfaz SQL de alto nivel.
+que hemos tenido éxito es ofrecer una versión declara-
+                                                               Hay muchas formas diferentes de ubicar funcionali-
+tiva de las API de DataFrame utilizadas en estas bib-
+                                                               dades avanzadas en estas capas, como esquemas de
+liotecas, que mapea las operaciones de preparación de
+                                                               almacenamiento que proporcionan más flexibilidad al
+datos en planes de consulta de Spark SQL y puede
+                                                               sistema al solicitar a los lectores que realicen una
+beneficiarse de las optimizaciones en Delta Lake y
+                                                               lógica de decodificación más sofisticada y ”program-
+Delta Engine. En nuestra implementación de la
+                                                               able”.
+fuente de datos de Delta Lake, aprovechamos las opti-
+                                                                    ¿Cómo afecta el Lakehouse a otras investi-
+mizaciones de almacenamiento en caché, omisión de
+                                                               gaciones y tendencias en la gestión de datos?
+datos y distribución de datos. Las API de apren-
+                                                               La prevalencia de los data lakes y el uso cada vez
+dizaje automático están evolucionando rápidamente
+                                                               mayor de interfaces de gestión avanzadas sobre ellos,
+y también existen otras API de acceso a datos, como
+                                                               ya sea en forma de capas de metadatos o en el diseño
+tf.data de TensorFlow, que no intentan empujar la
+                                                               completo del Lakehouse, tiene implicaciones en varias
+semántica de consulta hacia el sistema de almace-
+                                                               otras áreas de investigación en gestión de datos.
+namiento subyacente.
+    Direcciones futuras y diseños alternativos.                    Los polystores fueron diseñados para resolver el
+trabajos recientes han propuesto marcos de trabajo             difı́cil problema de consultar datos en diferentes mo-
+de ”ML factorizado” que empujan la lógica de ML               tores de almacenamiento. Muchas consultas de poly-
+hacia las uniones de SQL y otras optimizaciones de             store podrı́an responderse ejecutándose directamente
+consulta que se pueden aplicar a algoritmos de ML              en el objeto de almacenamiento en la nube, incluso si
+implementados en SQL. Por último, todavı́a necesita-          los archivos de datos subyacentes son parte de imple-
+mos interfaces estándar que permitan a los cientı́ficos       mentaciones lógicamente separadas del Lakehouse.
+de datos aprovechar al máximo las potentes capaci-                 Las herramientas de integración y limpieza de
+dades de gestión de datos en Lakehouses (o incluso            datos también se pueden diseñar para ejecutarse en su
+almacenes de datos).                                           lugar sobre un Lakehouse con acceso paralelo rápido
+                                                               a todos los datos, lo que puede permitir nuevos algo-
+                                                               ritmos.
+4     Preguntas de investigación e im-                             La gestión de datos para ML también podrı́a vol-
+      plicaciones                                              verse más sencilla y potente si se implementa sobre
+                                                               un Lakehouse. En la actualidad, las organizaciones
+¿Existen otras formas de lograr los objetivos                  están construyendo una amplia gama de sistemas de
+de un Lakehouse? Se pueden imaginar otros                      versionado de datos especı́ficos de ML y ”almace-
+medios para lograr los objetivos principales de un             namiento de caracterı́sticas” que vuelven a imple-
+Lakehouse, como construir una capa de servicio de              mentar la funcionalidad estándar de los sistemas de
+lectura masivamente paralela para un almacén de               gestión de bases de datos.
+datos que pueda admitir lecturas paralelas de car-                  Los diseños de DBMS nativos de la nube, como
+gas de trabajo de análisis avanzado. Sin embargo,             los motores sin servidor, deberán integrarse con ca-
+creemos que tal infraestructura será significativa-           pas de gestión de metadatos más ricas, como Delta
+mente más costosa de ejecutar, más difı́cil de ges-          Lake, en lugar de simplemente escanear archivos sin
+tionar y probablemente menos eficiente que brindar             procesar en un data lake.
+
+                                                           5
+5    Conclusión                                             mato estándar puede parecer una limitación signi-
+                                                             ficativa al principio, optimizaciones como el almace-
+Se ha argumentado que una arquitectura de                    namiento en caché para datos frecuentemente accedi-
+plataforma de datos unificada que implementa la fun-         dos y la optimización de la disposición de datos para
+cionalidad de un almacén de datos sobre formatos            datos menos frecuentes pueden permitir que los sis-
+de archivos abiertos en un data lake puede pro-              temas Lakehouse logren un rendimiento competitivo.
+porcionar un rendimiento competitivo con los sis-            Creemos que es probable que la industria converja
+temas de almacén de datos actuales y ayudar a               hacia diseños de Lakehouse dada la gran cantidad de
+abordar muchos de los desafı́os que enfrentan los            datos que ya se encuentran en los data lakes y la
+usuarios de almacenes de datos. Aunque limitar la            oportunidad de simplificar en gran medida las arqui-
+capa de almacenamiento de un almacén de datos a             tecturas de datos empresariales.
+archivos abiertos y directamente accesibles en un for-
+
+
+
+
+                                                         6
+

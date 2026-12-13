@@ -1,0 +1,312 @@
+[
+ {
+  "id": "exámenes-de-laboratorio-de-consulta-externa-de-pacientes-diagnosticados-con-patologías-11",
+  "titulo": "Exámenes de Laboratorio de Consulta Externa de Pacientes Diagnosticados con Patologías Relacionadas a Enfermedad Renal - [Seguro Social de Salud - EsSalud]",
+  "publicado": "Vie, 05/31/2024 - 18:33",
+  "revision": "Jue, 12/05/2024 - 16:41",
+  "licencia": "http://opendefinition.org/licenses/odc-by/",
+  "n_recursos": 4,
+  "formatos": [
+   ".xlsx",
+   "csv",
+   "docx"
+  ],
+  "mb_datos_total": 57.38,
+  "recurso_datos_mb": 47.48,
+  "url_datos": "https://www.datosabiertos.gob.pe/sites/default/files/Dataset_ExamenesLaboratorio_ConsultaExterna_Patolog%C3%ADasRelacionadas_EnfermedadRenal_202001_202404.csv",
+  "url_dataset": "https://www.datosabiertos.gob.pe/dataset/exámenes-de-laboratorio-de-consulta-externa-de-pacientes-diagnosticados-con-patologías-11"
+ },
+ {
+  "id": "exámenes-de-laboratorio-de-consulta-externa-de-pacientes-diagnosticados-con-patologías-7",
+  "titulo": "Exámenes de Laboratorio de Consulta Externa de Pacientes Diagnosticados con Patologías Relacionadas a Hipertensión - [Seguro Social de Salud - EsSalud]",
+  "publicado": "Vie, 05/31/2024 - 18:15",
+  "revision": "Jue, 12/05/2024 - 17:09",
+  "licencia": "http://opendefinition.org/licenses/odc-by/",
+  "n_recursos": 4,
+  "formatos": [
+   ".xlsx",
+   "csv",
+   "docx"
+  ],
+  "mb_datos_total": 217.12,
+  "recurso_datos_mb": 180.65,
+  "url_datos": "https://www.datosabiertos.gob.pe/sites/default/files/Dataset_ExamenesLaboratorio_ConsultaExterna_Patolog%C3%ADasRelacionadas_Hipertension_202001_202404.csv",
+  "url_dataset": "https://www.datosabiertos.gob.pe/dataset/exámenes-de-laboratorio-de-consulta-externa-de-pacientes-diagnosticados-con-patologías-7"
+ },
+ {
+  "id": "exámenes-de-laboratorio-de-consulta-externa-de-pacientes-diagnosticados-con-patologías-3",
+  "titulo": "Exámenes de Laboratorio de Consulta Externa de Pacientes Diagnosticados con Patologías Relacionadas a Obesidad - [Seguro Social de Salud - EsSalud]",
+  "publicado": "Vie, 05/31/2024 - 18:07",
+  "revision": "Jue, 12/05/2024 - 17:27",
+  "licencia": "http://opendefinition.org/licenses/odc-by/",
+  "n_recursos": 4,
+  "formatos": [
+   ".xlsx",
+   "csv",
+   "docx"
+  ],
+  "mb_datos_total": 139.14,
+  "recurso_datos_mb": 114.2,
+  "url_datos": "https://www.datosabiertos.gob.pe/sites/default/files/Dataset_ExamenesLaboratorio_ConsultaExterna_Patolog%C3%ADasRelacionadas_Obesidad_202001_202404.csv",
+  "url_dataset": "https://www.datosabiertos.gob.pe/dataset/exámenes-de-laboratorio-de-consulta-externa-de-pacientes-diagnosticados-con-patologías-3"
+ },
+ {
+  "id": "exámenes-de-laboratorio-de-consulta-externa-de-pacientes-diagnosticados-con-patologías",
+  "titulo": "Exámenes de Laboratorio de Consulta Externa de Pacientes Diagnosticados con Patologías Relacionadas a Diabetes - [Seguro Social de Salud - EsSalud]",
+  "publicado": "Vie, 05/31/2024 - 16:39",
+  "revision": "Jue, 12/05/2024 - 17:32",
+  "licencia": "http://opendefinition.org/licenses/odc-by/",
+  "n_recursos": 4,
+  "formatos": [
+   ".xlsx",
+   "csv",
+   "docx"
+  ],
+  "mb_datos_total": 272.29,
+  "recurso_datos_mb": 230.59,
+  "url_datos": "https://www.datosabiertos.gob.pe/sites/default/files/Dataset_ExamenesLaboratorio_ConsultaExterna_Patolog%C3%ADasRelacionadas_Diabetes_202001_202404.csv",
+  "url_dataset": "https://www.datosabiertos.gob.pe/dataset/exámenes-de-laboratorio-de-consulta-externa-de-pacientes-diagnosticados-con-patologías"
+ },
+ {
+  "id": "atenciones-de-cobertura-de-hemodialisis-dialisis-peritonial-2024-fondo-intangible-solidario",
+  "titulo": "ATENCIONES DE COBERTURA DE HEMODIALISIS - DIALISIS PERITONIAL 2024 - [FONDO INTANGIBLE SOLIDARIO DE SALUD]",
+  "publicado": "Vie, 06/28/2024 - 19:30",
+  "revision": "Vie, 06/28/2024 - 19:45",
+  "licencia": null,
+  "n_recursos": 3,
+  "formatos": [
+   "csv",
+   "docx",
+   "xlsx"
+  ],
+  "mb_datos_total": 81.15,
+  "recurso_datos_mb": 81.14,
+  "url_datos": "https://www.datosabiertos.gob.pe/sites/default/files/data_pnda.csv",
+  "url_dataset": "https://www.datosabiertos.gob.pe/dataset/atenciones-de-cobertura-de-hemodialisis-dialisis-peritonial-2024-fondo-intangible-solidario"
+ },
+ {
+  "id": "atenciones-de-cobertura-de-enfermedad-renal-crónica-2022-fondo-intangible-solidario-de-salud",
+  "titulo": "ATENCIONES DE COBERTURA DE ENFERMEDAD RENAL CRÓNICA 2022 - [FONDO INTANGIBLE SOLIDARIO DE SALUD]",
+  "publicado": "Mar, 05/30/2023 - 13:00",
+  "revision": "Mar, 08/29/2023 - 09:43",
+  "licencia": null,
+  "n_recursos": 3,
+  "formatos": [
+   "csv",
+   "docx",
+   "xlsx"
+  ],
+  "mb_datos_total": 239.36,
+  "recurso_datos_mb": 239.35,
+  "url_datos": "https://www.datosabiertos.gob.pe/sites/default/files/DATA%20ATENCIONES%20IRC%202022.csv",
+  "url_dataset": "https://www.datosabiertos.gob.pe/dataset/atenciones-de-cobertura-de-enfermedad-renal-crónica-2022-fondo-intangible-solidario-de-salud"
+ },
+ {
+  "id": "prestaciones-de-salud-liquidadas-por-las-entidades-prestadoras-de-salud-iafas-eps",
+  "titulo": "Prestaciones de salud liquidadas por las Entidades prestadoras de Salud - IAFAS EPS",
+  "publicado": "Vie, 11/14/2025 - 12:41",
+  "revision": "Vie, 11/27/2026 - 09:47",
+  "licencia": "http://opendefinition.org/licenses/odc-by/",
+  "n_recursos": 23,
+  "formatos": [
+   "csv",
+   "pdf"
+  ],
+  "mb_datos_total": 8136.69,
+  "recurso_datos_mb": 478.16,
+  "url_datos": "https://www.datosabiertos.gob.pe/sites/default/files/PRES_LIQ_EPS_202601.csv",
+  "url_dataset": "https://www.datosabiertos.gob.pe/dataset/prestaciones-de-salud-liquidadas-por-las-entidades-prestadoras-de-salud-iafas-eps"
+ },
+ {
+  "id": "vigilancia-epidemiológica-de-dengue",
+  "titulo": "Vigilancia Epidemiológica de dengue",
+  "publicado": "Mié, 11/22/2023 - 17:08",
+  "revision": "Mié, 10/21/2026 - 12:13",
+  "licencia": "http://opendefinition.org/licenses/odc-by/",
+  "n_recursos": 1,
+  "formatos": [
+   "csv"
+  ],
+  "mb_datos_total": 112.41,
+  "recurso_datos_mb": 112.41,
+  "url_datos": "https://www.datosabiertos.gob.pe/sites/default/files/datos_abiertos_vigilancia_dengue_2000_2025_0.csv",
+  "url_dataset": "https://www.datosabiertos.gob.pe/dataset/vigilancia-epidemiológica-de-dengue"
+ },
+ {
+  "id": "vigilancia-epidemiologica-de-infecciones-respiratorias-agudas-ira",
+  "titulo": "Vigilancia epidemiologica de Infecciones Respiratorias Agudas (IRA)",
+  "publicado": "Vie, 11/24/2023 - 08:55",
+  "revision": "Mié, 10/21/2026 - 10:57",
+  "licencia": "http://opendefinition.org/licenses/odc-by/",
+  "n_recursos": 1,
+  "formatos": [
+   "csv"
+  ],
+  "mb_datos_total": 135.07,
+  "recurso_datos_mb": 135.07,
+  "url_datos": "https://www.datosabiertos.gob.pe/sites/default/files/datos_abiertos_vigilancia_iras_2000_2025.csv",
+  "url_dataset": "https://www.datosabiertos.gob.pe/dataset/vigilancia-epidemiologica-de-infecciones-respiratorias-agudas-ira"
+ },
+ {
+  "id": "vigilancia-epidemiológica-de-enfermedad-diarreica-aguda-eda",
+  "titulo": "Vigilancia epidemiológica de enfermedad diarreica aguda (EDA)",
+  "publicado": "Vie, 11/24/2023 - 09:02",
+  "revision": "Mié, 10/21/2026 - 10:49",
+  "licencia": "http://opendefinition.org/licenses/odc-by/",
+  "n_recursos": 1,
+  "formatos": [
+   "csv"
+  ],
+  "mb_datos_total": 110.41,
+  "recurso_datos_mb": 110.41,
+  "url_datos": "https://www.datosabiertos.gob.pe/sites/default/files/datos_abiertos_vigilancia_edas_2000_2025.csv",
+  "url_dataset": "https://www.datosabiertos.gob.pe/dataset/vigilancia-epidemiológica-de-enfermedad-diarreica-aguda-eda"
+ },
+ {
+  "id": "vigilancia-epidemiológica-de-malaria",
+  "titulo": "Vigilancia epidemiológica de Malaria",
+  "publicado": "Vie, 11/24/2023 - 08:50",
+  "revision": "Mié, 10/21/2026 - 09:17",
+  "licencia": "http://opendefinition.org/licenses/odc-by/",
+  "n_recursos": 2,
+  "formatos": [
+   "csv"
+  ],
+  "mb_datos_total": 69.3,
+  "recurso_datos_mb": 63.66,
+  "url_datos": "https://www.datosabiertos.gob.pe/sites/default/files/datos_abiertos_vigilancia_malaria_2009_2025.csv",
+  "url_dataset": "https://www.datosabiertos.gob.pe/dataset/vigilancia-epidemiológica-de-malaria"
+ },
+ {
+  "id": "listado-de-egresos-hospitalarios-2025-–-instituto-nacional-de-salud-del-niño-san-borja",
+  "titulo": "Listado de egresos Hospitalarios, 2025 – [Instituto Nacional de Salud del Niño San Borja - INSNSB]",
+  "publicado": "Vie, 02/06/2026 - 14:22",
+  "revision": "Vie, 07/17/2026 - 10:18",
+  "licencia": "http://opendefinition.org/licenses/odc-by/",
+  "n_recursos": 3,
+  "formatos": [
+   ".docx",
+   "csv"
+  ],
+  "mb_datos_total": 0.48,
+  "recurso_datos_mb": 0.475556640625,
+  "url_datos": "https://www.datosabiertos.gob.pe/sites/default/files/Listado_egresos_hospitalarios_ene_dic2025.csv",
+  "url_dataset": "https://www.datosabiertos.gob.pe/dataset/listado-de-egresos-hospitalarios-2025-–-instituto-nacional-de-salud-del-niño-san-borja"
+ },
+ {
+  "id": "listado-de-pacientes-nuevos-enero-2022-noviembre-2026-instituto-nacional-de-enfermedades",
+  "titulo": "Listado de Pacientes Nuevos Enero 2022- Noviembre 2026 - [Instituto Nacional de Enfermedades Neoplásicas - INEN]",
+  "publicado": "Lun, 04/17/2023 - 09:27",
+  "revision": "Jue, 12/03/2026 - 08:41",
+  "licencia": "http://opendefinition.org/licenses/odc-by/",
+  "n_recursos": 3,
+  "formatos": [
+   ".xlsx",
+   "csv",
+   "docx"
+  ],
+  "mb_datos_total": 10.02,
+  "recurso_datos_mb": 10.01,
+  "url_datos": "https://www.datosabiertos.gob.pe/sites/default/files/Listado_pacientes_nuevos_ene2022_nov2026.csv",
+  "url_dataset": "https://www.datosabiertos.gob.pe/dataset/listado-de-pacientes-nuevos-enero-2022-noviembre-2026-instituto-nacional-de-enfermedades"
+ },
+ {
+  "id": "registro-padrón-de-vacunados-covid-19-gobierno-regional-de-tacna",
+  "titulo": "Registro Padrón de Vacunados COVID-19 - Gobierno Regional de Tacna",
+  "publicado": "Mié, 04/01/2026 - 08:27",
+  "revision": "Mar, 09/15/2026 - 11:11",
+  "licencia": "http://opendefinition.org/licenses/odc-by/",
+  "n_recursos": 3,
+  "formatos": [
+   ".xlsx",
+   "csv",
+   "docx"
+  ],
+  "mb_datos_total": 76.41,
+  "recurso_datos_mb": 76.4,
+  "url_datos": "https://www.datosabiertos.gob.pe/sites/default/files/Padron_Vacunados_COVID_al_04_11_24.csv",
+  "url_dataset": "https://www.datosabiertos.gob.pe/dataset/registro-padrón-de-vacunados-covid-19-gobierno-regional-de-tacna"
+ },
+ {
+  "id": "enfermedades-oncologicas-2023-2025",
+  "titulo": "Enfermedades Oncologicas 2023 - 2025",
+  "publicado": "Vie, 12/05/2025 - 11:50",
+  "revision": "Vie, 12/05/2025 - 12:15",
+  "licencia": null,
+  "n_recursos": 3,
+  "formatos": [
+   "docx",
+   "txt",
+   "xlsx"
+  ],
+  "mb_datos_total": 284.76,
+  "recurso_datos_mb": 284.71,
+  "url_datos": "https://www.datosabiertos.gob.pe/sites/default/files/reporte_datos_abiertos.txt",
+  "url_dataset": "https://www.datosabiertos.gob.pe/dataset/enfermedades-oncologicas-2023-2025"
+ },
+ {
+  "id": "información-de-fallecidos-del-sistema-informático-nacional-de-defunciones-sinadef-ministerio",
+  "titulo": "Información de Fallecidos del Sistema Informático Nacional de Defunciones - SINADEF - [Ministerio de Salud]",
+  "publicado": "Jue, 05/21/2020 - 19:20",
+  "revision": "Mar, 09/15/2026 - 11:19",
+  "licencia": "http://opendefinition.org/licenses/odc-by/",
+  "n_recursos": 2,
+  "formatos": [
+   "data",
+   "excel"
+  ],
+  "mb_datos_total": 0.01,
+  "recurso_datos_mb": 0.01015625,
+  "url_datos": "https://www.datosabiertos.gob.pe/sites/default/files/Diccionario_Datos_SINADEF.xlsx",
+  "url_dataset": "https://www.datosabiertos.gob.pe/dataset/información-de-fallecidos-del-sistema-informático-nacional-de-defunciones-sinadef-ministerio"
+ },
+ {
+  "id": "estado-nutricional-en-adultos-de-18-59-años-perú-2017-–-2018",
+  "titulo": "ESTADO NUTRICIONAL EN ADULTOS DE 18 A 59 AÑOS, PERÚ: 2017 – 2018",
+  "publicado": "Lun, 04/10/2023 - 12:26",
+  "revision": "Jue, 03/05/2026 - 17:14",
+  "licencia": "http://opendefinition.org/licenses/odc-by/",
+  "n_recursos": 3,
+  "formatos": [
+   "zip"
+  ],
+  "mb_datos_total": 9.38,
+  "recurso_datos_mb": 9.23,
+  "url_datos": "https://www.datosabiertos.gob.pe/sites/default/files/ESTADO%20NUTRICIONAL%20EN%20ADULTOS%20DE%2018%20A%2059%20A%C3%91OS%2C%20PER%C3%9A%202017%20%E2%80%93%202018.zip",
+  "url_dataset": "https://www.datosabiertos.gob.pe/dataset/estado-nutricional-en-adultos-de-18-59-años-perú-2017-–-2018"
+ },
+ {
+  "id": "resultados-de-tamizajes-en-prevencion-cancer-de-cuello-uterino-de-los-establecimientos-de",
+  "titulo": "RESULTADOS DE TAMIZAJES EN PREVENCION CANCER DE CUELLO UTERINO DE LOS ESTABLECIMIENTOS DE SALUD DE LA DIRIS LIMA CENTRO 2023",
+  "publicado": "Mié, 07/19/2023 - 00:23",
+  "revision": "Jue, 08/17/2023 - 08:44",
+  "licencia": null,
+  "n_recursos": 3,
+  "formatos": [
+   "csv",
+   "data",
+   "docx"
+  ],
+  "mb_datos_total": 1.61,
+  "recurso_datos_mb": 1.6,
+  "url_datos": "https://www.datosabiertos.gob.pe/sites/default/files/RESULTADOS_TAMIZAJE_CUELLOUTERINO_DIRISLC.csv",
+  "url_dataset": "https://www.datosabiertos.gob.pe/dataset/resultados-de-tamizajes-en-prevencion-cancer-de-cuello-uterino-de-los-establecimientos-de"
+ },
+ {
+  "id": "reporte-población-con-diagnósticos-de-salud-mental-gobierno-regional-de-tacna-grt",
+  "titulo": "Reporte Población con diagnósticos de Salud Mental - Gobierno Regional de Tacna - GRT",
+  "publicado": "Lun, 04/06/2026 - 08:27",
+  "revision": "Lun, 04/06/2026 - 11:31",
+  "licencia": null,
+  "n_recursos": 3,
+  "formatos": [
+   ".docx",
+   ".xlsx",
+   "csv"
+  ],
+  "mb_datos_total": 0.91,
+  "recurso_datos_mb": 0.896640625,
+  "url_datos": "https://www.datosabiertos.gob.pe/sites/default/files/Salud_Mental_2025.csv",
+  "url_dataset": "https://www.datosabiertos.gob.pe/dataset/reporte-población-con-diagnósticos-de-salud-mental-gobierno-regional-de-tacna-grt"
+ }
+]

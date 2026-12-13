@@ -1,0 +1,30 @@
+# Entorno y binarios (no se versionan)
+.descargas/
+hive/pgsql/
+hive/pgdata/
+hive/apache-hive-*/
+hive/logs/
+cluster/nodos/
+nodo_unico/
+code/elt/.generado/
+*.pyc
+__pycache__/
+# Datos temporales y resultados regenerables
+resultados/monitor_*.csv
+evidencias/salidas/*.tmp
+# LaTeX auxiliares
+informe/*.aux
+informe/*.log
+informe/*.out
+informe/*.toc
+informe/*.fls
+informe/*.fdb_latexmk
+informe/*.nav
+informe/*.snm
+presentacion/*.aux
+presentacion/*.log
+presentacion/*.nav
+presentacion/*.snm
+presentacion/*.vrb
+presentacion/*.toc
+presentacion/*.out

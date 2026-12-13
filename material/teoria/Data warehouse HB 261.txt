@@ -1,0 +1,160 @@
+DATA WA R E H O U S E
+     Análisis de Macrodatos
+     ANTES DE LOS
+   DATA W A R E H O U S E
+
+     OLTP
+                             SILOS DE
+(Online Transaction   +   INFORMACIÓN
+   Processing)
+3
+
+
+
+
+    OLTP
+    Procesamiento de Transacciones en línea
+    o Diseñados para registrar y procesar grandes
+      volúmenes de transacciones diarias de forma
+      inmediata.
+    o Prioriza la baja latencia de operaciones de escritura
+      (INSERT, UPDATE, DELETE).
+    o Optimizados para consultas rápidas de registros
+      individuales.
+    o Se enfoca en el estado actual. Los datos se
+      sobreescriben constantemente.
+4
+
+
+
+
+    S I L O S D E I N F O R M AC I Ó N
+                               o La información se encuentra fragmentada en
+                                 sistemas heterogéneos (diferente formato,
+                                 motores, protocolos).
+                               o Los datos existen de manera aislada entre sí.
+                                 No se pueden realizar análisis más complejos.​
+                               o Los datos y sus significados son inconsistentes
+                                 dentro de una misma organización.
+                               o Se multiplicand los esfuerzos de recolección y
+                                 limpieza de datos por cada área de la
+                                 organización que los maneje.​
+                           P RO B L E M A S
+                                                 Competencia por              Falta de
+Fragmentación              Volatilidad
+                                                    recursos              estandarización
+
+Los datos están en       La información se       Los procesos del “día    La    fragmentación
+sistemas aislados y      sobreescribe            a día” y las consultas   causa      diferentes
+heterogéneos.     No     constantemente. No      analíticas    pesadas    estándares          y
+hay vision transversal   se pueden hacer         compiten por los         formatos; y múltiples
+y unificada.             comparaciones           mismos       recursos,   “verdades”        del
+                         historicas o análisis   bloqueando               negocio.
+                         de tendencias.          transacciones vitales.
+DATA WA R E H O U S E
+  Repositorios centralizados de data
+7
+
+
+
+
+    DATA W A R E H O U S E
+    Características Básicas
+    o Orientado a sujetos: Cliente, Producto
+    o Integrado: Unifica datos de fuentes diversas.
+    o No volátil: Los datos son inmutables y no se eliminan.
+    o Variante en el tiempo: Registros asociados a momentos
+      especificos.
+8
+
+    ESQUEMA ESTRELLA
+    Tabla de Hechos                                                    Tabla de Dimensiones
+    o Contiene las métricas cuantitativas o los “hechos”           o Contiene los atributos descriptivos.
+      del negocio.
+                                                            o Son tablas anchas con menor cantidad de
+    o Compuesta principalmente por claves foráneas que                                      registros.
+      conectan con las tablas de dimensiones.​
+                                                           o Se utilizan para filtrar o agrupar los hechos.
+    o Crece rápidamente. Tiene el mayor número de
+      registros. ​
+A R Q U I T E C T U R A P O R C A PA S
+I M P L E M E N TA C I Ó N
+        El caso de Walmart
+11
+
+
+
+
+     P RO B L E M A S D E WA L M A R T
+     o Mucho crecimiento para poca infraestructura. Walmart
+       contaba ya con miles de tiendas en EEUU. El volume de
+       datos que debia procesar diariamente era demasiado para
+       los sistemas transaccionales tradicionales.
+     o Fragmentación geográfica. Cada tienda operaba con sus
+       propios sistemas de manera independiente. La oficina
+       central recibía reportes de ventas días de retraso, restando
+       agilidad al negocio.
+     o Inestabilidad de inventario. Al no poder ver el stock a
+       tiempo real se creaba un desfase importante.
+     o No hay lugar para análisis. Era inviable cruzar información
+       entre departamentos y así sacar ventajas a patrones de
+       consume o nuevas tendencias.
+12
+
+
+
+     A RQ U I T E C T U R A M P P
+     Características
+     o Shared Nothing: Múltiples nodos
+       independientes. Poseen su propio CPU, RAM
+       y disco. Se eliminan la disputa por recursos.
+     o Paralelismo: Las consultas se dividen en
+       tareas simultáneas.
+     o Escalabilidad horizontal: Solo se añaden más
+       nodos al cluster.
+     o Uniformemente distribuido, así ningun nodo
+       trabaja de más.
+     o Separación entre el Almacén de Datos y las
+       operaciones diarias.
+13
+
+
+
+
+     R E S U L TA D O S : R E TA I L L I N K
+     “Intranet” para proveedores
+
+     o Con todos los datos centralizados,
+       ahora los proveedores pueden ver el
+       stock en tiempo real de sus productos.
+     o Las empresas reponen sus productos
+       directamente, sin esperar un reporte de
+       Walmart.
+     o Menos desfase en inventarios y
+       menores costos de almacenamiento de
+       productos.
+14
+
+
+     R E S U L TA D O S : A N A L I S I S D E
+     DATA
+     o Los datos centralizados e históricos permiten
+       analizar tendencias, correlaciones entre
+       productos y crear un perfil del consumidor.
+     o Análisis predictivo: Antes de un huracán, las
+       ventas de PopTarts se multiplican por 7.
+     o Reglas de asociación: Los viernes y jueves por
+       la noche se suelen comprar pañales y cerveza
+       juntos.
+     o Estos hallazgos permiten replantear stocks,
+       crear promociones, posicionar juntos ciertos
+       articulos; logrando así aumentar las ventas o la
+       lealtad del consumidor.
+                                    RESUMEN
+•   Los DWH facilita el análisis de tendencias al garantizar la no volatilidad de la data y permitir un
+    historial de transacciones.
+•   Los DWH permiten tener una única fuente de verdad al unificar los silos de información.
+•   Los DWH eliminan el conflicto de recursos separando el procesamiento transaccional del analítico.
+•   Los DWH permiten transformar la data en un activo estratégico para la toma de decisiones al
+    facilitar el análisis.
+

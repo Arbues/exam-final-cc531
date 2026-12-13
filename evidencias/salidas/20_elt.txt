@@ -1,0 +1,45 @@
+### ELT CC531 — fuente: hdfs://master:9000/parquet/_dev_erc — 2026-12-13T18:25:44-05:00
+
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+Spark Web UI available at http://10.255.255.254:4040
+Spark master: spark://master:7077, Application Id: app-20261213182552-0017
+Time taken: 2.896 seconds
+Time taken: 0.074 seconds
+Time taken: 0.443 seconds
+  hdfs://master:9000/parquet/_dev_erc
+Time taken: 11.441 seconds
+Time taken: 0.233 seconds
+Time taken: 5.267 seconds
+Time taken: 0.231 seconds
+Time taken: 4.001 seconds
+Time taken: 0.181 seconds
+Time taken: 1.295 seconds
+Time taken: 0.3 seconds
+Time taken: 2.305 seconds
+Time taken: 0.204 seconds
+Time taken: 1.435 seconds
+Time taken: 0.2 seconds
+Time taken: 0.968 seconds
+Time taken: 0.2 seconds
+Time taken: 1.548 seconds
+Time taken: 0.186 seconds
+Time taken: 3.316 seconds
+Time taken: 0.177 seconds
+Time taken: 1.744 seconds
+Time taken: 2.312 seconds
+Estadio 3 (moderada)	39281
+No especificada	33860
+Estadio 5-6 (terminal)	33734
+Leve (estadio 1-2)	13983
+Estadio 4 (avanzada)	13748
+Time taken: 0.984 seconds, Fetched 5 row(s)
+--- resultados/elt_resumen.json ---
+{"metrica":"filas_stg","valor":139161}
+{"metrica":"filas_limpias","valor":139161}
+{"metrica":"con_creatinina","valor":139161}
+{"metrica":"con_glucosa","valor":139161}
+{"metrica":"filas_fact","valor":139161}
+{"metrica":"filas_ml","valor":134606}
+{"metrica":"pacientes","valor":65612}
+{"metrica":"establecimientos","valor":236}

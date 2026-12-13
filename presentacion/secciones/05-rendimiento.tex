@@ -1,0 +1,59 @@
+% Láminas 15-16 · comparación de rendimiento (ítem 8) y monitor de recursos (ítem 11)
+% Tiempo previsto: 2 min
+
+% ---------------------------------------------------------------------------
+\begin{frame}{\chip{ÍTEM 8}{rendimiento}¿Cuánto gana el clúster y por qué?}
+  \respuesta{El speedup no puede venir de más hardware —la capacidad es la misma— sino de repartir el trabajo.}
+  \vspace{4pt}
+  \centering
+  {\footnotesize
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    \encabezado{Consulta} & \encabezado{Nodo (s)} & \encabezado{Clúster (s)} & \encabezado{Speedup} & \encabezado{Eficiencia} \\
+    \midrule
+    ELT (carga + transformación) & \pend{t_elt_nodo} & \pend{t_elt_cluster} & \pend{s_elt} & \pend{e_elt} \\
+    C1 MLP regresión             & \pend{t_c1_nodo}  & \pend{t_c1_cluster}  & \pend{s_c1}  & \pend{e_c1} \\
+    C2 SVM regresión             & \pend{t_c2_nodo}  & \pend{t_c2_cluster}  & \pend{s_c2}  & \pend{e_c2} \\
+    C3 Random forest             & \pend{t_c3_nodo}  & \pend{t_c3_cluster}  & \pend{s_c3}  & \pend{e_c3} \\
+    C4 KNN                       & \pend{t_c4_nodo}  & \pend{t_c4_cluster}  & \pend{s_c4}  & \pend{e_c4} \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{6pt}
+
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      {\scriptsize\bfseries\color{tinta}Cómo se mide}\\[1pt]
+      {\scriptsize Mediana de 3 ejecuciones por entorno, caché limpia entre corridas,
+      $S = T_{\text{nodo}}/T_{\text{clúster}}$ y $E = S/2$ porque hay dos \textit{workers}.}
+    \column{0.48\textwidth}
+      {\scriptsize\bfseries\color{tinta}Qué se espera}\\[1pt]
+      {\scriptsize C4 es la que más gana (join por \textit{bucket} y muchos pares); el ELT gana poco
+      porque domina la lectura de HDFS. \pend{explicacion_rendimiento}}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{\chip{ÍTEM 8 · 11}{CPU, memoria y paralelismo}¿Se ve el paralelismo en la máquina?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.55\textwidth}
+      \centering
+      \captura{../evidencias/capturas/12-htop.png}{4.6cm}\\[2pt]
+      \nota{\texttt{htop} durante C3: un hilo por núcleo, memoria por proceso y los dos workers activos.}
+    \column{0.42\textwidth}
+      {\scriptsize
+      \begin{tabular}{@{}lrr@{}}
+        \toprule
+        \encabezado{Consulta} & \encabezado{CPU} & \encabezado{Mem.} \\
+        \midrule
+        ELT & \pend{cpu_elt_cluster} & \pend{mem_elt_cluster} \\
+        C1  & \pend{cpu_c1_cluster}  & \pend{mem_c1_cluster} \\
+        C2  & \pend{cpu_c2_cluster}  & \pend{mem_c2_cluster} \\
+        C3  & \pend{cpu_c3_cluster}  & \pend{mem_c3_cluster} \\
+        C4  & \pend{cpu_c4_cluster}  & \pend{mem_c4_cluster} \\
+        \bottomrule
+      \end{tabular}}\\[4pt]
+      {\scriptsize\color{texto2}Promedios de \texttt{pidstat} sobre la suma de procesos de Spark,
+      muestreados cada segundo.}
+  \end{columns}
+\end{frame}

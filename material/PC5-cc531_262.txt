@@ -1,0 +1,123 @@
+Escuela de Ciencia de la Computación
+Practica 05
+CC531 A Análisis en Macrodatos 2026-2
+
+
+Investigar, Exponer y Desarrollar un artículo sobre los temas elaborados en las
+conferencias Anuales de Databricks, puede encontrar los videos en las siguiente URLs:
+
+https://www.databricks.com/dataaisummit/event-archive
+
+https://www.youtube.com/@Databricks
+
+De los enlaces antes mencionados seleccionar un video con un tema específico, con
+excepción a los siguientes temas:
+
+
+
+
+Red Teaming of LLM Applications: Going from Prototype to Production
+
+Tema: Deep-Dive into Delta Lake
+Unlocking Industrial AI: Coca Cola, Databricks, and Data Foundation
+
+Tema: "Architecting for Data Quality in the Lakehouse with Delta Lake and PySpark"
+MACHINE LEARNING WITH PYCARET
+
+El tema es: Extend Data Governance into your Use of AI With Collibra
+ETL Pipeline Development with Spark Connect and Databricks Connect: Remote Integration for
+Production Workflows
+
+
+
+Retrieval, rerankers, and RAG tips and tricks | Data Brew
+
+Transforming Credit Analytics With a Compliant Lakehouse at Rabobank
+  Driving Secure AI Innovation with Obsidian Security, Databricks, and PointGuard AI
+
+
+ Advanced RAG Overview — Thawing Your Frozen RAG Pipeline
+
+ Optimizing Batch and Streaming Aggregations
+
+ Best Practices for Building User-Facing AI Systems on Databricks
+
+ Streaming Data Pipelines From Supernovas to LLMs
+
+ MLflow 3.0: AI and MLOps on Databricks
+
+ Advanced Natural Language Processing with Apache Spark NLP
+
+ The Full Stack of Innovation: Building Data and AI Products With Databricks Apps
+
+ Lakeflow Connect: Smarter, Simpler File Ingestion With the Next Generation of Auto
+ Loader
+
+ Data Lakehouse and Data Mesh—Two Sides of the Same Coin
+
+ Igniting Innovation at Gilead: Convergence of Cloud, Data, AI and Agents
+
+ From Days to Seconds — Reducing Query Times on Large Geospatial Datasets by 99%
+
+
+Photon: The Native Vectorized Engine on Databricks
+Evolución del motor de procesamiento distribuido Apache Spark: análisis de las mejoras de
+rendimiento, usabilidad y streaming en las versiones 3.2 y 3.3
+SQL-Based ETL: Análisis comparativo de herramientas para desarrollo SQL en Databricks (otro)
+Next-Level Analytics with Power BI and Databricks
+From Days to Seconds — Reducing Query Times on Large Geospatial Datasets by 99%
+Unscripted: How Banks & Insurers Grow with Data, AI Agents and Open Ecosystems
+US Army Corp of Engineers Enhanced Commerce & National Sec Through Data-Driven Geospatial
+Insight
+Industrial AI Machine Vision in Action with Databricks & Crosser
+Highways and Hexagons: Processing Large Geospatial Datasets With H3
+Comprehensive Guide to MLOps on Databricks
+Data Intelligence for cybersecurity: The Databricks security Lakehouse for Threat detection at scale
+Introduction to Mosaic AI: How Databricks Simplifies Your GenAI Journey
+Procesamiento documental inteligente para analítica de macrodatos en Databricks Lakehouse
+Lakeflow Connect: Smarter, Simpler File Ingestion With the Next Generation of Auto Loader
+Optimizing EV Charging Experience: Machine Learning for Accurate Charge Time Estimation
+Architecting for an AI-Future with Databricks x AWS
+Lakehouse Monitoring GA: Profiling, Diagnosing, and Enforcing Data Quality with Intelligence
+Unity Catalog — Governance and Access Control Architecture for Data & AI Assets
+Data Lakehouse and Data Mesh—Two Sides of the Same Coin.
+Databricks SQL Analytics Deep Dive for the Data Analyst
+Para la elaboración tener en consideración los siguientes puntos:
+
+   •   Seleccionar un tema que tenga video que dure por lo menos 45 minutos a 1 hora
+       o más, indispensable, luego llenar información en la lista de la presente PC en el
+       aula virtual donde deberá ingresar su tema y la URL del video que usarán como
+       base. En base a ello se evaluará la factibilidad del tema o se comentará
+       cualquier observación de este como retroalimentación en dicho cuestionario.
+       No se deben repetir temas.
+
+   •   Rellenar la información de su tema y el URL del video seleccionado como
+       plazo máximo hasta el lunes 07 de diciembre a las 23.59 horas.
+
+
+   •   Buscar al menos 3 fuentes (artículos, revistas, otros videos) adicionales
+       relacionado a su tema y en conjunto a la fuente principal realizar un
+       survey paper (paper de resumen)
+
+   •   Para elaborar el articulo utilizar una plantilla de Paper ya se en Latex (más
+       puntaje) o Word.
+   •   Se tomará toma en cuenta la proactividad en el informe.
+   •   Analizar e Interpretar el tema, y describir sus conclusiones.
+   •   Exponer en Clases el articulo elaborado durante un tiempo máximo de 10
+       minutos.
+   •   La presentación es individual.
+   •   Se pasarán por Turnitin los artículos elaborados para garantizar la originalidad
+       del trabajo, así como también que no hayan sido hechos con IA, el cual
+       influye en su calificación final del informe.
+
+   •   En el aula virtual se deberá presentar en zip:
+
+            •   El informe paper bien organizado
+
+            •   La presentación si hace.
+
+            •   Los papers que consulto para complementar su trabajo
+
+La distribución del puntaje es: exposición (5), informe paper (7) , resolución de
+preguntas (3), tiempo y desenvolvimiento adecuado (3) y autenticidad (2).
+

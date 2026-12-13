@@ -1,0 +1,109 @@
+SQL Analytics & Lake Architecture
+Data Warehouses
+Fueron creados específicamente para Bl y la
+presentación de informes. Sin embargo:
+• No admite vídeo, audio ni texto
+• Sin soporte para ciencia de datos, ML
+• Soporte limitado para streaming
+• Formatos cerrados y propietarios
+Por lo tanto, la mayoría de los datos se
+almacenan en data lakes y blobs storage
+Data Lakes
+Podría manejar todos sus datos
+para la ciencia de datos y ML, sin
+embargo …
+• Escaso soporte BI
+• Complejo de configurar
+• Por rendimiento
+• Pantanos de datos poco fiables
+La coexistencia no es una estrategia deseable
+
+
+
+
+                +
+Lakehouse
+
+            Una plataforma para cada
+            caso
+
+            Estructura de la capa
+            transaccional
+
+
+            Data lake para todos sus
+            datos
+Lakehouse
+            Una plataforma para cada caso
+
+            Motor de consulta de alto
+            rendimiento
+
+            Estructura de la capa
+            transaccional
+
+            Data Lake para toda la data
+La IA está trastornando sectores enteros
+• Las principales empresas nacidas en la nube utilizan Data + Al
+  para trastocar sectores enteros
+Datos en DW y exportación a data lake para la
+ciencia de datos
+• Sistema cerrado y
+  propietario
+• No se apoya la
+  ciencia de datos
+• Costoso desde el
+  punto de vista
+  operativo y
+  financiero
+ Datos en DW y exportación a data lake para la ciencia
+ de datos
+• Sistema cerrado y
+  propietario
+• No se apoya la ciencia
+  de datos
+• Costoso desde el punto
+  de vista operativo y
+  financiero
+• Aún se necesita un data
+  lake para los datos no
+  estructurados
+Arquitectura Lakehouse
+• Formato y arquitectura
+  abiertos en el lago de datos.
+• Soporte de primera clase
+  para análisis, tiempo real,
+  DS/ML.
+• Excelente recencia de datos
+  con una única fuente de
+  verdad.
+Arquitectura de Lakehouse
+• Formato y arquitectura
+  abiertos en el lago de datos
+• Soporte de primera clase
+  para análisis, tiempo real,
+  DS/ML
+• Excelente recencia de datos
+  con una única fuente de
+  verdad
+Lakehouse:
+Arreglando el problema con
+data lakes
+Desafíos de data lake
+
+                        Problemas de fiabilidad
+
+
+
+
+                        Problemas de rendimiento
+
+                        Problemas de gobernanza
+                        Problemas de calidad
+Construyendo un Data Lake limpio
+lakehouse a través de databricks
+Excelente relación calidad/precio
+SOL Analytics
+El BI y los informes son ahora una experiencia de primera
+clase en los data lakes
+

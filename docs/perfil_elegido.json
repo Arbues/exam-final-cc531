@@ -1,0 +1,555 @@
+{
+ "dataset": {
+  "titulo": "Exámenes de Laboratorio de Consulta Externa — Enfermedad Renal (EsSalud)",
+  "slug": "examenes-laboratorio-enfermedad-renal-essalud",
+  "id_ckan": "exámenes-de-laboratorio-de-consulta-externa-de-pacientes-diagnosticados-con-patologías-11"
+ },
+ "archivos": [
+  {
+   "archivo": "Dataset_ExamenesLaboratorio_ConsultaExterna_PatologíasRelacionadas_EnfermedadRenal_202001_202404.csv",
+   "filas": 115349,
+   "columnas": 26,
+   "separador": ";",
+   "mb": 49.79
+  },
+  {
+   "archivo": "Dataset_ExamenesLaboratorio_ConsultaExterna_PatologíasRelacionadas_EnfermedadRenal_202405_202411.csv",
+   "filas": 23812,
+   "columnas": 28,
+   "separador": ";",
+   "mb": 10.37
+  }
+ ],
+ "filas": 139161,
+ "columnas": 28,
+ "tabla_columnas": [
+  {
+   "columna": "FECHA_CORTE",
+   "tipo_inferido": "código/fecha (texto)",
+   "nulos_pct": 0.0,
+   "n_unicos": 2,
+   "ejemplo": "20240531"
+  },
+  {
+   "columna": "DEPARTAMENTO",
+   "tipo_inferido": "categórica/texto",
+   "nulos_pct": 0.0,
+   "n_unicos": 25,
+   "ejemplo": "CALLAO"
+  },
+  {
+   "columna": "PROVINCIA",
+   "tipo_inferido": "categórica/texto",
+   "nulos_pct": 0.0,
+   "n_unicos": 94,
+   "ejemplo": "CALLAO"
+  },
+  {
+   "columna": "DISTRITO",
+   "tipo_inferido": "categórica/texto",
+   "nulos_pct": 0.0,
+   "n_unicos": 193,
+   "ejemplo": "BELLAVISTA"
+  },
+  {
+   "columna": "UBIGEO",
+   "tipo_inferido": "código/fecha (texto)",
+   "nulos_pct": 0.0,
+   "n_unicos": 198,
+   "ejemplo": "070102"
+  },
+  {
+   "columna": "RED",
+   "tipo_inferido": "categórica/texto",
+   "nulos_pct": 0.0,
+   "n_unicos": 31,
+   "ejemplo": "RED ASISTENCIAL SABOGAL"
+  },
+  {
+   "columna": "IPRESS",
+   "tipo_inferido": "categórica/texto",
+   "nulos_pct": 0.0,
+   "n_unicos": 236,
+   "ejemplo": "H.N. ALBERTO SABOGAL SOLOGUREN"
+  },
+  {
+   "columna": "ID_PACIENTE",
+   "tipo_inferido": "categórica/texto",
+   "nulos_pct": 0.0,
+   "n_unicos": 65612,
+   "ejemplo": "eJwzNDU3NzI2NDGwNLUwtrQwNwMAH1gDhg=="
+  },
+  {
+   "columna": "EDAD_PACIENTE",
+   "tipo_inferido": "numérica",
+   "nulos_pct": 0.0,
+   "n_unicos": 106,
+   "ejemplo": "80"
+  },
+  {
+   "columna": "SEXO_PACIENTE",
+   "tipo_inferido": "categórica/texto",
+   "nulos_pct": 0.0,
+   "n_unicos": 2,
+   "ejemplo": "MASCULINO"
+  },
+  {
+   "columna": "EDAD_MEDICO",
+   "tipo_inferido": "numérica",
+   "nulos_pct": 0.0,
+   "n_unicos": 54,
+   "ejemplo": "45"
+  },
+  {
+   "columna": "ID_MEDICO",
+   "tipo_inferido": "categórica/texto",
+   "nulos_pct": 0.0,
+   "n_unicos": 3480,
+   "ejemplo": "eJwzNLQwNTM3Mzc3NDM1NTa3NAMAH6sDiw=="
+  },
+  {
+   "columna": "COD_DIAG",
+   "tipo_inferido": "categórica/texto",
+   "nulos_pct": 0.0,
+   "n_unicos": 9,
+   "ejemplo": "N18.3"
+  },
+  {
+   "columna": "DIAGNOSTICO",
+   "tipo_inferido": "categórica/texto",
+   "nulos_pct": 0.0,
+   "n_unicos": 9,
+   "ejemplo": "ENFERMEDAD RENAL CRONICA ESTADIO 3"
+  },
+  {
+   "columna": "AREA_HOSPITALARIA",
+   "tipo_inferido": "categórica/texto",
+   "nulos_pct": 0.0,
+   "n_unicos": 1,
+   "ejemplo": "CONSULTA EXTERNA"
+  },
+  {
+   "columna": "SERVICIO_HOSPITALARIO",
+   "tipo_inferido": "categórica/texto",
+   "nulos_pct": 0.0,
+   "n_unicos": 48,
+   "ejemplo": "NEFROLOGIA"
+  },
+  {
+   "columna": "ACTIVIDAD_HOSPITALARIA",
+   "tipo_inferido": "categórica/texto",
+   "nulos_pct": 0.0,
+   "n_unicos": 10,
+   "ejemplo": "ATENCION  MEDICA AMBULATORIA"
+  },
+  {
+   "columna": "FECHA_MUESTRA",
+   "tipo_inferido": "código/fecha (texto)",
+   "nulos_pct": 0.0,
+   "n_unicos": 1569,
+   "ejemplo": "20200102"
+  },
+  {
+   "columna": "FEC_RESULTADO_1",
+   "tipo_inferido": "código/fecha (texto)",
+   "nulos_pct": 0.0,
+   "n_unicos": 1601,
+   "ejemplo": "20200102"
+  },
+  {
+   "columna": "PROCEDIMIENTO_1",
+   "tipo_inferido": "categórica/texto",
+   "nulos_pct": 0.0,
+   "n_unicos": 2,
+   "ejemplo": "DOSAJE DE GLUCOSA EN SANGRE, CUANTITATIVO (EXCEPTO CINTA REACTIVA)"
+  },
+  {
+   "columna": "RESULTADO_1",
+   "tipo_inferido": "numérica",
+   "nulos_pct": 0.0,
+   "n_unicos": 7655,
+   "ejemplo": "94.0"
+  },
+  {
+   "columna": "UNIDADES_1",
+   "tipo_inferido": "categórica/texto",
+   "nulos_pct": 0.0,
+   "n_unicos": 2,
+   "ejemplo": "mg/dL"
+  },
+  {
+   "columna": "FEC_RESULTADO_2",
+   "tipo_inferido": "código/fecha (texto)",
+   "nulos_pct": 0.0,
+   "n_unicos": 1601,
+   "ejemplo": "20200102"
+  },
+  {
+   "columna": "PROCEDIMIENTO_2",
+   "tipo_inferido": "categórica/texto",
+   "nulos_pct": 0.0,
+   "n_unicos": 2,
+   "ejemplo": "DOSAJE DE CREATININA EN SANGRE"
+  },
+  {
+   "columna": "RESULTADO_2",
+   "tipo_inferido": "numérica",
+   "nulos_pct": 0.0,
+   "n_unicos": 8895,
+   "ejemplo": "1.18"
+  },
+  {
+   "columna": "UNIDADES_2",
+   "tipo_inferido": "categórica/texto",
+   "nulos_pct": 0.0,
+   "n_unicos": 2,
+   "ejemplo": "mg/dL"
+  },
+  {
+   "columna": "DIFERIMIENTO_1",
+   "tipo_inferido": "categórica/texto",
+   "nulos_pct": 82.89,
+   "n_unicos": 53,
+   "ejemplo": "51"
+  },
+  {
+   "columna": "DIFERIMIENTO_2",
+   "tipo_inferido": "categórica/texto",
+   "nulos_pct": 82.89,
+   "n_unicos": 50,
+   "ejemplo": "51"
+  }
+ ],
+ "numericas": {
+  "edad_paciente": {
+   "n": 139161,
+   "min": 0.0,
+   "max": 105.0,
+   "media": 66.565,
+   "desvio": 15.411,
+   "p25": 59.0,
+   "mediana": 69.0,
+   "p75": 77.0
+  },
+  "edad_medico": {
+   "n": 139161,
+   "min": 23.0,
+   "max": 76.0,
+   "media": 46.459,
+   "desvio": 9.69,
+   "p25": 39.0,
+   "mediana": 46.0,
+   "p75": 53.0
+  },
+  "creatinina_mgdl": {
+   "n": 139161,
+   "min": 0.0,
+   "max": 1000.0,
+   "media": 6.109,
+   "desvio": 37.737,
+   "p25": 1.08,
+   "mediana": 1.6,
+   "p75": 4.27
+  },
+  "glucosa_mgdl": {
+   "n": 139161,
+   "min": 0.0,
+   "max": 1000.0,
+   "media": 109.561,
+   "desvio": 52.206,
+   "p25": 87.0,
+   "mediana": 97.1,
+   "p75": 115.0
+  }
+ },
+ "hist_estadio_cie10": [
+  {
+   "clase": "N18.3",
+   "n": 39701,
+   "pct": 28.53
+  },
+  {
+   "clase": "N18.9",
+   "n": 34972,
+   "pct": 25.13
+  },
+  {
+   "clase": "N18.6",
+   "n": 29314,
+   "pct": 21.06
+  },
+  {
+   "clase": "N18.4",
+   "n": 13945,
+   "pct": 10.02
+  },
+  {
+   "clase": "N18.2",
+   "n": 10468,
+   "pct": 7.52
+  },
+  {
+   "clase": "N18.5",
+   "n": 6037,
+   "pct": 4.34
+  },
+  {
+   "clase": "N18.1",
+   "n": 3779,
+   "pct": 2.72
+  },
+  {
+   "clase": "I12.0",
+   "n": 849,
+   "pct": 0.61
+  },
+  {
+   "clase": "I12.9",
+   "n": 96,
+   "pct": 0.07
+  }
+ ],
+ "hist_estadio_agrupado": [
+  {
+   "clase": "Moderada (estadio 3)",
+   "n": 39701,
+   "pct": 28.53
+  },
+  {
+   "clase": "Terminal (estadio 5)",
+   "n": 35351,
+   "pct": 25.4
+  },
+  {
+   "clase": "No especificada",
+   "n": 34972,
+   "pct": 25.13
+  },
+  {
+   "clase": "Leve (estadio 1-2)",
+   "n": 14247,
+   "pct": 10.24
+  },
+  {
+   "clase": "Avanzada (estadio 4)",
+   "n": 13945,
+   "pct": 10.02
+  },
+  {
+   "clase": "ERC hipertensiva",
+   "n": 945,
+   "pct": 0.68
+  }
+ ],
+ "hist_estado_glucemico": [
+  {
+   "clase": "Normoglucemia (<100)",
+   "n": 76266,
+   "pct": 54.8
+  },
+  {
+   "clase": "Prediabetes (100-125)",
+   "n": 37077,
+   "pct": 26.64
+  },
+  {
+   "clase": "Hiperglucemia (>=126)",
+   "n": 25818,
+   "pct": 18.55
+  }
+ ],
+ "duplicados_exactos": 5,
+ "pacientes_unicos": 65612,
+ "medicos_unicos": 3480,
+ "ipress_unicas": 236,
+ "departamentos": 25,
+ "rango_fechas": [
+  "20200102",
+  "20241130"
+ ],
+ "outliers_creatinina": 1776,
+ "outliers_glucosa": 2961,
+ "limpieza": {
+  "filas_limpias": 135941,
+  "filas_descartadas": 3220,
+  "pct_descartado": 2.31,
+  "creatinina_limpia": {
+   "min": 0.01,
+   "p25": 1.07,
+   "mediana": 1.6,
+   "media": 3.337,
+   "p75": 4.0,
+   "p99": 15.58,
+   "max": 20.0,
+   "desvio": 3.672
+  },
+  "glucosa_limpia": {
+   "min": 20.0,
+   "p25": 88.0,
+   "mediana": 98.0,
+   "media": 111.19,
+   "p75": 115.0,
+   "p99": 318.312,
+   "max": 600.0,
+   "desvio": 46.498
+  },
+  "creatinina_por_estadio": {
+   "I12.0": {
+    "n": 809,
+    "mediana": 4.7,
+    "media": 6.22
+   },
+   "I12.9": {
+    "n": 76,
+    "mediana": 1.1,
+    "media": 1.24
+   },
+   "N18.1": {
+    "n": 3774,
+    "mediana": 0.8,
+    "media": 0.87
+   },
+   "N18.2": {
+    "n": 10402,
+    "mediana": 1.0,
+    "media": 1.06
+   },
+   "N18.3": {
+    "n": 39405,
+    "mediana": 1.41,
+    "media": 1.53
+   },
+   "N18.4": {
+    "n": 13780,
+    "mediana": 2.41,
+    "media": 2.64
+   },
+   "N18.5": {
+    "n": 5961,
+    "mediana": 4.9,
+    "media": 5.49
+   },
+   "N18.6": {
+    "n": 28541,
+    "mediana": 8.8,
+    "media": 8.98
+   },
+   "N18.9": {
+    "n": 33193,
+    "mediana": 1.07,
+    "media": 1.46
+   }
+  },
+  "glucosa_por_estadio": {
+   "I12.0": {
+    "n": 809,
+    "media": 112.42
+   },
+   "I12.9": {
+    "n": 76,
+    "media": 107.76
+   },
+   "N18.1": {
+    "n": 3774,
+    "media": 118.71
+   },
+   "N18.2": {
+    "n": 10402,
+    "media": 115.06
+   },
+   "N18.3": {
+    "n": 39405,
+    "media": 110.26
+   },
+   "N18.4": {
+    "n": 13780,
+    "media": 106.34
+   },
+   "N18.5": {
+    "n": 5961,
+    "media": 101.98
+   },
+   "N18.6": {
+    "n": 28541,
+    "media": 109.03
+   },
+   "N18.9": {
+    "n": 33193,
+    "media": 115.74
+   }
+  },
+  "correlaciones": {
+   "creat_edad": -0.393,
+   "creat_glucosa": -0.068,
+   "glucosa_edad": 0.006
+  },
+  "orden_procedimientos_invertidos": 90804,
+  "extras": {
+   "sexo": {
+    "MASCULINO": 74520,
+    "FEMENINO": 64641
+   },
+   "unidades_1": {
+    "mg/dL": 138273,
+    "mmol/lt": 888
+   },
+   "unidades_2": {
+    "mg/dL": 137169,
+    "mmol/lt": 1992
+   },
+   "servicio_top5": {
+    "NEFROLOGIA": 94926,
+    "MEDICINA GENERAL": 17548,
+    "MEDICINA INTERNA": 9502,
+    "MEDICINA FAMILIAR Y COMUNITARIA": 6906,
+    "ENDOCRINOLOGIA": 2760
+   },
+   "departamento_top5": {
+    "LIMA": 38680,
+    "LA LIBERTAD": 14884,
+    "CALLAO": 13673,
+    "PIURA": 10522,
+    "ANCASH": 6903
+   },
+   "anios": [
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024"
+   ]
+  },
+  "hist_estadio_limpio": [
+   {
+    "clase": "Moderada (estadio 3)",
+    "n": 39405,
+    "pct": 28.99
+   },
+   {
+    "clase": "Terminal (estadio 5)",
+    "n": 34502,
+    "pct": 25.38
+   },
+   {
+    "clase": "No especificada",
+    "n": 33193,
+    "pct": 24.42
+   },
+   {
+    "clase": "Leve (estadio 1-2)",
+    "n": 14176,
+    "pct": 10.43
+   },
+   {
+    "clase": "Avanzada (estadio 4)",
+    "n": 13780,
+    "pct": 10.14
+   },
+   {
+    "clase": "ERC hipertensiva",
+    "n": 885,
+    "pct": 0.65
+   }
+  ]
+ }
+}

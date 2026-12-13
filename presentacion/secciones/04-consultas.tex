@@ -1,0 +1,73 @@
+% Láminas 13-14 · consultas de ML (ítem 7)
+% Tiempo previsto: 1 min 30 s
+
+% ---------------------------------------------------------------------------
+\begin{frame}{\chip{ÍTEM 7}{4 consultas}¿Qué se pregunta y con qué modelo?}
+  \respuesta{Dos regresiones decimales —creatinina y glucosa— y dos clasificaciones —estadio y banda glucémica.}
+  \vspace{4pt}
+  \centering
+  {\scriptsize
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\linewidth}{@{}p{0.6cm}p{2.0cm}p{2.5cm}p{2.6cm}X@{}}
+    \toprule
+    \encabezado{ID} & \encabezado{Tarea} & \encabezado{Modelo} & \encabezado{Objetivo} & \encabezado{Variables de entrada} \\
+    \midrule
+    C1 & regresión & MLP (32-16) & \texttt{creatinina\_mgdl} & edad, sexo, glucosa, servicio, red, depto, año \\
+    C2 & regresión & SVM lineal \texttt{LinearSVR} & \texttt{glucosa\_mgdl} & edad, sexo, creatinina, servicio, red, año \\
+    C3 & clasificación & random forest & \texttt{estadio\_erc} (5 clases) & edad, sexo, glucosa, servicio, ubicación (sin creatinina) \\
+    C4 & clasificación & KNN $k=15$ + LSH & \texttt{banda\_glucosa} (3 clases) & edad, sexo, creatinina, servicio, red, año \\
+    \bottomrule
+  \end{tabularx}}
+  \vspace{6pt}
+
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      {\scriptsize\bfseries\color{tinta}Dos decisiones que sostienen el diseño}\\[2pt]
+      {\scriptsize
+      \begin{itemize}\setlength{\itemsep}{1pt}
+        \item \textbf{Sin fuga:} C3 no usa creatinina, porque el estadio se deriva de ella.
+        \item \textbf{Sin fuga por paciente:} la partición 70/30 es por \texttt{ID\_PACIENTE}, no por fila.
+      \end{itemize}}
+    \column{0.48\textwidth}
+      {\scriptsize\color{texto2}Las cuatro escriben \texttt{resultados/c*.json} con métricas,
+      matriz de confusión y una muestra de predicciones; el mismo binario corre en clúster y en
+      nodo único.}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{\chip{ÍTEM 7}{ejemplo C1}\tipo{regresión}¿Cuánta creatinina tendrá este paciente?}
+  \vspace{-2pt}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.49\textwidth}
+      {\scriptsize\bfseries\color{tinta}Pregunta}\\[2pt]
+      {\scriptsize Con edad, sexo, glucosa, servicio y establecimiento, ¿qué creatinina sérica
+      corresponde al examen?}\\[6pt]
+      {\scriptsize\bfseries\color{tinta}Recorrido en Spark}\\[3pt]
+      \begin{tikzpicture}[x=1cm,y=1cm]
+        \node[paso,text width=2.0cm] (a) at (0,0) {\textbf{1} leer vista\\ \tiny \texttt{vw\_regresion}};
+        \node[paso,text width=2.0cm] (b) at (2.25,-0.9) {\textbf{2} codificar\\ \tiny Indexer + Encoder};
+        \node[paso,text width=2.0cm] (c) at (4.5,0) {\textbf{3} MLP\\ \tiny 32-16, 300 iter};
+        \node[paso,text width=2.0cm] (d) at (2.25,0.9) {\textbf{4} destransformar\\ \tiny \texttt{expm1(pred)}};
+        \draw[flecha] (a) -- (b);
+        \draw[flecha] (b) -- (c);
+        \draw[flecha] (c) -- (d);
+        \draw[flecha] (d) -- (a);
+      \end{tikzpicture}\\[2pt]
+      \nota{Objetivo entrenado como $\log(1+x)$; el error se reporta en mg/dL.}
+    \column{0.48\textwidth}
+      {\scriptsize\bfseries\color{tinta}Resultado y lectura}\\[3pt]
+      {\scriptsize
+      \begin{tabular}{@{}lr@{}}
+        \toprule
+        Filas de entrada & \pend{filas_c1} \\
+        RMSE clúster & \pend{rmse_mlp_cluster} \\
+        $R^2$ clúster & \pend{r2_mlp_cluster} \\
+        RMSE nodo único & \pend{rmse_mlp_nodo} \\
+        \bottomrule
+      \end{tabular}}\\[5pt]
+      {\scriptsize\color{texto2}\pend{c1_interpretacion}}\\[5pt]
+      {\scriptsize\color{texto2}La predicción no reemplaza la medición: sirve para detectar
+      registros atípicos del panel de laboratorio.}
+  \end{columns}
+\end{frame}

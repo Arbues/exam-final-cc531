@@ -1,0 +1,127 @@
+26/12/13 18:27:11 WARN Utils: Your hostname, master resolves to a loopback address: 127.0.1.11; using 10.255.255.254 instead (on interface lo)
+26/12/13 18:27:11 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+26/12/13 18:27:14 INFO SparkContext: Running Spark version 3.5.8
+26/12/13 18:27:14 INFO SparkContext: OS info Linux, 6.18.33.2-microsoft-standard-WSL2, amd64
+26/12/13 18:27:14 INFO SparkContext: Java version 11.0.33.1
+26/12/13 18:27:14 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/13 18:27:14 WARN SparkConf: Note that spark.local.dir will be overridden by the value set by the cluster manager (via SPARK_LOCAL_DIRS in mesos/standalone/kubernetes and LOCAL_DIRS in YARN).
+26/12/13 18:27:14 INFO ResourceUtils: ==============================================================
+26/12/13 18:27:14 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/13 18:27:14 INFO ResourceUtils: ==============================================================
+26/12/13 18:27:14 INFO SparkContext: Submitted application: pnda-scraping-erc
+26/12/13 18:27:14 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 2, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/13 18:27:15 INFO ResourceProfile: Limiting resource is cpus at 2 tasks per executor
+26/12/13 18:27:15 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/13 18:27:15 INFO SecurityManager: Changing view acls to: root
+26/12/13 18:27:15 INFO SecurityManager: Changing modify acls to: root
+26/12/13 18:27:15 INFO SecurityManager: Changing view acls groups to: 
+26/12/13 18:27:15 INFO SecurityManager: Changing modify acls groups to: 
+26/12/13 18:27:15 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: root; groups with view permissions: EMPTY; users with modify permissions: root; groups with modify permissions: EMPTY
+26/12/13 18:27:15 INFO Utils: Successfully started service 'sparkDriver' on port 45871.
+26/12/13 18:27:15 INFO SparkEnv: Registering MapOutputTracker
+26/12/13 18:27:15 INFO SparkEnv: Registering BlockManagerMaster
+26/12/13 18:27:15 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/13 18:27:15 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/13 18:27:15 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/13 18:27:15 INFO DiskBlockManager: Created local directory at /home/arbues/macrodatos/exam_final/cluster/nodos/master/tmp/spark/blockmgr-af64cf33-17a2-4f82-8dee-af1e244366e8
+26/12/13 18:27:15 INFO MemoryStore: MemoryStore started with capacity 1048.8 MiB
+26/12/13 18:27:16 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/13 18:27:16 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/13 18:27:16 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/13 18:27:16 INFO StandaloneAppClient$ClientEndpoint: Connecting to master spark://master:7077...
+26/12/13 18:27:16 INFO TransportClientFactory: Successfully created connection to master/127.0.1.11:7077 after 45 ms (0 ms spent in bootstraps)
+26/12/13 18:27:16 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20261213182716-0019
+26/12/13 18:27:16 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261213182716-0019/0 on worker-20261213180807-127.0.1.12-7078 (127.0.1.12:7078) with 2 core(s)
+26/12/13 18:27:16 INFO StandaloneSchedulerBackend: Granted executor ID app-20261213182716-0019/0 on hostPort 127.0.1.12:7078 with 2 core(s), 1024.0 MiB RAM
+26/12/13 18:27:16 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261213182716-0019/1 on worker-20261213180810-127.0.1.13-7078 (127.0.1.13:7078) with 2 core(s)
+26/12/13 18:27:16 INFO StandaloneSchedulerBackend: Granted executor ID app-20261213182716-0019/1 on hostPort 127.0.1.13:7078 with 2 core(s), 1024.0 MiB RAM
+26/12/13 18:27:16 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 40301.
+26/12/13 18:27:16 INFO NettyBlockTransferService: Server created on 10.255.255.254:40301
+26/12/13 18:27:16 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/13 18:27:16 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 10.255.255.254, 40301, None)
+26/12/13 18:27:16 INFO BlockManagerMasterEndpoint: Registering block manager 10.255.255.254:40301 with 1048.8 MiB RAM, BlockManagerId(driver, 10.255.255.254, 40301, None)
+26/12/13 18:27:16 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 10.255.255.254, 40301, None)
+26/12/13 18:27:17 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 10.255.255.254, 40301, None)
+26/12/13 18:27:17 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261213182716-0019/0 is now RUNNING
+26/12/13 18:27:17 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261213182716-0019/1 is now RUNNING
+26/12/13 18:27:18 INFO SingleEventLogFileWriter: Logging events to hdfs://master:9000/spark-logs/app-20261213182716-0019.inprogress
+26/12/13 18:27:18 INFO StandaloneSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+==============================================================================
+SCRAPING PNDA -> PARQUET HDFS  |  dataset objetivo: d9636e10-f386-48de-8206-54ac70e0fdc1
+Spark 3.5.8 | master spark://master:7077 | app app-20261213182716-0019
+Python driver: 3.11.15 | ejecutores con: /home/arbues/.local/share/uv/python/cpython-3.11-linux-x86_64-gnu/bin/python3.11
+==============================================================================
+
+[1/4] DESCUBRIMIENTO
+  package_list: 3652 datasets en el portal (HTTP 200, 1.73 s, 283529 bytes)
+  pre-filtro por 53 palabras clave de salud: 313 slugs candidatos
+  package_show consultados en Spark: 313 (de 313); fallidos: 2
+  datasets de SALUD con recursos CSV: 234  [29.8 s, 15 particiones, 4 hilos/partición]
+  top 5 por volumen declarado:
+    - Prestaciones de salud liquidadas por las Entidades prestad | Superintendencia Nacional de Salud | 22 CSV | 8136.94 MB
+    - Registro de datos de Farmacia de la cobertura prestacional | Superintendencia Nacional de Salud | 14 CSV | 4472.26 MB
+    - Registros de Nacidos Vivos en el Perú 2026 | Plataforma Nacional de Datos Abiertos  | 4 CSV | 2431.45 MB
+    - Registro de datos de Atenciones de la cobertura prestacion | Superintendencia Nacional de Salud | 14 CSV | 2250.17 MB
+    - ATENCIONES DE COBERTURA ONCOLÓGICA PERIODOS 2024 - [FONDO  | Plataforma Nacional de Datos Abiertos  | 1 CSV | 2078.75 MB
+
+[2/4] SELECCIÓN DEL DATASET OBJETIVO
+  elegido: Exámenes de Laboratorio de Consulta Externa de Pacientes Diagnosticados con Patologías Relacionadas a Enfermedad Renal - [Seguro Social de Salud - EsSalud]
+  id=d9636e10-f386-48de-8206-54ac70e0fdc1 | org=EsSalud | 57.40 MB declarados | 2 recursos CSV
+  recursos del paquete: 4 (CSV de datos: 2; el resto: diccionario/metadatos)
+    [CSV] csv    Dataset - Exámenes de Laboratorio de Consulta Externa de Pacientes Dia
+    [ -- ] .xlsx  Diccionario - Exámenes de Laboratorio de Consulta Externa de Pacientes
+    [ -- ] docx   Metadatos - Exámenes de Laboratorio de Consulta Externa de Pacientes D
+    [CSV] csv    Dataset - Exámenes de Laboratorio de Consulta Externa de Pacientes Dia
+
+[3/4] EXTRACCIÓN (HTTP + parseo en memoria, en 2 tareas)
+26/12/13 18:27:56 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+  filas extraídas y parseadas: 139161  [13.4 s]
+
+[4/4] LANDING Parquet en HDFS (hdfs://master:9000/parquet/pnda_erc, particionado por anio_mes)
+  escrito y releído: 139161 filas en 59 particiones anio_mes  [escritura 8.0 s]
+  esquema en Parquet:
+    FECHA_CORTE                  string
+    DEPARTAMENTO                 string
+    PROVINCIA                    string
+    DISTRITO                     string
+    UBIGEO                       string
+    RED                          string
+    IPRESS                       string
+    ID_PACIENTE                  string
+    EDAD_PACIENTE                int
+    SEXO_PACIENTE                string
+    EDAD_MEDICO                  int
+    ID_MEDICO                    string
+    COD_DIAG                     string
+    DIAGNOSTICO                  string
+    AREA_HOSPITALARIA            string
+    SERVICIO_HOSPITALARIO        string
+    ACTIVIDAD_HOSPITALARIA       string
+    FECHA_MUESTRA                string
+    FEC_RESULTADO_1              string
+    DIFERIMIENTO_1               string
+    PROCEDIMIENTO_1              string
+    RESULTADO_1                  double
+    UNIDADES_1                   string
+    FEC_RESULTADO_2              string
+    DIFERIMIENTO_2               string
+    PROCEDIMIENTO_2              string
+    RESULTADO_2                  double
+    UNIDADES_2                   string
+    archivo_origen               string
+    anio_mes                     string
+  control de alineación (creatinina/glucosa en PROCEDIMIENTO_1 vs _2):
+    creatinina en col 1: 90804 | en col 2: 48357 | suma: 139161 | total filas: 139161
+    glucosa    en col 1: 48357 | en col 2: 90804 | suma: 139161
+
+==============================================================================
+RESUMEN
+  Dataset_ExamenesLaboratorio_ConsultaExterna_PatologíasRela   47.48 MB   115349 filas  sha256=a803a58545d3d8f1…
+  Dataset_ExamenesLaboratorio_ConsultaExterna_PatologíasRela    9.89 MB    23812 filas  sha256=0bcd5a2a5c4e1a9a…
+  filas por CSV: 139161 | filas en Parquet: 139161 | diferencia: 0
+  particiones anio_mes: 59  (de 2020-01 a 2024-11)
+  tiempos: {"descubrimiento_package_list_s": 1.737, "descubrimiento_package_show_s": 29.839, "seleccion_s": 1.692, "extraccion_s": 13.375, "escritura_parquet_s": 8.025, "verificacion_lectura_s": 2.77}
+  total: 71.5 s
+  linaje: /home/arbues/macrodatos/exam_final/code/scraping/linaje_20261213T182714.json
+SCRAPING PNDA OK
+==============================================================================

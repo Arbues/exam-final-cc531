@@ -1,0 +1,157 @@
+ Data
+Lakehouse
+01
+ Antecedentes
+                                 DATA WAREHOUSE
+
+CARACTERÍSTICAS
+
+ ●   Fuente única de verdad. Repositorio centralizado de
+     datos.
+ ●   Altamente estructurado. Basado en data relacional,
+     con columnas y filas estrictas.
+ ●   Schema-on-write. Los datos deben seguir un patrón
+     específico para ser almacenados.
+ ●   Optimizado para consultas SQL.
+ ●   Conformidad ACID. (Atomicidad, Consistencia,
+     Aislamiento, Durabilidad)
+ ●   Viaje en el tiempo. Se almacena el historial de
+     transacciones. Se puede recuperar un punto en el
+     pasado.
+DATA WAREHOUSE
+         Limitaciones                                  4
+
+                                          3
+
+                            2
+
+         1
+                                                     Engine
+                                                     Lock-In
+                                      Costos de
+                                     escalabilidad
+                        Rigidez de
+                        esquema
+    Solo datos
+   estructurados
+                                         DATA LAKE
+
+CARACTERÍSTICAS
+
+ ●   Almacena de todo. Guarda datos en formato nativo,
+     sea estructurado, semi estructurado o no
+     estructurado.
+ ●   Escala masiva, costos bajos. Se basa en
+     almacenamiento de objetos en la nube. (AWS S3,
+     GCS, etc.)
+ ●   Mejor escalabilidad. El almacenamiento es
+     independiente a la capacidad de cómputo.
+ ●   Schema-on-read. No hay proceso ETL obligatorio.
+ ●   Formato abierto de almacenamiento. CSV, JSON,
+     Parquet, etc.
+DATA LAKES
+       Limitaciones
+
+
+
+                                                    Modiﬁcaciones
+                                                     complejas
+                      Muy ﬂexible
+
+
+
+     No ACID                        No optimizado
+                                      para SQL
+02Data
+ Lakehouse
+                                  DATA LAKEHOUSE
+
+CARACTERÍSTICAS
+
+ ●   APORTE: Capa de metadatos para dar orden.
+ ●   Almacena diferentes formatos. Data estructurada,
+     semi estructurada o no estructurada.
+ ●   Formatos abiertos de almacenamiento. CSV, JSON,
+     Parquet, etc.
+ ●   Conformidad ACID.
+ ●   Optimizado para SQL.
+ ●   Viaje en el tiempo. Se almacena el historial de
+     transacciones. Se puede recuperar un punto en el
+     pasado.
+ ●   Schema Híbrido. Permite Schema-on-write para data
+     estructurada, y Schema-on-read para no estructurada.
+                                                             ARQUITECTURA
+
+
+ Almacenamiento   1   Historial de   2   Motores de          3   Capa de        4
+ de objetos           Schema             consulta                Presentación
+
+ Archivos RAW         Logs ACID          Spark, Trino, etc       PowerBI,
+                                                                 Tableau, etc
+                      Manifiestos
+
+
+
+
+Almacenamiento        Metadatos                Query              Consumo
+                                               Engine
+CAPA DE METADATOS
+
+ File Tracking                                 Permite transacciones ACID
+         Ya no se rastrean los archivos a             Cada operación de escritura crea
+         nivel de directorio ( / year=2026 /          un snapshot. El snapshot solo
+         month=06 / … ). Se rastrean los              finaliza si se logran insertar los
+         archivos directamente anotándolos            cambios satisfactoriamente.
+         en la metadata.
+
+
+
+ Data Skipping                                 Schema Evolution
+         La metadata guarda estadísticas              Se separa la definición de
+         sobre la data almacenada en cada             esquema de los mismos datos. Se
+         archivo. Esto permite “saltarse” la          puede cambiar el esquema solo
+         lectura de datos innecesarios.               modificando la metadata.
+DELTA LAKE
+             1. Creación de una tabla
+DELTA LAKE
+             2. Insertar datos en la tabla
+DELTA LAKE
+             3. Modificar datos
+03
+ Aplicaciones
+                                                   Netﬂix
+PROBLEMAS
+ ● Volumen masivo de data lakes. Para el 2017, Netflix
+    ya manejaba petabytes de datos, entre el contenido
+    multimedia, datos del usuario, tracking, etc.
+ ●    Tracking por directorio lento. Netflix usaba Apache
+      Hive, que daba seguimiento a los datos a nivel de
+      directorio, causando consultas super lentas.
+
+SOLUCIÓN
+ ●    Crearon Apache Iceberg, una capa de metadatos
+      que trackea directamente los archivos mediante un
+      árbol de manifestos.
+ ●    La data ya no es particionada a nivel de directorio. Se
+      separa la ubicación física del archivo de la partición a
+      la que pertenece.
+ ●    Control de concurrencia optimista. Permite varias
+      consultas sin bloquear la data.
+                                                   Uber
+PROBLEMAS
+ ● Requerían análisis en tiempo real. Se necesita
+    coordinar la disponibilidad de conductores, tarifas,
+    rutas, coordenadas, etc., en tiempo real.
+ ●    Requerían transacciones rápidas. Los datos en un
+      data lake son inmutables. Necesitaban procesar
+      millones de upserts y deletes de archivos por cada
+      parte del proceso del negocio.
+
+SOLUCIÓN
+ ●    Crearon Apache Hudi, una capa de metadatos que
+      trackea cambios en la data de manera localizada con
+      un delta log.
+ ●    Las búsquedas fusionan los datos con sus respectivo
+      delta logs, ahorrando recursos computacionales.
+¡GRACIAS!
+

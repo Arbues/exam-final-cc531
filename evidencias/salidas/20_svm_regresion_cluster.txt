@@ -1,0 +1,67 @@
+### 20_svm_regresion — entorno=cluster — master=spark://master:7077 — 2026-12-13T18:31:59-05:00
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+Spark context Web UI available at http://10.255.255.254:4041
+Spark context available as 'sc' (master = spark://master:7077, app id = app-20261213183216-0025).
+Spark session available as 'spark'.
+[Q2] filas en ml_dataset = 134606
+[Q2] objetivo dias_muestra_resultado: media=0.7947 sd=3.0724
+[Q2] train=94130 test=40476 features=9 particiones=1
+[Q2][curva] epoca=1 loss_train=0.321778
+[Q2][curva] epoca=2 loss_train=0.281213
+[Q2][curva] epoca=3 loss_train=0.348037
+[Q2][curva] epoca=4 loss_train=0.272633
+[Q2][curva] epoca=5 loss_train=0.331379
+[Q2][curva] epoca=6 loss_train=0.290187
+[Q2][curva] epoca=7 loss_train=0.322431
+[Q2][curva] epoca=8 loss_train=0.291932
+[Q2][curva] epoca=9 loss_train=0.320571
+[Q2][curva] epoca=10 loss_train=0.292966
+[Q2][curva] epoca=11 loss_train=0.318299
+[Q2][curva] epoca=12 loss_train=0.294434
+[Q2][curva] epoca=13 loss_train=0.316564
+[Q2][curva] epoca=14 loss_train=0.295519
+[Q2][curva] epoca=15 loss_train=0.315514
+[Q2][curva] epoca=16 loss_train=0.296706
+[Q2][curva] epoca=17 loss_train=0.314798
+[Q2][curva] epoca=18 loss_train=0.298020
+[Q2][curva] epoca=19 loss_train=0.314297
+[Q2][curva] epoca=20 loss_train=0.299208
+[Q2][curva] epoca=21 loss_train=0.313773
+[Q2][curva] epoca=22 loss_train=0.300231
+[Q2][curva] epoca=23 loss_train=0.313444
+[Q2][curva] epoca=24 loss_train=0.301034
+[Q2][curva] epoca=25 loss_train=0.313110
+[Q2][curva] epoca=26 loss_train=0.301536
+[Q2][curva] epoca=27 loss_train=0.312863
+[Q2][curva] epoca=28 loss_train=0.301856
+[Q2][curva] epoca=29 loss_train=0.312674
+[Q2][curva] epoca=30 loss_train=0.301993
+[Q2][curva] epoca=31 loss_train=0.312571
+[Q2][curva] epoca=32 loss_train=0.302037
+[Q2][curva] epoca=33 loss_train=0.312528
+[Q2][curva] epoca=34 loss_train=0.302118
+[Q2][curva] epoca=35 loss_train=0.312460
+[Q2][curva] epoca=36 loss_train=0.302139
+[Q2][curva] epoca=37 loss_train=0.312455
+[Q2][curva] epoca=38 loss_train=0.302164
+[Q2][curva] epoca=39 loss_train=0.312426
+[Q2][curva] epoca=40 loss_train=0.302167
+[Q2] SVR entrenado: 40 épocas, 10 parámetros
+[Q2] SVM_regresion rmse=3.2105 mse=10.3073 mae=1.2598 r2=-0.0671
+[Q2] TIEMPO_SEG=44.79 entorno=cluster
+[Q2] muestra de predicciones (días reales vs predichos):
+  real=  6.00  predicho=  0.37
+  real=  6.00  predicho= -0.26
+  real=  0.00  predicho=  0.53
+  real=  0.00  predicho=  0.94
+  real=  1.00  predicho= -0.10
+  real=  0.00  predicho=  0.25
+  real=  0.00  predicho=  0.27
+  real=  0.00  predicho=  0.54
+  real=  0.00  predicho=  0.74
+  real= 25.00  predicho= -0.33
+[Q2] JSON escrito en hdfs://master:9000/resultados/ml/q2_svm_cluster
+
+### código de salida: 0
+### TIEMPO_PARED_SEG=77.94

@@ -1,0 +1,325 @@
+{
+ "proceso": "scraping PNDA -> Parquet HDFS (spark)",
+ "script": "/home/arbues/macrodatos/exam_final/code/scraping/scraping_pnda.py",
+ "fecha_ejecucion": "2026-12-13T18:27:14-05:00",
+ "duracion_total_s": 71.469,
+ "tiempos_por_etapa_s": {
+  "descubrimiento_package_list_s": 1.737,
+  "descubrimiento_package_show_s": 29.839,
+  "seleccion_s": 1.692,
+  "extraccion_s": 13.375,
+  "escritura_parquet_s": 8.025,
+  "verificacion_lectura_s": 2.77
+ },
+ "spark": {
+  "version": "3.5.8",
+  "master": "spark://master:7077",
+  "app_id": "app-20261213182716-0019",
+  "python_driver": "3.11.15",
+  "python_ejecutores": "/home/arbues/.local/share/uv/python/cpython-3.11-linux-x86_64-gnu/bin/python3.11",
+  "particiones_catalogo": 15,
+  "hilos_por_particion": 4
+ },
+ "descubrimiento": {
+  "endpoint_lista": "https://www.datosabiertos.gob.pe/api/3/action/package_list",
+  "http_status": 200,
+  "datasets_en_portal": 3652,
+  "palabras_clave": 53,
+  "slugs_candidatos": 313,
+  "package_show_consultados": 313,
+  "package_show_fallidos": 2,
+  "datasets_salud_con_csv": 234,
+  "bytes_package_list": 283529
+ },
+ "seleccion": {
+  "criterio": "id CKAN == d9636e10-f386-48de-8206-54ac70e0fdc1 dentro del catálogo de salud",
+  "id": "d9636e10-f386-48de-8206-54ac70e0fdc1",
+  "slug": "exámenes-de-laboratorio-de-consulta-externa-de-pacientes-diagnosticados-con-patologías-11",
+  "titulo": "Exámenes de Laboratorio de Consulta Externa de Pacientes Diagnosticados con Patologías Relacionadas a Enfermedad Renal - [Seguro Social de Salud - EsSalud]",
+  "organizacion": "EsSalud",
+  "licencia": "http://opendefinition.org/licenses/odc-by/",
+  "publicado": "Vie, 05/31/2024 - 18:33",
+  "url_dataset": "https://www.datosabiertos.gob.pe/dataset/ex%C3%A1menes-de-laboratorio-de-consulta-externa-de-pacientes-diagnosticados-con-patolog%C3%ADas-11",
+  "endpoint_detalle": "https://www.datosabiertos.gob.pe/api/3/action/package_show?id=ex%C3%A1menes-de-laboratorio-de-consulta-externa-de-pacientes-diagnosticados-con-patolog%C3%ADas-11",
+  "recursos_totales": 4,
+  "recursos_seleccionados": 2,
+  "recursos_descartados": [
+   {
+    "name": "Diccionario - Exámenes de Laboratorio de Consulta Externa de Pacientes Diagnosticados con Patologías Relacionadas a Enfermedad Renal - [Seguro Social de Salud - EsSalud]",
+    "format": ".xlsx"
+   },
+   {
+    "name": "Metadatos - Exámenes de Laboratorio de Consulta Externa de Pacientes Diagnosticados con Patologías Relacionadas a Enfermedad Renal - [Seguro Social de Salud - EsSalud]",
+    "format": "docx"
+   }
+  ]
+ },
+ "extraccion": {
+  "metodo": "urllib.request en mapPartitions/flatMap de Spark (paralelo por recurso)",
+  "archivos": [
+   {
+    "archivo": "Dataset_ExamenesLaboratorio_ConsultaExterna_PatologíasRelacionadas_EnfermedadRenal_202001_202404.csv",
+    "url": "https://www.datosabiertos.gob.pe/sites/default/files/Dataset_ExamenesLaboratorio_ConsultaExterna_Patolog%C3%ADasRelacionadas_EnfermedadRenal_202001_202404.csv",
+    "status": 200,
+    "content_type": "application/octet-stream",
+    "bytes": 49791254,
+    "mb": 47.485,
+    "segundos_descarga": 7.634,
+    "intentos": 1,
+    "sha256": "a803a58545d3d8f1f5dbfea27c95334f7d76c701dcffc2b48c00068b0b3d31c4",
+    "filas": 115349,
+    "columnas": 26
+   },
+   {
+    "archivo": "Dataset_ExamenesLaboratorio_ConsultaExterna_PatologíasRelacionadas_EnfermedadRenal_202405_202411.csv",
+    "url": "https://www.datosabiertos.gob.pe/sites/default/files/Dataset_ExamenesLaboratorio_ConsultaExterna_Patolog%C3%ADasRelacionadas_EnfermedadRenal_202405_202411.csv",
+    "status": 200,
+    "content_type": "application/octet-stream",
+    "bytes": 10368496,
+    "mb": 9.888,
+    "segundos_descarga": 4.051,
+    "intentos": 1,
+    "sha256": "0bcd5a2a5c4e1a9a8ac800024b67414301f990a7113662f2779164cf9dbfc303",
+    "filas": 23812,
+    "columnas": 28
+   }
+  ],
+  "bytes_totales": 60159750,
+  "filas_por_csv": 139161,
+  "filas_extraidas": 139161,
+  "columnas_esquema": 28,
+  "nulos_por_columna": {
+   "FECHA_CORTE": 0,
+   "DEPARTAMENTO": 0,
+   "PROVINCIA": 0,
+   "DISTRITO": 0,
+   "UBIGEO": 0,
+   "RED": 0,
+   "IPRESS": 0,
+   "ID_PACIENTE": 0,
+   "EDAD_PACIENTE": 0,
+   "SEXO_PACIENTE": 0,
+   "EDAD_MEDICO": 0,
+   "ID_MEDICO": 0,
+   "COD_DIAG": 0,
+   "DIAGNOSTICO": 0,
+   "AREA_HOSPITALARIA": 0,
+   "SERVICIO_HOSPITALARIO": 0,
+   "ACTIVIDAD_HOSPITALARIA": 0,
+   "FECHA_MUESTRA": 0,
+   "FEC_RESULTADO_1": 0,
+   "DIFERIMIENTO_1": 115349,
+   "PROCEDIMIENTO_1": 0,
+   "RESULTADO_1": 0,
+   "UNIDADES_1": 0,
+   "FEC_RESULTADO_2": 0,
+   "DIFERIMIENTO_2": 115349,
+   "PROCEDIMIENTO_2": 0,
+   "RESULTADO_2": 0,
+   "UNIDADES_2": 0
+  }
+ },
+ "landing": {
+  "ruta_hdfs": "hdfs://master:9000/parquet/pnda_erc",
+  "formato": "parquet",
+  "compresion": "snappy",
+  "particionado_por": "anio_mes",
+  "filas_en_hdfs": 139161,
+  "n_particiones": 59,
+  "filas_por_particion": {
+   "2020-01": 1283,
+   "2020-02": 2153,
+   "2020-03": 1437,
+   "2020-04": 29,
+   "2020-05": 92,
+   "2020-06": 431,
+   "2020-07": 319,
+   "2020-08": 346,
+   "2020-09": 782,
+   "2020-10": 880,
+   "2020-11": 1092,
+   "2020-12": 1313,
+   "2021-01": 1133,
+   "2021-02": 708,
+   "2021-03": 1147,
+   "2021-04": 963,
+   "2021-05": 1012,
+   "2021-06": 1312,
+   "2021-07": 1261,
+   "2021-08": 1455,
+   "2021-09": 1648,
+   "2021-10": 1558,
+   "2021-11": 1659,
+   "2021-12": 1789,
+   "2022-01": 1477,
+   "2022-02": 1821,
+   "2022-03": 2470,
+   "2022-04": 2271,
+   "2022-05": 2474,
+   "2022-06": 2555,
+   "2022-07": 2117,
+   "2022-08": 2373,
+   "2022-09": 2787,
+   "2022-10": 2575,
+   "2022-11": 2891,
+   "2022-12": 3101,
+   "2023-01": 3001,
+   "2023-02": 3173,
+   "2023-03": 4047,
+   "2023-04": 3509,
+   "2023-05": 3568,
+   "2023-06": 3441,
+   "2023-07": 3423,
+   "2023-08": 3872,
+   "2023-09": 3876,
+   "2023-10": 3741,
+   "2023-11": 3997,
+   "2023-12": 3847,
+   "2024-01": 4090,
+   "2024-02": 3942,
+   "2024-03": 4604,
+   "2024-04": 4599,
+   "2024-05": 2494,
+   "2024-06": 1477,
+   "2024-07": 2819,
+   "2024-08": 3688,
+   "2024-09": 4708,
+   "2024-10": 4724,
+   "2024-11": 3807
+  },
+  "esquema": [
+   {
+    "columna": "FECHA_CORTE",
+    "tipo": "string"
+   },
+   {
+    "columna": "DEPARTAMENTO",
+    "tipo": "string"
+   },
+   {
+    "columna": "PROVINCIA",
+    "tipo": "string"
+   },
+   {
+    "columna": "DISTRITO",
+    "tipo": "string"
+   },
+   {
+    "columna": "UBIGEO",
+    "tipo": "string"
+   },
+   {
+    "columna": "RED",
+    "tipo": "string"
+   },
+   {
+    "columna": "IPRESS",
+    "tipo": "string"
+   },
+   {
+    "columna": "ID_PACIENTE",
+    "tipo": "string"
+   },
+   {
+    "columna": "EDAD_PACIENTE",
+    "tipo": "int"
+   },
+   {
+    "columna": "SEXO_PACIENTE",
+    "tipo": "string"
+   },
+   {
+    "columna": "EDAD_MEDICO",
+    "tipo": "int"
+   },
+   {
+    "columna": "ID_MEDICO",
+    "tipo": "string"
+   },
+   {
+    "columna": "COD_DIAG",
+    "tipo": "string"
+   },
+   {
+    "columna": "DIAGNOSTICO",
+    "tipo": "string"
+   },
+   {
+    "columna": "AREA_HOSPITALARIA",
+    "tipo": "string"
+   },
+   {
+    "columna": "SERVICIO_HOSPITALARIO",
+    "tipo": "string"
+   },
+   {
+    "columna": "ACTIVIDAD_HOSPITALARIA",
+    "tipo": "string"
+   },
+   {
+    "columna": "FECHA_MUESTRA",
+    "tipo": "string"
+   },
+   {
+    "columna": "FEC_RESULTADO_1",
+    "tipo": "string"
+   },
+   {
+    "columna": "DIFERIMIENTO_1",
+    "tipo": "string"
+   },
+   {
+    "columna": "PROCEDIMIENTO_1",
+    "tipo": "string"
+   },
+   {
+    "columna": "RESULTADO_1",
+    "tipo": "double"
+   },
+   {
+    "columna": "UNIDADES_1",
+    "tipo": "string"
+   },
+   {
+    "columna": "FEC_RESULTADO_2",
+    "tipo": "string"
+   },
+   {
+    "columna": "DIFERIMIENTO_2",
+    "tipo": "string"
+   },
+   {
+    "columna": "PROCEDIMIENTO_2",
+    "tipo": "string"
+   },
+   {
+    "columna": "RESULTADO_2",
+    "tipo": "double"
+   },
+   {
+    "columna": "UNIDADES_2",
+    "tipo": "string"
+   },
+   {
+    "columna": "archivo_origen",
+    "tipo": "string"
+   },
+   {
+    "columna": "anio_mes",
+    "tipo": "string"
+   }
+  ],
+  "control_columnas": {
+   "creat_1": 90804,
+   "creat_2": 48357,
+   "gluc_1": 48357,
+   "gluc_2": 90804,
+   "total": 139161
+  }
+ },
+ "cuadre": {
+  "filas_csv_descargados": 139161,
+  "filas_parquet": 139161,
+  "diferencia": 0
+ }
+}

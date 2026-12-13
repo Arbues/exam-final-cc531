@@ -1,0 +1,59 @@
+% Láminas 17-18 · métricas (ítems 9 y 10) y curvas de pérdida (ítem 12)
+% Tiempo previsto: 1 min 30 s
+
+% ---------------------------------------------------------------------------
+\begin{frame}{\chip{ÍTEM 9 · 10}{métricas}¿Qué modelo gana y cambia algo el entorno?}
+  \respuesta{El entorno mueve el reloj, no el modelo: las métricas deben coincidir dentro de la semilla.}
+  \vspace{4pt}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.52\textwidth}
+      {\scriptsize\bfseries\color{tinta}Clasificación}\\[2pt]
+      {\tiny
+      \begin{tabular}{@{}llrrrr@{}}
+        \toprule
+        \encabezado{Modelo} & \encabezado{Entorno} & \encabezado{Acc} & \encabezado{Prec} & \encabezado{Rec} & \encabezado{F1} \\
+        \midrule
+        RF (C3)  & clúster & \pend{acc_rf_cluster} & \pend{pre_rf_cluster} & \pend{rec_rf_cluster} & \pend{f1_rf_cluster} \\
+        RF (C3)  & nodo    & \pend{acc_rf_nodo}    & \pend{pre_rf_nodo}    & \pend{rec_rf_nodo}    & \pend{f1_rf_nodo} \\
+        KNN (C4) & clúster & \pend{acc_knn_cluster}& \pend{pre_knn_cluster}& \pend{rec_knn_cluster}& \pend{f1_knn_cluster} \\
+        KNN (C4) & nodo    & \pend{acc_knn_nodo}   & \pend{pre_knn_nodo}   & \pend{rec_knn_nodo}   & \pend{f1_knn_nodo} \\
+        \bottomrule
+      \end{tabular}}\\[3pt]
+      \nota{Precisión, recall y F1 en variante macro; el desglose por clase va en el JSON.}
+    \column{0.45\textwidth}
+      {\scriptsize\bfseries\color{tinta}Regresión}\\[2pt]
+      {\tiny
+      \begin{tabular}{@{}llrrrr@{}}
+        \toprule
+        \encabezado{Modelo} & \encabezado{Ent.} & \encabezado{RMSE} & \encabezado{MSE} & \encabezado{MAE} & \encabezado{$R^2$} \\
+        \midrule
+        MLP (C1) & clúster & \pend{rmse_mlp_cluster} & \pend{mse_mlp_cluster} & \pend{mae_mlp_cluster} & \pend{r2_mlp_cluster} \\
+        MLP (C1) & nodo    & \pend{rmse_mlp_nodo}    & \pend{mse_mlp_nodo}    & \pend{mae_mlp_nodo}    & \pend{r2_mlp_nodo} \\
+        SVM (C2) & clúster & \pend{rmse_svm_cluster} & \pend{mse_svm_cluster} & \pend{mae_svm_cluster} & \pend{r2_svm_cluster} \\
+        SVM (C2) & nodo    & \pend{rmse_svm_nodo}    & \pend{mse_svm_nodo}    & \pend{mae_svm_nodo}    & \pend{r2_svm_nodo} \\
+        \bottomrule
+      \end{tabular}}\\[3pt]
+      \nota{RMSE y MAE en mg/dL, en la escala original tras destransformar.}
+  \end{columns}
+  \vspace{4pt}
+  {\scriptsize\color{texto2}Diferencia máxima entre entornos: \pend{delta_metricas}. Si fuera grande,
+  habría una fuga en la partición o una partición distinta de \texttt{spark.sql.shuffle.partitions}.}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{\chip{ÍTEM 12}{pérdida}¿Cómo converge cada modelo?}
+  \vspace{-2pt}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      {\scriptsize\bfseries\color{tinta}Regresión · pérdida por iteración}\\[3pt]
+      \captura{../evidencias/graficos/01-perdida-mlp.png}{3.7cm}\\[2pt]
+      \nota{(a) MLP: pérdida por iteración. (b) SVM: RMSE de validación.}
+    \column{0.48\textwidth}
+      {\scriptsize\bfseries\color{tinta}Clasificación · métrica por hiperparámetro}\\[3pt]
+      \captura{../evidencias/graficos/03-f1-rf.png}{3.7cm}\\[2pt]
+      \nota{(a) RF: F1 frente a número de árboles. (b) KNN: exactitud frente a $k$.}
+  \end{columns}
+  \vspace{3pt}
+  {\scriptsize\color{texto2}Spark no expone pérdida por época en árboles ni en vecinos: se grafica
+  la métrica de prueba frente al hiperparámetro, que es la curva equivalente. \pend{lectura_perdida}}
+\end{frame}

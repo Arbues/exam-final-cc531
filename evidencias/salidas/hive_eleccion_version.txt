@@ -1,0 +1,45 @@
+==================================================================
+ COMPARACIÓN DE VERSIONES DE HIVE PARA EL METASTORE (Java 11)
+ fecha: 2026-12-13T18:02:49-05:00   host: DESKTOP-I5DH4P1   usuario: arbues
+==================================================================
+
+Objetivo: elegir la versión del Hive Metastore que (a) arranque con el
+OpenJDK 11 del curso y (b) sea utilizable por Spark 3.5.8, que es el
+cliente que consultará el catálogo desde los 3 nodos.
+
+--- A. Hive 4.0.1 -------------------------------------------------
+schematool -initSchema + -info contra la base metastore (PostgreSQL 16.16, 5433):
+    ### 4.0.1: schematool -info (esquema 4.0.0)
+    Metastore connection URL:	 jdbc:postgresql://127.0.0.1:5433/metastore
+    Metastore connection Driver :	 org.postgresql.Driver
+    Metastore connection User:	 hive
+    Hive distribution version:	 4.0.0
+    Metastore schema version:	 4.0.0
+    
+    -> esquema 4.0.0, 83 tablas. El metastore abrió el puerto 9083 y respondió
+       a un cliente thrift (getAllDatabases -> [default]). Arranca bien en Java 11.
+
+--- B. Hive 3.1.3 -------------------------------------------------
+Instancia de prueba aislada: base metastore313 y puerto 9084 (sin tocar el 9083).
+   2026-12-13T17:59:13,500  INFO [main] metastore.HiveMetaStore: Starting hive metastore on port 9084
+   2026-12-13T17:59:18,743  INFO [main] metastore.HiveMetaStore: Started the new metaserver on port [9084]...
+   2026-12-13T17:59:29,190  INFO [Metastore Scheduled Worker 0] metastore.ObjectStore: RawStore: org.apache.hadoop.hive.metastore.ObjectStore@4d9d9fe7, with PersistenceManager ... created in the thread with id: 39
+Esquema creado (tabla VERSION de la base metastore313):
+    VER_ID | SCHEMA_VERSION |      VERSION_COMMENT
+   --------+----------------+----------------------------
+         1 | 3.1.0          | Hive release version 3.1.0
+   74 tablas en el esquema public.
+   -> esquema 3.1.0, 74 tablas. El servicio abrió el puerto 9084 en Java 11 sin errores
+      (solo el WARN "datanucleus.autoStartMechanismMode is set to unsupported value null",
+      inocuo). Los dos primeros arranques del log (/tmp/arbues/hive.log) son del metastore
+      4.0.1 en 9083; aquí solo se citan los del 9084.
+
+--- C. Criterio de decisión ---------------------------------------
+Documentación de Spark 3.5 (spark.apache.org/docs/3.5.6/sql-data-sources-hive-tables.html):
+  spark.sql.hive.metastore.version — 'Available options are 0.12.0 through 2.3.9
+  and 3.0.0 through 3.1.3'. Hive 4.0.1 solo aparece a partir de Spark 4.0.
+
+  => El metastore del examen es Hive 3.1.3 (esquema 3.1.0).
+     Hive 4.0.1 funciona en Java 11 pero queda fuera del rango soportado por
+     Spark 3.5.8, que es quien debe usar el catálogo desde master/slave1/slave2.
+     El tarball 4.0.1 se conserva en .descargas/ como evidencia del descarte.

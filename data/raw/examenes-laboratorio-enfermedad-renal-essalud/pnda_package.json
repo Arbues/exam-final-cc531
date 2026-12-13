@@ -1,0 +1,106 @@
+{
+ "id": "d9636e10-f386-48de-8206-54ac70e0fdc1",
+ "name": "exámenes-de-laboratorio-de-consulta-externa-de-pacientes-diagnosticados-con-patologías-11",
+ "title": "Exámenes de Laboratorio de Consulta Externa de Pacientes Diagnosticados con Patologías Relacionadas a Enfermedad Renal - [Seguro Social de Salud - EsSalud]",
+ "author": "EsSalud",
+ "maintainer": "Plataforma Nacional de Datos Abiertos ",
+ "maintainer_email": "gmaquera@pcm.gob.pe",
+ "license_title": "http://opendefinition.org/licenses/odc-by/",
+ "notes": "<p>El Dataset fue extraído del sistema de Servicio de Salud Inteligente (EsSI) implementado el 2019.</p>\n\n<p>El Dataset cuenta con información de los exámenes de laboratorio del servicio de Consulta Externa de las Patologías Relacionadas a enfermedad renal. Se consideraron los siguientes criterios para refinar la data presentada:</p>\n\n<p>- Exámenes de laboratorio solicitados en el área hospitalaria de consulta externa.</p>\n\n<p>- Exámenes que registren resultados en ambas pruebas de laboratorio: Dosaje de creatinina en sangre y dosaje de glucosa en sangre.</p>\n\n<p>- Exámenes de laboratorio con ambos resultados registrados en las fechas del Dataset.</p>\n\n<p>- No se consideraron resultados con registros negativos o en blanco al ser considerados malas digitaciones.</p>\n\n<p>El código y descripción del diagnóstico se define según la Clasificación Internacional de enfermedades 10.<sup>a</sup> edición (CIE10).</p>\n\n<p>El Dataset está caracterizado por:</p>\n\n<ul>\n\t<li>Datos del sitio del examen de laboratorio: Red asistencial, Instituciones Prestadoras de Servicios de Salud (IPRESS), departamento, provincia, distrito, ubigeo, área, servicio y actividad hospitalaria.</li>\n\t<li>Datos del personal asistencial: Edad e identificador anonimizado del médico tratante.</li>\n\t<li>Datos del paciente: Edad del paciente, identificador anonimizado y sexo.</li>\n\t<li>Datos del diagnóstico: Código de diagnóstico según la CIE10 y descripción del diagnóstico.</li>\n</ul>\n\n<p>Datos del examen de laboratorio: Fecha de la toma de la muestra, fecha de la lectura de los resultados de los procedimientos, unidades de los resultados, descripción del procedimiento a efectuar.</p>\n",
+ "url": "https://www.datosabiertos.gob.pe/dataset/ex%C3%A1menes-de-laboratorio-de-consulta-externa-de-pacientes-diagnosticados-con-patolog%C3%ADas-11",
+ "state": "Active",
+ "private": true,
+ "revision_timestamp": "Jue, 12/05/2024 - 16:41",
+ "metadata_created": "Vie, 05/31/2024 - 18:33",
+ "metadata_modified": "Jue, 12/05/2024 - 16:41",
+ "creator_user_id": "9e418d62-21d2-453d-a379-cf768fe002fa",
+ "type": "Dataset",
+ "resources": [
+  {
+   "id": "88d73088-4a41-4a7b-845f-fc3bfcb6d6ba",
+   "revision_id": "",
+   "url": "https://www.datosabiertos.gob.pe/sites/default/files/Dataset_ExamenesLaboratorio_ConsultaExterna_Patolog%C3%ADasRelacionadas_EnfermedadRenal_202001_202404.csv",
+   "description": "<p>El Dataset fue extraído del sistema de Servicio de Salud Inteligente (EsSI) implementado el 2019.</p>\n\n<p>El Dataset cuenta con información de los exámenes de laboratorio del servicio de Consulta Externa de las Patologías Relacionadas a enfermedad renal. De las 256,930 de filas obtenidas, el Dataset fue refinado a 115,349 filas. Considerando los siguientes criterios:</p>\n\n<p>- Exámenes de laboratorio solicitados en el área hospitalaria de consulta externa.</p>\n\n<p>- Exámenes que registren resultados en ambas pruebas de laboratorio: Dosaje de creatinina en sangre y dosaje de glucosa en sangre.</p>\n\n<p>- Exámenes que sean solicitados entre las fechas de 01/01/2020 hasta 30/04/2024.</p>\n\n<p>- No se consideraron resultados con registros negativos o en blanco al ser considerados malas digitaciones.</p>\n\n<p>El código y descripción del diagnóstico se define según la Clasificación Internacional de enfermedades 10.<sup>a</sup> edición (CIE10).</p>\n\n<p>El Dataset está caracterizado por:</p>\n\n<ul>\n\t<li>Datos del sitio del examen de laboratorio: Red asistencial, Instituciones Prestadoras de Servicios de Salud (IPRESS), departamento, provincia, distrito, ubigeo, área, servicio y actividad hospitalaria.</li>\n\t<li>Datos del personal asistencial: Edad e identificador anonimizado del médico tratante.</li>\n\t<li>Datos del paciente: Edad del paciente, identificador anonimizado y sexo.</li>\n\t<li>Datos del diagnóstico: Código de diagnóstico según la CIE10 y descripción del diagnóstico.</li>\n</ul>\n\n<p>Datos del examen de laboratorio: Fecha de la toma de la muestra, fecha de la lectura de los resultados de los procedimientos, unidades de los resultados, descripción del procedimiento a efectuar.</p>\n",
+   "format": "csv",
+   "state": "Active",
+   "revision_timestamp": "Jue, 12/05/2024 - 16:31",
+   "name": "Dataset - Exámenes de Laboratorio de Consulta Externa de Pacientes Diagnosticados con Patologías Relacionadas a Enfermedad Renal, 01/01/2020 - 30/04/2024 - [Seguro Social de Salud - EsSalud]",
+   "mimetype": "text/csv",
+   "size": "47.48 MB",
+   "created": "Vie, 05/31/2024 - 18:36",
+   "resource_group_id": "e9b83e1d-59f4-4d3e-b5e6-0536d1c21900",
+   "last_modified": "Date changed  Jue, 12/05/2024 - 16:31"
+  },
+  {
+   "id": "f2098ba2-1122-4b6d-8a6b-982d45f2c331",
+   "revision_id": "",
+   "url": "https://www.datosabiertos.gob.pe/sites/default/files/Diccionario_ExamenesLaboratorio_ConsultaExterna_Patolog%C3%ADasRelacionadas_EnfermedadRenal.xlsx",
+   "description": "<p>El Dataset fue extraído del sistema de Servicio de Salud Inteligente (EsSI) implementado el 2019.</p>\n\n<p>El Dataset cuenta con información de los exámenes de laboratorio del servicio de Consulta Externa de las Patologías Relacionadas a enfermedad renal. Se consideraron los siguientes criterios para refinar la data presentada:</p>\n\n<p>- Exámenes de laboratorio solicitados en el área hospitalaria de consulta externa.</p>\n\n<p>- Exámenes que registren resultados en ambas pruebas de laboratorio: Dosaje de creatinina en sangre y dosaje de glucosa en sangre.</p>\n\n<p>- Exámenes de laboratorio con ambos resultados registrados en las fechas del Dataset.</p>\n\n<p>- No se consideraron resultados con registros negativos o en blanco al ser considerados malas digitaciones.</p>\n\n<p>El código y descripción del diagnóstico se define según la Clasificación Internacional de enfermedades 10.<sup>a</sup> edición (CIE10).</p>\n\n<p>El Dataset está caracterizado por:</p>\n\n<ul>\n\t<li>Datos del sitio del examen de laboratorio: Red asistencial, Instituciones Prestadoras de Servicios de Salud (IPRESS), departamento, provincia, distrito, ubigeo, área, servicio y actividad hospitalaria.</li>\n\t<li>Datos del personal asistencial: Edad e identificador anonimizado del médico tratante.</li>\n\t<li>Datos del paciente: Edad del paciente, identificador anonimizado y sexo.</li>\n\t<li>Datos del diagnóstico: Código de diagnóstico según la CIE10 y descripción del diagnóstico.</li>\n</ul>\n\n<p>Datos del examen de laboratorio: Fecha de la toma de la muestra, fecha de la lectura de los resultados de los procedimientos, unidades de los resultados, descripción del procedimiento a efectuar.</p>\n",
+   "format": ".xlsx",
+   "state": "Active",
+   "revision_timestamp": "Jue, 12/05/2024 - 16:32",
+   "name": "Diccionario - Exámenes de Laboratorio de Consulta Externa de Pacientes Diagnosticados con Patologías Relacionadas a Enfermedad Renal - [Seguro Social de Salud - EsSalud]",
+   "mimetype": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+   "size": "12.39 KB",
+   "created": "Vie, 05/31/2024 - 18:40",
+   "resource_group_id": "e9b83e1d-59f4-4d3e-b5e6-0536d1c21900",
+   "last_modified": "Date changed  Jue, 12/05/2024 - 16:32"
+  },
+  {
+   "id": "8150a68c-f616-4b59-828f-7e6781ef1b05",
+   "revision_id": "",
+   "url": "https://www.datosabiertos.gob.pe/sites/default/files/Metadatos_ExamenesLaboratorio_ConsultaExterna_Patolog%C3%ADasRelacionadas_EnfermedadRenal_0.docx",
+   "description": "<p>El Dataset fue extraído del sistema de Servicio de Salud Inteligente (EsSI) implementado el 2019.</p>\n\n<p>El Dataset cuenta con información de los exámenes de laboratorio del servicio de Consulta Externa de las Patologías Relacionadas a enfermedad renal. Se consideraron los siguientes criterios para refinar la data presentada:</p>\n\n<p>- Exámenes de laboratorio solicitados en el área hospitalaria de consulta externa.</p>\n\n<p>- Exámenes que registren resultados en ambas pruebas de laboratorio: Dosaje de creatinina en sangre y dosaje de glucosa en sangre.</p>\n\n<p>- Exámenes de laboratorio con ambos resultados registrados en las fechas del Dataset.</p>\n\n<p>- No se consideraron resultados con registros negativos o en blanco al ser considerados malas digitaciones.</p>\n\n<p>El código y descripción del diagnóstico se define según la Clasificación Internacional de enfermedades 10.<sup>a</sup> edición (CIE10).</p>\n\n<p>El Dataset está caracterizado por:</p>\n\n<ul>\n\t<li>Datos del sitio del examen de laboratorio: Red asistencial, Instituciones Prestadoras de Servicios de Salud (IPRESS), departamento, provincia, distrito, ubigeo, área, servicio y actividad hospitalaria.</li>\n\t<li>Datos del personal asistencial: Edad e identificador anonimizado del médico tratante.</li>\n\t<li>Datos del paciente: Edad del paciente, identificador anonimizado y sexo.</li>\n\t<li>Datos del diagnóstico: Código de diagnóstico según la CIE10 y descripción del diagnóstico.</li>\n</ul>\n\n<p>Datos del examen de laboratorio: Fecha de la toma de la muestra, fecha de la lectura de los resultados de los procedimientos, unidades de los resultados, descripción del procedimiento a efectuar.</p>\n",
+   "format": "docx",
+   "state": "Active",
+   "revision_timestamp": "Jue, 12/05/2024 - 16:34",
+   "name": "Metadatos - Exámenes de Laboratorio de Consulta Externa de Pacientes Diagnosticados con Patologías Relacionadas a Enfermedad Renal - [Seguro Social de Salud - EsSalud]",
+   "mimetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+   "size": "18.02 KB",
+   "created": "Vie, 05/31/2024 - 18:42",
+   "resource_group_id": "e9b83e1d-59f4-4d3e-b5e6-0536d1c21900",
+   "last_modified": "Date changed  Jue, 12/05/2024 - 16:34"
+  },
+  {
+   "id": "8ce5fb34-3633-4a8a-98ee-6d99f683d835",
+   "revision_id": "",
+   "url": "https://www.datosabiertos.gob.pe/sites/default/files/Dataset_ExamenesLaboratorio_ConsultaExterna_Patolog%C3%ADasRelacionadas_EnfermedadRenal_202405_202411.csv",
+   "description": "<p>El Dataset fue extraído del sistema de Servicio de Salud Inteligente (EsSI) implementado el 2019.</p>\n\n<p>El Dataset cuenta con información de los exámenes de laboratorio del servicio de Consulta Externa de las Patologías Relacionadas a enfermedad renal. Se consideraron los siguientes criterios para refinar la data presentada:</p>\n\n<p>- Exámenes de laboratorio solicitados en el área hospitalaria de consulta externa.</p>\n\n<p>- Exámenes que registren resultados en ambas pruebas de laboratorio: Dosaje de creatinina en sangre y dosaje de glucosa en sangre.</p>\n\n<p>- - Exámenes de laboratorio con ambos resultados registrados&nbsp;entre el 01/05/2024 y 30/11/2024.</p>\n\n<p>- No se consideraron resultados con registros negativos o en blanco al ser considerados malas digitaciones.</p>\n\n<p>El código y descripción del diagnóstico se define según la Clasificación Internacional de enfermedades 10.<sup>a</sup> edición (CIE10).</p>\n\n<p>El Dataset está caracterizado por:</p>\n\n<ul>\n\t<li>Datos del sitio del examen de laboratorio: Red asistencial, Instituciones Prestadoras de Servicios de Salud (IPRESS), departamento, provincia, distrito, ubigeo, área, servicio y actividad hospitalaria.</li>\n\t<li>Datos del personal asistencial: Edad e identificador anonimizado del médico tratante.</li>\n\t<li>Datos del paciente: Edad del paciente, identificador anonimizado y sexo.</li>\n\t<li>Datos del diagnóstico: Código de diagnóstico según la CIE10 y descripción del diagnóstico.</li>\n</ul>\n\n<p>Datos del examen de laboratorio: Fecha de la toma de la muestra, fecha de la lectura de los resultados de los procedimientos, unidades de los resultados, descripción del procedimiento a efectuar.</p>\n",
+   "format": "csv",
+   "state": "Active",
+   "revision_timestamp": "Jue, 12/05/2024 - 16:42",
+   "name": "Dataset - Exámenes de Laboratorio de Consulta Externa de Pacientes Diagnosticados con Patologías Relacionadas a Enfermedad Renal, 01/05/2024 - 30/11/2024 - [Seguro Social de Salud - EsSalud]",
+   "mimetype": "text/csv",
+   "size": "9.89 MB",
+   "created": "Jue, 12/05/2024 - 16:40",
+   "resource_group_id": "e9b83e1d-59f4-4d3e-b5e6-0536d1c21900",
+   "last_modified": "Date changed  Jue, 12/05/2024 - 16:42"
+  }
+ ],
+ "tags": [
+  {
+   "id": "7e13dc6b-a66c-482b-a0bf-2ae02ff3980c",
+   "vocabulary_id": "2",
+   "name": "salud"
+  },
+  {
+   "id": "c55c209e-d6fa-400e-9dca-2c629b38b296",
+   "vocabulary_id": "2",
+   "name": "exámenes de laboratorio"
+  },
+  {
+   "id": "b18f53f9-fb9c-4dd5-9d99-e4054706ba44",
+   "vocabulary_id": "2",
+   "name": "enfermedad renal"
+  }
+ ],
+ "groups": [
+  {
+   "description": "",
+   "id": "e9b83e1d-59f4-4d3e-b5e6-0536d1c21900",
+   "image_display_url": "",
+   "title": "Seguro Social de Salud  - EsSalud",
+   "name": "group/seguro-social-de-salud-essalud"
+  }
+ ]
+}

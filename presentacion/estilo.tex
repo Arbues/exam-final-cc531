@@ -1,0 +1,105 @@
+% Estilo de la presentación — Examen Final CC531.
+% Paleta y plantillas tomadas de la presentación de PC4 (mismo curso), con el pie
+% adaptado a este trabajo. Reglas: una idea por lámina, cifras grandes, pie de
+% lámina con el ítem del enunciado al que responde.
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\usepackage[spanish,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage{tgheros}
+\renewcommand{\familydefault}{\sfdefault}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{booktabs,tabularx,colortbl,graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,shapes.misc,chains}
+\usefonttheme{professionalfonts}
+\usepackage[italic]{mathastext}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\AtBeginDocument{\raggedright}
+
+% ---------------------------------------------------------------- paleta
+\definecolor{tinta}{HTML}{14273A}
+\definecolor{texto2}{HTML}{5B6B7C}
+\definecolor{serie1}{HTML}{257DE0}
+\definecolor{acento}{HTML}{F47230}
+\definecolor{aqua}{HTML}{00B894}
+\definecolor{gris}{HTML}{8A97A6}
+\definecolor{borde}{HTML}{DDE3EA}
+\definecolor{fondo2}{HTML}{F4F6F9}
+\definecolor{alerta}{HTML}{C0392B}
+
+% ---------------------------------------------------------------- plantillas
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{structure}{fg=serie1}
+\setbeamercolor{alerted text}{fg=acento}
+\setbeamersize{text margin left=9mm,text margin right=9mm}
+\setbeamertemplate{itemize item}{\color{acento}\raisebox{1pt}{\tiny$\blacksquare$}}
+
+\setbeamertemplate{frametitle}{%
+  \vspace*{2.6mm}%
+  {\large\bfseries\color{tinta}\insertframetitle}\par
+  \ifx\insertframesubtitle\empty\else
+    \vspace{1pt}{\scriptsize\color{texto2}\insertframesubtitle}\par
+  \fi
+  \vspace{0.4mm}}
+
+\setbeamertemplate{footline}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[borde] (current page.south west) rectangle ([yshift=1.2pt]current page.south east);
+    \fill[acento] (current page.south west) rectangle
+      ([yshift=1.2pt,xshift=\insertframenumber/\inserttotalframenumber*\paperwidth]current page.south west);
+    \node[anchor=south west,font=\scriptsize,text=gris] at ([xshift=9mm,yshift=2.2mm]current page.south west)
+      {Clúster Spark + HDFS · Examen Final CC531};
+    \node[anchor=south east,font=\scriptsize,text=gris] at ([xshift=-9mm,yshift=2.2mm]current page.south east)
+      {\insertframenumber\,/\,\inserttotalframenumber};
+  \end{tikzpicture}}
+
+% ---------------------------------------------------------------- piezas
+% Etiqueta del ítem del enunciado: \chip{ÍTEM 1}{implementación}
+\newcommand{\chip}[2]{\tikz[baseline=(c.base)]\node[fill=acento,text=white,rounded corners=2pt,
+  inner xsep=4pt,inner ysep=2.4pt,font=\scriptsize\bfseries] (c) {#1};\hspace{5pt}%
+  {\scriptsize\bfseries\color{texto2}\MakeUppercase{#2}}}
+% Tipo de pregunta.
+\newcommand{\tipo}[1]{\tikz[baseline=(t.base)]\node[fill=fondo2,text=texto2,rounded corners=2pt,
+  inner xsep=4pt,inner ysep=3.2pt,font=\scriptsize\bfseries] (t) {\MakeUppercase{#1}};\hspace{6pt}}
+
+% Recuadro de respuesta.
+\newcommand{\respuesta}[1]{%
+  \par\noindent\begin{tikzpicture}
+    \node[fill=acento!9,text width=\linewidth-14pt,inner xsep=7pt,inner ysep=4pt,align=left,
+      font=\small] (r) {{\scriptsize\bfseries\color{acento}RESPUESTA}\quad\textbf{#1}};
+    \fill[acento] (r.north west) rectangle ([xshift=2.5pt]r.south west);
+  \end{tikzpicture}\par\vspace{3pt}}
+
+% Cifra grande con rótulo.
+\tikzset{
+  tile/.style={fill=fondo2,rounded corners=4pt,align=center,inner sep=5pt,
+    execute at begin node={\hyphenpenalty=10000}},
+  paso/.style={draw=borde,fill=white,rounded corners=3pt,text width=2.35cm,minimum height=1.0cm,
+    align=center,inner sep=3pt,font=\scriptsize},
+  pasoclave/.style={paso,draw=acento,fill=acento!7},
+  flecha/.style={-{Latex[length=2mm]},draw=gris,thick}
+}
+\newcommand{\cifra}[3][2.7cm]{\node[tile,text width=#1]{{\LARGE\bfseries\color{serie1}#2}\\[2pt]{\scriptsize\color{texto2}#3}};}
+
+% Cifra pendiente (misma convención que el informe).
+\newcommand{\pend}[1]{\textcolor{alerta}{\ttfamily\scriptsize$\langle$\detokenize{#1}$\rangle$}}
+
+% Marcador de captura: si el archivo existe se incluye, si no se dibuja la caja.
+\newcommand{\captura}[3][\linewidth]{%
+  \IfFileExists{#2}{\includegraphics[width=#1]{#2}}{%
+    \begin{tikzpicture}
+      \node[draw=alerta,dashed,line width=0.6pt,rounded corners=2pt,text width={\dimexpr#1-8pt\relax},
+            minimum height=#3,align=center,font=\scriptsize,text=alerta,inner sep=3pt]
+        {captura pendiente\\[2pt]{\ttfamily\detokenize{#2}}};
+    \end{tikzpicture}}}
+
+% Nota al pie de figura.
+\newcommand{\nota}[1]{{\scriptsize\color{texto2}#1}}
+% Encabezado de columna.
+\newcommand{\encabezado}[1]{{\scriptsize\color{texto2}#1}}
+
+% Fila de tabla con la cifra pendiente, alineada.
+\newcommand{\pf}{\hfill}

@@ -1,0 +1,136 @@
+Escuela de Ciencia de la Computación
+Examen Final
+CC531 A Análisis en Macrodatos 2026-2
+
+Parte 1 [6 pts.]:
+Resolver en el laboratorio de clase 6 preguntas de teoría de forma individual, en hoja y
+con lapicero.
+
+Parte 2 [14 pts]:
+Se pide configurar y programar un Clúster de Spark con HDFS, para ello reutilizar o
+reinstalar las máquinas virtuales de forma que se pueda usar el HDFS del cluster
+hadoop, de esta forma en el master este el NodeName de HDFS y el Máster Spark y
+en los nodos los Data Nodes y Spark Workers. Seguir los manuales en el aula virtual
+de la semana 15.
+Desplegar la siguiente arquitectura:
+
+
+
+
+Realizar:
+   • Implementar un Clúster de Spark con HDFS multimodo 1 maestro y 2 o más
+       esclavos, en máquinas virtuales mínima de Ubuntu usando virtual box u otro
+       virtualizador a su criterio.
+
+   •   Elaborar un informe en el cual:
+       - Adicional a las secciones de siempre, crear una sección inicial de
+          implementación donde se describirá a grandes rasgos los pasos seguidos.
+       - Adjuntando las capturas de pantalla de cada paso de configuración.
+
+
+   •   A modo de investigación, configurar Hive Metastore con la finalidad de
+       crear y gestionar bases de datos lógicas mediante Spark SQL. Describir
+       y sustentar el proceso de configuración y funcionamiento en el informe.
+
+   •   Implementar o utilizar una máquina virtual (VM) de un solo nodo para
+       comparar el rendimiento de los trabajos realizados con respecto al clúster.
+       Esta deberá estar configurada también para permitir la creación y gestión de
+       bases de datos lógicas mediante Spark SQL.
+
+   •   Buscar un Dataset de la Plataforma Nacional de Datos Abiertos (PNDA) que no
+       haya sido expuesto en ninguna de las evaluaciones anteriores (base de datos)
+    relacionado a SALUD.
+•   Tanto en el informe como en la presentación:
+    -   Referenciar la base de datos usada.
+    -   Referencias investigaciones anteriores realizadas a la base datos.
+
+    -   Indicar la fuente de dataset y la fecha de publicación, se tomará en cuenta
+        las bases de datos más recientes.
+    -   Referenciar artículos que usaron su dataset si lo hubiera hecho.
+•   Implementar un proceso automatizado de Web Scraping utilizando
+    Apache Spark para identificar, extraer y cargar información directamente
+    desde la Plataforma Nacional de Datos Abiertos del Perú, sin necesidad
+    de descargar manualmente los archivos CSV.
+•   Diseñar e implementar un flujo de procesamiento de datos mediante un
+    proceso ELT (Extract, Load, Transform), utilizando Spark SQL para crear y
+    gestionar una base de datos lógica (.db) en el clúster, con almacenamiento
+    físico en HDFS. Los datos utilizados en las etapas posteriores de análisis y
+    Machine Learning deberán obtenerse directamente de la base de datos
+    creada.
+•   Consultas de spark
+        o   Hacer 2 consultas con campos decimales que implique el uso de
+            regresión Multilayer perceptrón y otro basado en máquinas de
+            soporte vectorial SVM. Si no hubiera por defecto derivarlo o crearlo.
+        o   Hacer 2 consultas con campos decimales que implique una
+            clasificación Random Forest y KNN. Si no hubiera por defecto
+            derivarlo o crearlo.
+
+
+•   Correr su código en el clúster implementado y en su versión de un solo nodo
+    (El que implementaron para la PC4).
+•   Implementar una tabla de comparación que mida: Los tiempos de
+    ejecución, el speedup, uso promedio de CPU y memoria. Explicar la razón
+    de las salidas.
+•   Generar una tabla donde comparen las siguientes métricas: Accuracy,
+    Precisión, Recall, F1-score para el caso de modelos de clasificación.
+•   Generar una tabla donde comparen las siguientes métricas: RMSE, MSE,
+    MAE, R^2 para el caso de modelos de regresión.
+•   Generar una tabla donde comparen el conjunto de métricas de
+    clasificación y regresión en el cluster comparado con un nodo, para cada
+    modelo.
+•   Elaborar los gráficos de perdida de entrenamiento.
+•   Adicionar en el informe la imagen del monitor de recursos de la ejecución en
+    paralelo (ejemplo htop) de memoria, de cada procesador, y tiempos de
+    ejecución de cada caso de los nodos en la red, para observar el paralelismo de
+    los procesos.
+•   Incluir también en el informe la descripción detallada del proceso automatizado
+    de Web Scraping y del proceso ELT implementado para la creación de la base
+    de datos lógica mediante Spark SQL. En esta sección se deberá incluir lo
+    siguiente:
+       -   Diagrama de arquitectura y flujo de extracción automatizada de datos.
+       -   Diagrama del flujo ELT y modelo lógico de la base de datos
+       -   Evidencias de la extracción automatizada y almacenamiento de los datos en
+           formato Parquet en HDFS
+       -   Evidencias de la creación y funcionamiento de la base de datos lógica en el
+           clúster.
+   •   Adjuntar los inputs y outputs que pudiera tener sus consultas.
+   •   Presentar el Informe y su Presentación. Recordar que para facilidad de lectura
+       tanto en informe y presentación mencionar claramente el item de pregunta
+       al cual corresponde de la siguiente manera:
+       -   Especificar el tipo de pregunta o grupo de pregunta. Mencionar la consulta en
+           el Dataset a la cual responde. Ejem: “Cual es el promedio de marcas
+           usadas…” Explicar la solución e interpretación de los resultados de cada
+           consulta y como dan acceso a la respuesta, indicando las columnas, filas o
+           características que se usan para ello y las partes importantes del código.
+   •   Durante la exposición se debe mostrar la ejecución del clúster
+       implementado distribuido y el de un solo nodo.
+
+Observaciones importantes:
+
+   •   Tomar como base las prácticas de clase y las versiones de spark y hadoop
+       usadas en clase.
+   •   Utilizar las plantillas adjuntas de informe y presentación.
+   •   Los grupos serán de 3 personas a lo sumo.
+   •   Está prohibido que dos o más grupos utilicen el mismo dataset incluso con rango
+       de fechas o subpartes diferentes, de presentarse el caso no se evaluará a ningún
+       de los grupos involucrados.
+   •   El tiempo límite de exposición es de 12 minutos, de pasarse ese tiempo o hacer
+       bulla o distracción en el aula se aplicarán descuento de puntos.
+   •   Todos los entregables deben presentarse como máximo hasta la fecha establecida
+       en el aula virtual. No se darán plazo adicional de entrega. –
+   •   De no presentarse todo entregable calificado como obligatorio, dado que son
+       componentes básicos para demostrar el trabajo realizado, no se evaluará dicho
+       trabajo o se colocará un puntaje en base a lo que pueda ser verificado.
+
+Entregables:
+    • Códigos spark con la extensión. scala y sus salidas (Obligatorio)
+    • Informe y presentación (Obligatorio)
+    • Archivos json generados para las consultas sql (obligatorio)
+    • Código fuente del proceso automatizado de Web Scraping y archivos Parquet
+       resultantes de la extracción de datos, almacenados en HDFS. (obligatorio)
+    • Script de Spark SQL que contenga las sentencias de creación, carga y
+       transformación de los datos. (obligatorio)
+    • Muestreo en clase EN VIVO de la ejecución del clúster (obligatorio)
+    • Gráficos de perdidas generados
+    • Dataset usado.
+

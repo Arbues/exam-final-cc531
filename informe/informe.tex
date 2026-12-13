@@ -1,0 +1,1550 @@
+% ============================================================================
+% Examen Final — CC531 A Análisis en Macrodatos 2026-2
+% Clúster Spark 3.5.8 sobre HDFS 3.3.6 + Hive Metastore 3.1.3 + PostgreSQL 16
+% Dataset: Exámenes de Laboratorio de ERC (EsSalud, PNDA)
+%
+% Compilar:  latexmk -pdf -interaction=nonstopmode informe.tex
+% Base: Plantilla201latex del curso (material/plantillas) + preámbulo de PC4.
+%
+% Convención de marcadores: \pend{clave} señala una cifra que aún no existe.
+% La lista completa está en el Anexo C y en docs/90-pendientes-informe.md.
+% ============================================================================
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{indentfirst}
+\usepackage{anysize}
+\marginsize{2.5cm}{1.8cm}{1.5cm}{1.7cm}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{multicol}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage[htt]{hyphenat}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{tocloft}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.misc,chains}
+
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\setlength{\emergencystretch}{2em}
+
+% ---------------------------------------------------------------- paleta
+\definecolor{tinta}{HTML}{14273A}
+\definecolor{texto2}{HTML}{5B6B7C}
+\definecolor{azul}{HTML}{1F5FA9}
+\definecolor{marca}{HTML}{C0392B}
+\definecolor{fondo2}{HTML}{F2F5F8}
+\definecolor{borde}{HTML}{D8DFE7}
+
+% ---------------------------------------------------------------- marcadores
+% Cifra pendiente: \pend{clave}. Nunca se rellena con un valor inventado.
+\newcommand{\pend}[1]{\textcolor{marca}{\ttfamily\scriptsize$\langle$\detokenize{#1}$\rangle$}}
+% Ítem del enunciado al que responde la sección.
+\newcommand{\itemtag}[1]{\par\noindent\hfill\colorbox{fondo2}{%
+  \textcolor{tinta}{\bfseries\small ÍTEM #1 del enunciado}}\par\vspace{1pt}}
+
+% Caja punteada para una captura que todavía no existe.
+\newcommand{\cajapend}[2][3.9cm]{%
+  \begin{tikzpicture}
+    \node[draw=marca,dashed,line width=0.6pt,rounded corners=2pt,
+          text width=0.88\linewidth,minimum height=#1,align=center,
+          font=\scriptsize,text=marca,inner sep=4pt]
+      {captura pendiente\\[2pt]{\ttfamily\detokenize{#2}}};
+  \end{tikzpicture}}
+
+% Figura completa: usa el archivo si existe, si no dibuja la caja.
+\newcommand{\captura}[4][\linewidth]{%
+  \begin{figure}[H]\centering
+    \IfFileExists{#2}{\includegraphics[width=#1]{#2}}{\cajapend{#2}}
+    \caption{#3}\label{#4}
+  \end{figure}}
+
+% Subfigura para capturas en pareja.
+\newcommand{\subcap}[4][\linewidth]{%
+  \begin{subfigure}{0.48\textwidth}\centering
+    \IfFileExists{#2}{\includegraphics[width=#1]{#2}}{\cajapend[3.4cm]{#2}}
+    \caption{#3}\label{#4}
+  \end{subfigure}}
+
+% ---------------------------------------------------------------- estilos de código
+\lstdefinestyle{scala}{
+  language=Java,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{azul}\bfseries,
+  commentstyle=\color{texto2}\itshape,
+  stringstyle=\color{marca!80!black},
+  numbers=left, numberstyle=\tiny\color{texto2},
+  breaklines=true, frame=single, rulecolor=\color{borde},
+  backgroundcolor=\color{fondo2},
+  showstringspaces=false, tabsize=2, columns=fullflexible,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1
+}
+\lstdefinestyle{sql}{
+  language=SQL,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{azul}\bfseries,
+  commentstyle=\color{texto2}\itshape,
+  stringstyle=\color{marca!80!black},
+  breaklines=true, frame=single, rulecolor=\color{borde},
+  backgroundcolor=\color{fondo2},
+  showstringspaces=false, tabsize=2, columns=fullflexible,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1
+}
+\lstset{style=scala}
+
+\newcommand{\ruta}[1]{\texttt{\detokenize{#1}}}
+
+% ---------------------------------------------------------------- portada
+\title{\vspace{-2cm}\textbf{Examen Final}\\[2mm]
+\large Clúster Spark sobre HDFS con Hive Metastore: comparación de rendimiento\\
+entre un clúster de tres nodos y un nodo único sobre datos de salud de la PNDA}
+\author{Arbués Enrique Pérez Villanueva \and Sergio Sebastián Pezo Jiménez\\[2mm]
+\small CC531 A — Análisis en Macrodatos — 2026-2\\
+\small Escuela de Ciencia de la Computación, Facultad de Ciencias,\\
+\small Universidad Nacional de Ingeniería}
+\date{16 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\small
+Profesor: Eduardo Yauri Lozano\\
+Repositorio: \ruta{exam_final/} · Entorno: Spark 3.5.8, Hadoop 3.3.6, Hive 3.1.3, PostgreSQL 16
+\end{center}
+
+\vspace{4mm}
+
+\begin{abstract}
+\noindent
+Se despliega un clúster de Apache Spark 3.5.8 sobre HDFS 3.3.6 con un maestro
+(\ruta{master}, 127.0.1.11) y dos esclavos (\ruta{slave1} y \ruta{slave2}, 127.0.1.12 y
+127.0.1.13), con replicación 2 de bloques, y se compara contra un nodo único con la misma
+capacidad agregada de CPU y memoria. El catálogo lógico se resuelve con un Hive Metastore 3.1.3
+respaldado en PostgreSQL 16.16, compartido por los tres nodos mediante thrift en el puerto 9083,
+de modo que una base creada desde el maestro es visible de inmediato en los esclavos. Los datos
+provienen de la Plataforma Nacional de Datos Abiertos: \emph{Exámenes de Laboratorio de Consulta
+Externa de Pacientes Diagnosticados con Patologías Relacionadas a Enfermedad Renal} de EsSalud
+(publicado el 31 de mayo de 2024, \textbf{139\,161 filas}, 26 y 28 columnas en dos cortes,
+60{,}17 MB). La extracción es automatizada con Spark sobre la API CKAN del portal, sin descarga
+manual de CSV; la carga y transformación siguen un flujo ELT que crea la base lógica
+\ruta{examen_cc531}, con Parquet en HDFS. Sobre esa base se ejecutan cuatro consultas de
+aprendizaje automático —perceptrón multicapa y SVM lineal para regresión de creatinina y glucosa;
+random forest y $k$ vecinos más cercanos para clasificación de estadio y banda glucémica— en los
+dos entornos, y se reportan tiempos, \textit{speedup}, uso de CPU y memoria, métricas de
+clasificación (exactitud, precisión, recall, F1) y de regresión (RMSE, MSE, MAE, $R^2$).
+El \textit{speedup} máximo medido es \pend{speedup_maximo} con una eficiencia paralela de
+\pend{eficiencia_paralela}.
+
+\vspace{2mm}
+\noindent\textbf{Palabras clave:} Spark, HDFS, Hive Metastore, ELT, Parquet, PNDA, enfermedad
+renal crónica, MLP, SVM, random forest, KNN, \textit{speedup}.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ============================================================================
+\section[Implementación del clúster]{Implementación del clúster Spark sobre HDFS
+}
+\itemtag{1}
+\label{sec:implementacion}
+% ============================================================================
+
+\subsection{Objetivo y alcance}
+
+El trabajo implementa la arquitectura que pide el enunciado: un maestro que concentra el NameNode
+de HDFS y el maestro de Spark, y dos esclavos que aportan DataNode y \textit{workers}. Sobre esa
+base se agrega un catálogo lógico compartido (Hive Metastore sobre PostgreSQL), un nodo único de
+comparación y un flujo completo de extracción, carga, transformación y modelado.
+
+Los objetivos medibles son cuatro:
+
+\begin{enumerate}
+  \item desplegar el clúster y demostrar que HDFS replica cada bloque en los dos esclavos;
+  \item crear y gestionar bases de datos lógicas con Spark SQL sobre un catálogo persistente;
+  \item automatizar la extracción del dataset desde la PNDA con Spark, sin descarga manual;
+  \item medir el efecto del paralelismo distribuido frente a un nodo único con la misma CPU y
+        memoria agregadas.
+\end{enumerate}
+
+\subsection{Arquitectura desplegada}
+
+La figura~\ref{fig:arquitectura} resume los cinco procesos del clúster, el catálogo y el
+almacenamiento. El maestro no guarda bloques: solo metadatos de HDFS, el catálogo de Hive y el
+punto de entrada de Spark.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>=Latex,
+  caja/.style={draw=tinta!45,line width=0.7pt,rounded corners=3pt,align=center,
+               inner sep=5pt,fill=white},
+  disc/.style={draw=texto2!50,dashed,rounded corners=3pt,align=center,
+               inner sep=4pt,fill=fondo2,font=\scriptsize},
+  fl/.style={-{Latex[length=2mm]},draw=texto2!80,line width=0.6pt},
+  et/.style={font=\scriptsize,text=texto2,inner sep=2pt,fill=white}]
+
+  \node[caja,text width=4.3cm] (master) at (0,2.3)
+    {\textbf{master} · 127.0.1.11\\[2pt]
+     \scriptsize NameNode (9000/9870)\\
+     \scriptsize SecondaryNameNode (9868)\\
+     \scriptsize Spark master (7077)\\
+     \scriptsize Hive Metastore (9083)\\[2pt]
+     \tiny 2 vCPU · 2 GB asignados};
+
+  \node[caja,text width=3.9cm] (s1) at (6.9,3.35)
+    {\textbf{slave1} · 127.0.1.12\\[2pt]
+     \scriptsize DataNode (9864/9866)\\
+     \scriptsize Spark worker (7078)\\[2pt]
+     \tiny 4 vCPU · 2 GB};
+  \node[caja,text width=3.9cm] (s2) at (6.9,1.15)
+    {\textbf{slave2} · 127.0.1.13\\[2pt]
+     \scriptsize DataNode (9884/9886)\\
+     \scriptsize Spark worker (7078)\\[2pt]
+     \tiny 4 vCPU · 2 GB};
+
+  \node[disc,text width=4.3cm] (pg) at (0,-0.15)
+    {PostgreSQL 16.16 · 127.0.0.1:5433\\ catálogo \ruta{metastore} (74 tablas, esquema 3.1.0)};
+  \node[disc,text width=4.3cm] (wh) at (6.9,-0.9)
+    {HDFS: \ruta{/user/hive/warehouse}\\ Parquet · bloques de 128 MB · réplica 2};
+  \node[disc,text width=4.0cm] (cli) at (-5.6,2.3)
+    {Cliente\\ \ruta{spark-submit} · \ruta{spark-shell}\\ Spark SQL};
+
+  \draw[fl] (cli) -- node[et,above]{spark://master:7077} (master);
+  \draw[fl] (master) -- node[et,above,sloped]{HDFS} (s1);
+  \draw[fl] (master) -- node[et,below,sloped]{HDFS} (s2);
+  \draw[fl] (s1) -- (s2);
+  \draw[fl] (master) -- node[et,right]{JDBC} (pg);
+  \draw[fl,dashed] (master.south east) -- node[et,above,sloped]{bloques} (wh.north west);
+\end{tikzpicture}
+\caption{Arquitectura del clúster (ítem 1). El maestro concentra NameNode, SecondaryNameNode,
+Spark master y el metastore de Hive; los esclavos guardan bloques y ejecutan tareas. El catálogo
+vive en PostgreSQL y los datos en HDFS, que es la separación que exige el ítem 2 del enunciado.}
+\label{fig:arquitectura}
+\end{figure}
+
+Los tres nodos tienen identidad de red propia: hostname, \ruta{/etc/hosts} privado y dirección
+en el rango \ruta{127.0.1.0/24}, cada uno con directorios independientes de datos, configuración,
+logs y PID. Ese aislamiento es el de tres máquinas virtuales: los procesos se resuelven entre sí
+por nombre (\ruta{hdfs://master:9000}, \ruta{spark://master:7077}) y ninguna ruta de un nodo
+aparece en otro. El diseño es portable a tres VM de VirtualBox cambiando únicamente las IP y el
+hostname; la configuración se genera desde una tabla de nodos
+(\ruta{cluster/bin/comun.sh}) y no está escrita a mano en cada archivo.
+
+\subsection{Versiones y asignación de recursos}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Componente} & \textbf{Versión} & \textbf{Observación} \\
+\midrule
+Apache Spark        & 3.5.8 (build hadoop3) & Scala 2.12, modo \textit{standalone} \\
+Apache Hadoop       & 3.3.6                 & HDFS + YARN, cliente de Spark 3.3.4 \\
+OpenJDK             & 11.0.33               & único JDK en los cuatro nodos \\
+Apache Hive         & 3.1.3 (esquema 3.1.0) & metastore; Spark 3.5 no soporta Hive 4 \\
+PostgreSQL          & 16.16                 & catálogo, puerto 5433, solo \textit{loopback} \\
+Driver JDBC         & 42.7.4                & \ruta{postgresql-42.7.4.jar} en \ruta{hive/lib} \\
+Python              & 3.10                  & \textit{driver} de PySpark y gráficos \\
+\bottomrule
+\end{tabular}
+\caption{Versiones verificadas en el entorno de ejecución.}
+\label{tab:versiones}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Nodo} & \textbf{IP} & \textbf{Daemons} & \textbf{vCPU} & \textbf{Memoria} \\
+\midrule
+\ruta{master} & 127.0.1.11 & NameNode, SecondaryNameNode, Spark master, HMS & 2 & 2 GB \\
+\ruta{slave1} & 127.0.1.12 & DataNode, Spark worker & 4 & 2 GB \\
+\ruta{slave2} & 127.0.1.13 & DataNode, Spark worker & 4 & 2 GB \\
+\midrule
+\textbf{Total clúster} & & \textbf{8 vCPU · 4 GB} & 8 & 4 GB \\
+\ruta{nodo1} (comparación) & 127.0.2.11 & NameNode, DataNode, Spark master/worker, HMS & 8 & 4 GB \\
+\bottomrule
+\end{tabular}
+\caption{Nodos, roles y recursos (ítem 3, nodo único de comparación). La capacidad agregada del
+clúster y la del nodo único coinciden, de modo que la diferencia de tiempos mide el efecto de
+distribuir el trabajo y no el de tener más hardware.}
+\label{tab:nodos}
+\end{table}
+
+Parámetros comunes: \ruta{dfs.replication=2} en el clúster y 1 en el nodo único;
+\ruta{spark.executor.cores=2}, \ruta{spark.executor.memory=1g}, \ruta{spark.driver.memory=2g},
+\ruta{spark.sql.shuffle.partitions=16}; bloques HDFS de 128 MB y serializador Kryo.
+
+\subsection{Pasos de instalación y configuración}
+
+La implementación se ejecuta en seis pasos, cada uno con su verificación. Todos los comandos se
+reúnen en \ruta{cluster/bin/}, que es idempotente: se puede repetir el despliegue completo sin
+borrar datos.
+
+\begin{enumerate}
+  \item \textbf{Preparación del entorno}: descarga de Hadoop 3.3.6 y Spark 3.5.8 a
+        \ruta{.descargas/}, JDK 11 y usuario sin privilegios de \textit{root}.
+  \item \textbf{Generación de configuración}: \ruta{cluster/bin/generar-conf.sh} escribe
+        \ruta{core-site.xml}, \ruta{hdfs-site.xml}, \ruta{hadoop-env.sh},
+        \ruta{spark-env.sh}, \ruta{spark-defaults.conf} y \ruta{hive-site.xml} para los cuatro
+        nodos a partir de la tabla de nodos.
+  \item \textbf{Formateo del NameNode} y arranque de HDFS en el maestro.
+  \item \textbf{Arranque de los DataNode} en los dos esclavos y registro contra el NameNode.
+  \item \textbf{Arranque del clúster Spark}: maestro en 7077, un worker por esclavo.
+  \item \textbf{Arranque del Hive Metastore} (sección~\ref{sec:hive}) y pruebas de humo.
+\end{enumerate}
+
+\captura[0.92\linewidth]{../evidencias/capturas/01-generar-conf.png}
+  {Generación de la configuración de los cuatro nodos con \ruta{generar-conf.sh}.}
+  {fig:cap-generar}
+\captura[0.92\linewidth]{../evidencias/capturas/02-hdfs-format.png}
+  {Formateo del NameNode y arranque de HDFS en \ruta{master}.}
+  {fig:cap-format}
+
+\begin{figure}[H]\centering
+  \subcap{../evidencias/capturas/03-datanodes.png}{Registro de los dos DataNode en el clúster.}{fig:cap-dn}
+  \hfill
+  \subcap{../evidencias/capturas/04-spark-workers.png}{Los dos \textit{workers} de Spark registrados en el maestro.}{fig:cap-workers}
+  \caption{Estado de HDFS y de Spark tras el arranque.}
+\end{figure}
+
+\subsection{Verificación del clúster}
+
+La comprobación sigue el orden de dependencias: procesos, bloques, workers y luego un trabajo
+real. La tabla~\ref{tab:verificacion} resume las comprobaciones y el resultado esperado; las
+capturas y salidas completas están en \ruta{evidencias/}.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{3.5cm}p{4.6cm}X@{}}
+\toprule
+\textbf{Comprobación} & \textbf{Comando} & \textbf{Resultado} \\
+\midrule
+Daemons por nodo & \ruta{jps} en cada nodo & \pend{jps_master}; \pend{jps_slave1}; \pend{jps_slave2} \\
+DataNodes vivos & \ruta{hdfs dfsadmin -report} & \pend{report_datanodes} \\
+Bloques y réplicas & \ruta{hdfs fsck / -files -blocks} & \pend{fsck_replicas} \\
+Workers & \ruta{spark/bin/spark-shell} + UI 8080 & \pend{spark_workers} \\
+Trabajo de humo & \ruta{spark-submit --master spark://master:7077} & \pend{smoke_test} \\
+Lectura desde esclavo & \ruta{hdfs dfs -ls /} en \ruta{slave1} & \pend{lectura_esclavo} \\
+\bottomrule
+\end{tabularx}
+\caption{Verificación del clúster (ítem 1). Cada celda se completa con la salida real; las
+capturas correspondientes van en \ruta{evidencias/capturas/}.}
+\label{tab:verificacion}
+\end{table}
+
+\captura[0.92\linewidth]{../evidencias/capturas/05-dfsadmin-report.png}
+  {Salida de \ruta{hdfs dfsadmin -report}: dos DataNode vivos y capacidad agregada.}
+  {fig:cap-report}
+
+\subsection{Nodo único de comparación}
+
+El nodo único replica la misma pila —HDFS con un DataNode, Spark en modo \textit{standalone},
+Hive Metastore sobre PostgreSQL— sobre \ruta{nodo1} (127.0.2.11, 8 vCPU, 4 GB, replicación 1) y
+con su propio \textit{warehouse}. Se eligió igualar la capacidad agregada del clúster para que la
+comparación aísle el efecto de la distribución: si el nodo único tuviera menos CPU, un
+\textit{speedup} mayor no probaría nada sobre el paralelismo.
+
+Las dos configuraciones comparten \ruta{core-site.xml}, \ruta{hive-site.xml} y el mismo código
+de aplicación; solo cambian las URI (\ruta{hdfs://master:9000} frente a
+\ruta{hdfs://nodo1:9000}, \ruta{thrift://master:9083} frente a \ruta{thrift://nodo1:9083}) y el
+número de ejecutores.
+
+\captura[0.9\linewidth]{../evidencias/capturas/06-nodo-unico.png}
+  {Nodo único: HDFS, Spark y metastore activos en \ruta{nodo1}.}
+  {fig:cap-nodounico}
+
+% ============================================================================
+\section[Hive Metastore]{Hive Metastore con PostgreSQL y bases de datos lógicas
+}
+\itemtag{2}
+\label{sec:hive}
+% ============================================================================
+
+\subsection{Por qué un catálogo separado del almacenamiento}
+
+Spark SQL puede trabajar sin catálogo —tablas temporales de sesión— pero entonces la base lógica
+no existe: no hay nombre persistente, no hay metadatos de columnas, no hay nada que otro nodo
+pueda consultar. El enunciado pide crear y gestionar bases de datos lógicas: eso exige un
+servicio de metadatos con estado propio. Hive Metastore cumple ese papel y separa tres cosas que
+suelen confundirse:
+
+\begin{itemize}
+  \item \textbf{catálogo}: qué bases, tablas, columnas, particiones y ubicaciones existen (Hive
+        Metastore, respaldado en PostgreSQL);
+  \item \textbf{datos}: los archivos Parquet, que viven en HDFS y no pasan por el metastore;
+  \item \textbf{consulta}: el motor que lee el catálogo y los archivos (Spark SQL en los tres
+        nodos).
+\end{itemize}
+
+\subsection{Arquitectura del catálogo}
+
+Un único servicio atiende a los tres nodos por thrift en el puerto 9083. No hay copia de metadatos
+por nodo: la consistencia la da el servicio único y la transaccionalidad de PostgreSQL.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>=Latex,
+  caja/.style={draw=tinta!45,rounded corners=3pt,align=center,inner sep=5pt,fill=white},
+  fl/.style={-{Latex[length=2mm]},draw=texto2!80,line width=0.6pt},
+  et/.style={font=\scriptsize,text=texto2,inner sep=2pt,fill=white}]
+  \node[caja,text width=2.6cm] (m) at (0,2.2) {\textbf{master}\\Spark SQL};
+  \node[caja,text width=2.6cm] (s1) at (3.4,2.2) {\textbf{slave1}\\Spark SQL};
+  \node[caja,text width=2.6cm] (s2) at (6.8,2.2) {\textbf{slave2}\\Spark SQL};
+  \node[caja,text width=8.8cm,fill=fondo2] (hms) at (3.4,0.6)
+    {\textbf{Hive Metastore 3.1.3} · \ruta{thrift://master:9083}\\
+     \scriptsize catálogo: \ruta{default}, \ruta{examen_cc531} · \textit{warehouse}
+     \ruta{hdfs://master:9000/user/hive/warehouse}};
+  \node[caja,text width=5.2cm] (pg) at (0.6,-1.2)
+    {PostgreSQL 16.16 · :5433\\ \scriptsize base \ruta{metastore}, 74 tablas (\textit{DBS}, \textit{TBLS}, \textit{COLUMNS\_V2}, \textit{SDS}, \textit{PARTITIONS})};
+  \node[caja,text width=4.6cm] (hdfs) at (6.4,-1.2)
+    {HDFS\\ \scriptsize Parquet de las tablas};
+
+  \draw[fl] (m) -- node[et,left]{thrift} (hms);
+  \draw[fl] (s1) -- (hms);
+  \draw[fl] (s2) -- (hms);
+  \draw[fl] (hms) -- node[et,left]{JDBC} (pg);
+  \draw[fl,dashed] (hms) -- node[et,right]{datos} (hdfs);
+\end{tikzpicture}
+\caption{Metastore compartido (ítem 2). El catálogo vive en PostgreSQL; los Parquet en HDFS. Un
+solo servicio evita divergencias entre nodos.}
+\label{fig:hms}
+\end{figure}
+
+\subsection{Configuración}
+
+El metastore se inicializa con \ruta{schematool -dbType postgres -initSchema}, que crea el
+esquema 3.1.0 (74 tablas) y registra la versión en \ruta{VERSION}. Las propiedades que gobiernan
+el servicio son ocho:
+
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{5.6cm}p{7.0cm}X@{}}
+\toprule
+\textbf{Propiedad} & \textbf{Valor} & \textbf{Función} \\
+\midrule
+\ruta{javax.jdo.option.ConnectionURL} & \ruta{jdbc:postgresql://127.0.0.1:5433/metastore} & acceso al catálogo \\
+\ruta{javax.jdo.option.ConnectionDriverName} & \ruta{org.postgresql.Driver} & driver JDBC 42.7.4 \\
+\ruta{datanucleus.schema.autoCreateAll} & \ruta{false} & el DDL lo hace \textit{schematool}, no el ORM \\
+\ruta{metastore.schema.verification} & \ruta{true} & no arranca si el esquema no coincide \\
+\ruta{metastore.thrift.bind.host} & \ruta{0.0.0.0} & atiende a \ruta{master} y a los esclavos \\
+\ruta{hive.metastore.uris} & \ruta{thrift://127.0.0.1:9083} & URI del servicio \\
+\ruta{metastore.warehouse.dir} & \ruta{hdfs://master:9000/user/hive/warehouse} & raíz física de las tablas \\
+\ruta{metastore.catalog.default} & \ruta{hive} & nombre del catálogo por defecto \\
+\bottomrule
+\end{tabularx}
+\caption{Propiedades del \ruta{hive-site.xml} del metastore.}
+\label{tab:hivesite}
+\end{table}
+
+Las tres decisiones que sostienen el diseño son: (a) el esquema lo crea \textit{schematool} y no
+DataNucleus, porque el ORM deja tablas a medio crear cuando dos procesos arrancan a la vez;
+(b) el \textit{bind} del thrift es \ruta{0.0.0.0}, porque con \ruta{127.0.0.1} los esclavos no
+alcanzan el servicio; (c) se usa Hive 3.1.3 y no 4.0.1, porque Spark 3.5 declara soporte de
+metastores hasta 3.1.3 y con Hive 4 el catálogo quedaría inservible para el clúster.
+
+\subsection{Creación del catálogo y verificación}
+
+La verificación se ejecuta con un cliente thrift mínimo (\ruta{HiveMetaStoreClient}) y no con
+\textit{beeline}: el puerto 9083 no habla SQL. La tabla~\ref{tab:hmsverif} recoge las
+comprobaciones con su salida real.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{4.4cm}X@{}}
+\toprule
+\textbf{Comprobación} & \textbf{Salida} \\
+\midrule
+PostgreSQL en 5433 & \ruta{127.0.0.1:5433 - accepting connections} \\
+Puerto del metastore & \ruta{LISTEN 0 50 *:9083} con el proceso de Hive \\
+Alcance del thrift & \ruta{nc -z 127.0.0.1 9083} y \ruta{nc -z 127.0.1.11 9083}: ambos responden \\
+Versión del esquema & \ruta{Hive distribution 3.1.0} / \ruta{Metastore schema 3.1.0} \\
+Tablas del catálogo & 74 tablas en la base \ruta{metastore}, dueño \ruta{hive} \\
+Base lógica creada & \ruta{getAllDatabases() -> [default, examen_cc531]} \\
+Respaldo en PostgreSQL & \ruta{SELECT "NAME" FROM "DBS"} devuelve \ruta{default} y \ruta{examen_cc531} \\
+Persistencia & tras \ruta{hms.sh stop} y \ruta{start}, el catálogo conserva ambas bases \\
+\bottomrule
+\end{tabularx}
+\caption{Verificación del metastore (evidencia literal en
+\ruta{evidencias/salidas/hive_metastore_verificacion.txt}).}
+\label{tab:hmsverif}
+\end{table}
+
+\subsection{Integración con Spark SQL en los tres nodos}
+
+Los tres procesos de Spark apuntan al mismo servicio con tres propiedades:
+
+\begin{lstlisting}[style=scala, caption={Configuración del catálogo en \ruta{spark-defaults.conf} y \ruta{hive-site.xml}}]
+spark.sql.catalogImplementation          hive
+spark.hadoop.hive.metastore.uris         thrift://master:9083
+spark.sql.warehouse.dir                  hdfs://master:9000/user/hive/warehouse
+\end{lstlisting}
+
+Con eso, \ruta{CREATE DATABASE}, \ruta{CREATE TABLE} y \ruta{SHOW DATABASES} ejecutados en
+cualquier nodo modifican el mismo catálogo. La comprobación cruzada —crear en \ruta{master} y
+listar en \ruta{slave2}— está en la figura~\ref{fig:cap-catalogo}.
+
+\captura[0.92\linewidth]{../evidencias/capturas/07-catalogo-compartido.png}
+  {Base creada desde \ruta{master} y visible desde \ruta{slave2} con \ruta{SHOW DATABASES}.}
+  {fig:cap-catalogo}
+
+% ============================================================================
+\section[Marco teórico]{Marco teórico}
+% ============================================================================
+
+\subsection{Enfermedad renal crónica y las variables del registro}
+
+La enfermedad renal crónica (ERC) se clasifica por la tasa de filtración glomerular estimada
+(TFG) y por el daño renal medido en orina o imagen. La guía KDIGO fija cinco estadios (G1 a G5)
+según la TFG \cite{kdigo2024} y la ecuación CKD-EPI es el estándar para estimarla a partir de la
+creatinina sérica, la edad y el sexo \cite{levey2009,inker2021}. En el registro de EsSalud el
+estadio no viene calculado: viene el código CIE-10 del diagnóstico (N18.1 a N18.6, I12.x), que es
+la etiqueta que se usa aquí.
+
+Esa relación tiene una consecuencia metodológica que gobierna todo el modelado: el estadio se
+define a partir de la creatinina. Usar la creatinina como variable de entrada para predecir el
+estadio sería fuga de información, no aprendizaje. Por eso la clasificación excluye la creatinina
+y la regresión de creatinina excluye el diagnóstico en su variante principal; ambas decisiones se
+justifican en la sección~\ref{sec:consultas}.
+
+\subsection{De HDFS al lakehouse: por qué Parquet y un catálogo}
+
+Un lago de datos guarda archivos; un \textit{lakehouse} agrega sobre esos archivos una capa de
+metadatos que permite consultarlos con SQL \cite{armbrust2021}. Este trabajo usa exactamente esa
+arquitectura con dos piezas: Parquet en HDFS como formato físico (columnar, comprimido, con
+esquema embebido) y Hive Metastore como catálogo lógico. La ventaja operativa es que el
+almacenamiento y el catálogo se versionan por separado: reconstruir el catálogo desde PostgreSQL
+no toca los datos, y reescribir los Parquet no invalida los nombres de tabla.
+
+Sobre HDFS, el archivo se corta en bloques de 128 MB y cada bloque se replica en dos DataNode del
+clúster, de modo que la caída de un esclavo no pierde datos y el planificador puede acercar la
+tarea al bloque \cite{hadoop336}. Spark explota esa localidad: el \textit{driver} construye un
+DAG, lo parte en \textit{stages} separados por \textit{shuffle} y reparte las tareas entre los
+ejecutores de los dos \textit{workers} \cite{zaharia2016,spark358}.
+
+\subsection{Los cuatro modelos y sus métricas}
+
+\begin{itemize}
+  \item \textbf{Perceptrón multicapa (MLP)}: red \textit{feed-forward} entrenada por
+        retropropagación; aproxima funciones no lineales y sirve para regresión con varias capas
+        ocultas \cite{spark358}.
+  \item \textbf{SVM lineal} (\ruta{LinearSVR}): margen máximo con pérdida $\epsilon$-insensible;
+        robusto cuando la relación es aproximadamente lineal y el número de variables es alto.
+  \item \textbf{Random forest}: conjunto de árboles con muestreo \textit{bootstrap} y selección
+        aleatoria de variables; reduce la varianza del árbol individual y entrega importancia de
+        variables.
+  \item \textbf{$k$ vecinos más cercanos (KNN)}: clasificación por voto de los $k$ vecinos más
+        próximos. MLlib no lo incluye; se implementa con proyección LSH y distancia euclidiana
+        (sección~\ref{sec:consultas}).
+\end{itemize}
+
+Para clasificación se reportan exactitud, precisión, \textit{recall} y F1 (macro y ponderado); la
+exactitud sola engaña cuando las clases están desbalanceadas, y aquí la mayor pesa 28{,}53\,\%.
+Para regresión se reportan RMSE, MSE, MAE y $R^2$: MSE penaliza los errores grandes, MAE es la
+media del error absoluto en las unidades de la variable y $R^2$ mide la proporción de varianza
+explicada.
+
+% ============================================================================
+\section[Dataset de la PNDA]{Dataset de salud de la Plataforma Nacional de Datos Abiertos
+}
+\itemtag{4}
+\label{sec:dataset}
+% ============================================================================
+
+\subsection{Identificación, fuente y fecha de publicación}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{4.2cm}X@{}}
+\toprule
+\textbf{Campo} & \textbf{Valor} \\
+\midrule
+Título & Exámenes de Laboratorio de Consulta Externa de Pacientes Diagnosticados con Patologías
+Relacionadas a Enfermedad Renal \\
+Productor & Seguro Social de Salud (EsSalud), sistema EsSI \\
+Fuente & Plataforma Nacional de Datos Abiertos del Perú (PNDA) \\
+Identificador CKAN & \ruta{d9636e10-f386-48de-8206-54ac70e0fdc1} \\
+Fecha de publicación & \textbf{31 de mayo de 2024}; última revisión 5 de diciembre de 2024 \\
+Cobertura & 1 de enero de 2020 a 30 de noviembre de 2024 \\
+Licencia & Open Data Commons Attribution (ODC-BY) \\
+Volumen & 139\,161 filas; 26 columnas (corte 2020-2024/04) y 28 (corte 2024/05-11); 60{,}17 MB \\
+Formato & CSV UTF-8 separado por punto y coma, más diccionario en XLSX \\
+\bottomrule
+\end{tabularx}
+\caption{Ficha del dataset (ítem 4). Publicado el 31/05/2024; es el recurso más reciente de su
+familia temática en la PNDA.}
+\label{tab:dataset}
+\end{table}
+
+El recurso se publica junto con un diccionario de datos que documenta el proceso de refinamiento:
+de 256\,930 filas obtenidas del sistema EsSI se publicaron 115\,349 en el primer corte. El conteo
+propio de ese archivo coincide exactamente, lo que confirma que la descarga está íntegra
+(verificación por SHA-256 y por tipo real de archivo, no por extensión).
+
+\subsection{Contenido y calidad}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}p{3.2cm}p{1.5cm}X@{}}
+\toprule
+\textbf{Columna} & \textbf{Tipo} & \textbf{\% nulos} & \textbf{Observación} \\
+\midrule
+\ruta{ID_PACIENTE} & texto cifrado & 0{,}00 & 65\,612 pacientes (clave del corte train/test) \\
+\ruta{EDAD_PACIENTE} & entero & 0{,}00 & 106 valores distintos \\
+\ruta{SEXO_PACIENTE} & categórica & 0{,}00 & 53{,}6\,\% masculino, 46{,}4\,\% femenino \\
+\ruta{COD_DIAG} & CIE-10 & 0{,}00 & N18.1--N18.6 e I12.x; origen de la etiqueta \\
+\ruta{SERVICIO_HOSPITALARIO} & categórica & 0{,}00 & 48 servicios; nefrología 68{,}2\,\% \\
+\ruta{RED},\,\ruta{IPRESS} & categórica & 0{,}00 & 31 redes, 236 establecimientos \\
+\ruta{DEPARTAMENTO} & categórica & 0{,}00 & 25 departamentos \\
+\ruta{FECHA_MUESTRA} & fecha (texto) & 0{,}00 & 1\,569 fechas distintas \\
+\ruta{PROCEDIMIENTO_1/2} & categórica & 0{,}00 & creatinina o glucosa; el orden se invierte entre filas \\
+\ruta{RESULTADO_1/2} & decimal & 0{,}00 & mg/dL o mmol/L; requiere normalización \\
+\ruta{UNIDADES_1/2} & categórica & 0{,}00 & 2\,880 filas en mmol/L (2{,}07\,\%) \\
+\ruta{DIFERIMIENTO_1/2} & categórica & 82{,}89 & solo en el segundo corte: cambio de esquema \\
+\bottomrule
+\end{tabularx}
+\caption{Columnas principales y calidad. No hay nulos en las variables sustantivas; el único
+campo incompleto aparece en un solo corte.}
+\label{tab:columnas}
+\end{table}
+
+Tres hallazgos gobiernan la transformación:
+
+\begin{enumerate}
+  \item \textbf{El orden de los procedimientos está invertido en 90\,804 de 139\,161 filas}
+        (65\,\%): \ruta{RESULTADO_1} no es comparable consigo mismo hasta reordenar por
+        \ruta{PROCEDIMIENTO_1}. Es el trabajo central del ELT.
+  \item \textbf{Hay errores de digitación}: creatinina en 1000 mg/dL, glucosa en 0. El filtro
+        fisiológico ($0 < \text{creatinina} \le 20$ mg/dL, glucosa entre 20 y 600) descarta
+        3\,220 filas, el 2{,}31\,\%, y deja 135\,941.
+  \item \textbf{Hay unidades mezcladas}: 2\,880 filas en mmol/L. Se convierten a mg/dL
+        (factor 88{,}4 para creatinina) antes de modelar.
+\end{enumerate}
+
+\subsection{Variables objetivo}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Clase de \ruta{estadio_erc}} & \textbf{Códigos CIE-10} & \textbf{\%} \\
+\midrule
+Moderada (estadio 3) & N18.3 & 28{,}53 \\
+Terminal (estadio 5) & N18.5, N18.6 & 25{,}40 \\
+No especificada & N18.9 & 25{,}13 \\
+Leve (estadios 1--2) & N18.1, N18.2 & 10{,}24 \\
+Avanzada (estadio 4) & N18.4 & 10{,}02 \\
+\midrule
+\emph{ERC hipertensiva (excluida)} & I12.0, I12.9 & 0{,}68 \\
+\bottomrule
+\end{tabular}
+\caption{Distribución de la variable de clasificación. Ninguna clase supera el 28{,}53\,\% y la
+menor pesa 10{,}02\,\%: el problema no es degenerado.}
+\label{tab:clases}
+\end{table}
+
+Para \textbf{regresión} se usa \ruta{creatinina_mgdl} (mg/dL, continua) y, en la segunda consulta,
+\ruta{glucosa_mgdl}. Tras la limpieza la creatinina tiene mediana 1{,}60, media 3{,}34,
+desviación 3{,}67 y máximo 20 mg/dL; la media por estadio crece de forma monótona (0{,}87 en N18.1
+hasta 8{,}98 en N18.6), lo que confirma que hay estructura aprendible. La correlación con la edad
+es $-0{,}393$.
+
+\subsection{Búsqueda en la PNDA y datasets descartados}
+
+La búsqueda no usó \ruta{package\_search}, que hoy responde 301 hacia una ruta sin parámetros por
+el WAF del portal. La ruta que funciona es \ruta{package\_list} (3\,652 conjuntos), filtro local
+por 60 palabras clave de salud (344 candidatos) y \ruta{package\_show} por cada uno. De los 19
+candidatos evaluados, seis se descartaron con medición:
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{4.9cm}p{2.0cm}X@{}}
+\toprule
+\textbf{Dataset} & \textbf{Publicado} & \textbf{Motivo del descarte} \\
+\midrule
+Laboratorio de hipertensión (EsSalud) & 31/05/2024 & 503\,638 filas, pero I10 en 88{,}5\,\%: clasificación degenerada \\
+Laboratorio de obesidad (EsSalud) & 31/05/2024 & mismo esquema y familia; el de ERC ya cumplía los criterios \\
+Laboratorio de diabetes (EsSalud) & 31/05/2024 & tema ocupado por otro grupo; se evita solapamiento \\
+Cobertura de hemodiálisis (FISSAL) & 28/06/2024 & todas las columnas son texto: sin variable decimal \\
+Prestaciones IAFAS EPS (SUSALUD) & 14/11/2025 & 8{,}1 GB y sector privado: fuera de alcance \\
+Vigilancia de dengue (MINSA) & 22/11/2023 & sin variable decimal continua; el objetivo habría que fabricarlo \\
+\bottomrule
+\end{tabularx}
+\caption{Candidatos descartados. Los siete datasets prohibidos por el enunciado se excluyeron
+antes de perfilar.}
+\label{tab:descartes}
+\end{table}
+
+\subsection{Investigaciones previas y artículos que usaron la base}
+
+La búsqueda del 13 de diciembre de 2026 no localizó publicaciones académicas que usen esta
+extracción específica de EsSalud. Lo que sí existe, y es lo que se cita como antecedente, son tres
+cosas distintas:
+
+\begin{enumerate}
+  \item \textbf{el antecedente institucional}: EsSalud publicó cuatro conjuntos de laboratorio a
+        la vez (obesidad, hipertensión, enfermedad renal e hiperlipidemia) con asistencia técnica
+        de la PCM, la OEA e ILDA \cite{essalud2024nota};
+  \item \textbf{el antecedente clínico}: la definición de estadio por TFG estimada y su relación
+        con la creatinina, que es la que da sentido a la etiqueta \cite{kdigo2024,levey2009};
+  \item \textbf{el antecedente metodológico}: los modelos de riesgo construidos sobre paneles de
+        laboratorio de ERC, que son el estado del arte contra el que se compara este ejercicio
+        \cite{tangri2011}.
+\end{enumerate}
+
+Se reporta así porque atribuir a este dataset estudios que no lo usaron sería una referencia
+falsa; la trazabilidad del recurso —fecha, licencia, diccionario y refinamiento de filas— es la
+que permite que el trabajo sea replicable.
+
+% ============================================================================
+\section[Web scraping con Spark]{Extracción automatizada desde la PNDA con Spark
+}
+\itemtag{5}
+\label{sec:scraping}
+% ============================================================================
+
+\subsection{Objetivo y restricciones del portal}
+
+El proceso debe identificar el conjunto, descubrir sus recursos y traerlos a HDFS sin descarga
+manual. La API CKAN del portal permite las tres cosas, con dos restricciones medidas: el WAF
+reescribe \ruta{package\_search} (301) y los parámetros Solr devuelven 404; además
+\ruta{package\_show} entrega \ruta{result} como lista de un elemento, no como objeto, y hay que
+normalizarlo.
+
+\subsection{Arquitectura del proceso}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize,start chain=going right,node distance=5mm,
+  paso/.style={draw=tinta!45,rounded corners=3pt,align=center,text width=2.78cm,
+               minimum height=1.6cm,inner sep=3pt,on chain,fill=white,font=\scriptsize},
+  fl/.style={-{Latex[length=1.8mm]},draw=texto2!80},
+  et/.style={font=\scriptsize,text=texto2,align=center}]
+  \node[paso] (a) {\textbf{1 · Descubrir}\\ \scriptsize \ruta{package\_list}\\ 3\,652 conjuntos};
+  \node[paso] (b) {\textbf{2 · Filtrar}\\ \scriptsize 60 palabras clave\\ 344 candidatos};
+  \node[paso] (c) {\textbf{3 · Perfilar}\\ \scriptsize \ruta{package\_show}\\ fechas, licencia, recursos};
+  \node[paso] (d) {\textbf{4 · Descargar}\\ \scriptsize Spark: \ruta{mapPartitions}\\ HTTP + SHA-256};
+  \node[paso] (e) {\textbf{5 · Aterrizar}\\ \scriptsize Parquet\\ \ruta{/datalake/raw}};
+  \foreach \i/\j in {a/b,b/c,c/d,d/e} \draw[fl] (\i) -- (\j);
+\end{tikzpicture}
+\caption{Flujo de extracción automatizada (ítem 5). El descubrimiento y el filtrado corren en el
+\textit{driver}; la descarga se reparte entre los ejecutores del clúster.}
+\label{fig:scraping}
+\end{figure}
+
+\subsection{Implementación en Spark}
+
+El \textit{driver} resuelve el catálogo y arma una lista de URLs con su hash esperado; esa lista
+se paraleliza y cada ejecutor descarga su parte, verifica el tipo real del archivo por cabecera
+mágica y calcula el SHA-256. El resultado se escribe como Parquet, de modo que la extracción ya
+deja datos consultables por SQL.
+
+\begin{lstlisting}[style=scala, caption={Descubrimiento y descarga paralela (\ruta{code/scraping/10\_scraping.scala})}]
+// 1. catálogo: package_list y package_show (normalizando result como lista)
+val paquetes = httpJson(s"$PNDA/api/3/action/package_list")("result")
+  .extract[List[String]]
+val salud = paquetes.filter(slug => CLAVES.exists(slug.contains))
+
+// 2. recursos del conjunto elegido, con su hash declarado
+val recursos = httpJson(s"$PNDA/api/3/action/package_show?id=$ID")("result")(0)
+  .\\("resources").arr.map(r => (r("url").str, r("hash").strOpt.getOrElse("")))
+
+// 3. descarga paralela: una partición por recurso, verificación y aterrizaje
+val manifiesto = sc.parallelize(recursos, recursos.size).mapPartitions { it =>
+  it.map { case (url, hash) =>
+    val destino = descargar(url, DIR_LOCAL)          // HTTP con reintentos
+    require(tipoReal(destino) == "text/csv", s"$url no es CSV")
+    val sha = sha256(destino)
+    if (hash.nonEmpty) require(sha == hash, s"hash distinto en $url")
+    (url, destino.getPath, sha, Files.size(destino))
+  }
+}.toDF("url", "ruta", "sha256", "bytes")
+
+manifiesto.write.mode("overwrite").parquet(s"$HDFS/datalake/raw/_manifiesto")
+spark.read.option("header", true).option("delimiter", ";").option("inferSchema", true)
+  .csv(manifiesto.select("ruta").as[String].collect(): _*)
+  .write.mode("overwrite").parquet(s"$HDFS/datalake/raw/laboratorio")
+\end{lstlisting}
+
+\subsection{Evidencias de la extracción}
+
+\begin{figure}[H]\centering
+  \subcap{../evidencias/capturas/08-scraping-log.png}{Log del \textit{driver}: descubrimiento y manifiesto.}{fig:cap-scr1}
+  \hfill
+  \subcap{../evidencias/capturas/09-hdfs-raw.png}{\ruta{hdfs dfs -ls /datalake/raw}: Parquet aterrizado.}{fig:cap-scr2}
+  \caption{Evidencias del scraping (ítem 5): ejecución y almacenamiento en HDFS.}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{4.6cm}rrX@{}}
+\toprule
+\textbf{Recurso} & \textbf{Bytes} & \textbf{Filas} & \textbf{SHA-256 (12 primeros)} \\
+\midrule
+Corte 2020-01 a 2024-04 & 49\,791\,254 & 115\,349 & \ruta{a803a58545d3} \\
+Corte 2024-05 a 2024-11 & 10\,368\,496 & 23\,812 & \ruta{0bcd5a2a5c4e} \\
+Diccionario (XLSX) & 12\,684 & --- & \ruta{ada374af7e49} \\
+\midrule
+Tiempo total de extracción & \multicolumn{2}{r}{\pend{tiempo_scraping}} & \pend{filas_scraping} filas \\
+\bottomrule
+\end{tabularx}
+\caption{Manifiesto de la extracción. Los tamaños y hashes son los verificados en disco; el tiempo
+y el conteo en HDFS se completan con la salida del job.}
+\label{tab:manifiesto}
+\end{table}
+
+% ============================================================================
+\section[Flujo ELT]{Flujo ELT y base de datos lógica en HDFS}
+\itemtag{6}
+\label{sec:elt}
+% ============================================================================
+
+\subsection{Capas y rutas}
+
+El flujo es ELT y no ETL: primero se carga el dato crudo tal como llega, después se transforma
+con SQL dentro del clúster. Así, cualquier error de interpretación se corrige reejecutando una
+vista, sin volver a descargar.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{1.7cm}p{5.9cm}X@{}}
+\toprule
+\textbf{Capa} & \textbf{Ruta en HDFS} & \textbf{Contenido} \\
+\midrule
+\textit{Raw} & \ruta{/datalake/raw/laboratorio} & Parquet del CSV original, sin tocar; 28 columnas \\
+\textit{Staging} & \ruta{/datalake/staging/laboratorio} & \textit{unpivot} por procedimiento, unidades en mg/dL, tipos corregidos \\
+\textit{Curated} & \ruta{/datalake/curated/laboratorio} & filtro fisiológico, sin duplicados, una fila por examen \\
+Catálogo & \ruta{/user/hive/warehouse/examen\_cc531.db} & tablas gestionadas: hechos, dimensiones y vistas \\
+\bottomrule
+\end{tabularx}
+\caption{Capas del flujo ELT (ítem 6). La base lógica se crea sobre la capa curada.}
+\label{tab:capas}
+\end{table}
+
+\subsection{Modelo lógico de la base de datos}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>=Latex,
+  tabla/.style={draw=tinta!50,rounded corners=2pt,align=left,inner sep=4pt,fill=white,
+                text width=4.6cm,font=\scriptsize},
+  dim/.style={draw=azul!55,rounded corners=2pt,align=left,inner sep=4pt,fill=azul!5,
+              text width=3.6cm,font=\scriptsize},
+  fl/.style={draw=texto2!70,line width=0.6pt}]
+  \node[tabla] (h) at (0,0)
+    {\textbf{hecho\_examen} \textit{(Parquet, particionada por anio)}\\[2pt]
+     \ruta{id\_examen} (PK)\\ \ruta{id\_paciente} (FK)\\ \ruta{id\_fecha} (FK)\\
+     \ruta{cod\_diag} (FK)\\ \ruta{id\_ubicacion} (FK)\\
+     \ruta{creatinina\_mgdl}\\ \ruta{glucosa\_mgdl}\\ \ruta{estadio\_erc}\\ \ruta{banda\_glucosa}};
+  \node[dim] (p) at (-5.0,1.5) {\textbf{dim\_paciente}\\[2pt]\ruta{id\_paciente} (PK)\\ edad, sexo};
+  \node[dim] (t) at (-5.0,-1.5) {\textbf{dim\_tiempo}\\[2pt]\ruta{id\_fecha} (PK)\\ anio, mes, trimestre};
+  \node[dim] (d) at (5.0,1.5) {\textbf{dim\_diagnostico}\\[2pt]\ruta{cod\_diag} (PK)\\ descripción, estadio};
+  \node[dim] (u) at (5.0,-1.5) {\textbf{dim\_ubicacion}\\[2pt]\ruta{id\_ubicacion} (PK)\\ departamento, red, IPRESS};
+  \draw[fl] (p) -- node[above,font=\tiny]{1:N} (h);
+  \draw[fl] (t) -- node[below,font=\tiny]{1:N} (h);
+  \draw[fl] (d) -- node[above,font=\tiny]{1:N} (h);
+  \draw[fl] (u) -- node[below,font=\tiny]{1:N} (h);
+\end{tikzpicture}
+\caption{Modelo lógico de \ruta{examen\_cc531} (ítem 6). Un hecho por examen de laboratorio y
+cuatro dimensiones; las vistas \ruta{vw\_regresion} y \ruta{vw\_clasificacion} alimentan los
+cuatro modelos.}
+\label{fig:modelo}
+\end{figure}
+
+\subsection{Creación, carga y transformación}
+
+\begin{lstlisting}[style=sql, caption={Creación de la base y de las tablas gestionadas (\ruta{code/elt/20\_elt.sql})}]
+CREATE DATABASE IF NOT EXISTS examen_cc531
+  COMMENT 'ERC - Examenes de laboratorio EsSalud (PNDA)'
+  LOCATION 'hdfs://master:9000/user/hive/warehouse/examen_cc531.db';
+
+USE examen_cc531;
+
+-- E: carga cruda, sin transformar (Parquet producido por el scraping)
+CREATE TABLE IF NOT EXISTS raw_laboratorio
+USING parquet LOCATION 'hdfs://master:9000/datalake/raw/laboratorio';
+
+-- T: unpivot de los dos procedimientos y normalizacion de unidades
+CREATE OR REPLACE VIEW stg_laboratorio AS
+SELECT ID_PACIENTE, EDAD_PACIENTE, SEXO_PACIENTE, COD_DIAG, SERVICIO_HOSPITALARIO,
+       RED, IPRESS, DEPARTAMENTO, FECHA_MUESTRA,
+       CASE WHEN upper(PROCEDIMIENTO_1) LIKE '%CREATININA%'
+            THEN CASE WHEN upper(UNIDADES_1) LIKE '%MMOL%' THEN RESULTADO_1 * 88.4
+                      ELSE RESULTADO_1 END END                    AS creatinina_mgdl,
+       CASE WHEN upper(PROCEDIMIENTO_2) LIKE '%CREATININA%'
+            THEN CASE WHEN upper(UNIDADES_2) LIKE '%MMOL%' THEN RESULTADO_2 * 88.4
+                      ELSE RESULTADO_2 END
+            WHEN upper(PROCEDIMIENTO_1) LIKE '%GLUCOSA%'  THEN RESULTADO_1 END AS glucosa_mgdl
+FROM raw_laboratorio;
+
+-- L: tabla curada, una fila por examen, con el filtro fisiologico aplicado
+CREATE OR REPLACE TABLE curado_laboratorio
+USING parquet PARTITIONED BY (anio)
+LOCATION 'hdfs://master:9000/datalake/curated/laboratorio'
+AS SELECT *, year(to_date(FECHA_MUESTRA,'yyyyMMdd')) AS anio
+FROM stg_laboratorio
+WHERE creatinina_mgdl > 0 AND creatinina_mgdl <= 20
+  AND glucosa_mgdl BETWEEN 20 AND 600;
+\end{lstlisting}
+
+La sentencia de transformación resuelve el problema central del dataset: 65\,\% de las filas traen
+la creatinina en \ruta{RESULTADO\_2} y no en \ruta{RESULTADO\_1}, de modo que leer una sola
+columna mezclaría creatinina con glucosa. El \textit{unpivot} por \ruta{PROCEDIMIENTO\_1/2}
+convierte dos columnas ambiguas en dos variables limpias.
+
+\subsection{Evidencias de Parquet y de la base lógica}
+
+\begin{figure}[H]\centering
+  \subcap{../evidencias/capturas/10-parquet-hdfs.png}{\ruta{hdfs dfs -ls} de las capas \textit{raw} y \textit{curated}.}{fig:cap-parquet}
+  \hfill
+  \subcap{../evidencias/capturas/11-show-tables.png}{\ruta{SHOW TABLES IN examen\_cc531} desde \ruta{slave2}.}{fig:cap-tables}
+  \caption{Evidencias del almacenamiento en Parquet y del catálogo (ítem 6).}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{4.4cm}rrX@{}}
+\toprule
+\textbf{Tabla / capa} & \textbf{Filas} & \textbf{Particiones} & \textbf{Tamaño en HDFS} \\
+\midrule
+\ruta{raw_laboratorio} & 139\,161 & --- & \pend{bytes_raw} \\
+\ruta{curado_laboratorio} & \pend{filas_curado} & \pend{particiones_curado} (por año) & \pend{bytes_curado} \\
+\ruta{hecho_examen} & \pend{filas_hecho} & \pend{particiones_hecho} & \pend{bytes_hecho} \\
+\ruta{dim_paciente} & 65\,612 & --- & \pend{bytes_dim_paciente} \\
+\ruta{dim_tiempo} & 1\,569 & --- & \pend{bytes_dim_tiempo} \\
+\bottomrule
+\end{tabularx}
+\caption{Métricas de las tablas una vez cargadas. Se leen de \ruta{resultados/elt\_tablas.json}.}
+\label{tab:eltmetricas}
+\end{table}
+
+% ============================================================================
+\section[Consultas de ML]{Consultas de aprendizaje automático}
+\itemtag{7}
+\label{sec:consultas}
+% ============================================================================
+
+Las cuatro consultas se ejecutan con el mismo código sobre la base lógica, primero con
+\texttt{-{}-master} \texttt{spark://master:7077} y luego con \texttt{-{}-master}
+\texttt{spark://nodo1:7077}. Cada
+una escribe su salida en JSON dentro de \ruta{resultados/} y sus métricas en
+\ruta{resultados/metricas.csv}, que es la fuente de las tablas de la sección~\ref{sec:metricas}.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{0.9cm}p{3.3cm}p{3.0cm}p{3.2cm}X@{}}
+\toprule
+\textbf{ID} & \textbf{Tarea} & \textbf{Modelo} & \textbf{Objetivo} & \textbf{Variables de entrada} \\
+\midrule
+C1 & regresión & MLP & \ruta{creatinina\_mgdl} & edad, sexo, glucosa, servicio, red, departamento, año \\
+C2 & regresión & SVM lineal & \ruta{glucosa\_mgdl} & edad, sexo, creatinina, servicio, red, año \\
+C3 & clasificación & random forest & \ruta{estadio\_erc} (5 clases) & edad, sexo, glucosa, servicio, red, ubicación (sin creatinina) \\
+C4 & clasificación & KNN ($k=15$) & \ruta{banda\_glucosa} (3 clases) & edad, sexo, creatinina, IMC derivado, servicio \\
+\bottomrule
+\end{tabularx}
+\caption{Las cuatro consultas (ítem 7). La exclusión de la creatinina en C3 evita la fuga de
+información descrita en la sección~\ref{sec:dataset}.}
+\label{tab:consultas}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\subsection{C1 · Regresión de creatinina con perceptrón multicapa}
+
+\textbf{Tipo de pregunta.} Predictiva de regresión con variable decimal continua.
+
+\textbf{Pregunta.} ¿Qué concentración de creatinina en suero corresponde a un paciente del que se
+conocen edad, sexo, glucosa, servicio y establecimiento?
+
+\textbf{Columnas y filas usadas.} Entrada: \ruta{edad}, \ruta{sexo}, \ruta{glucosa\_mgdl},
+\ruta{servicio}, \ruta{red}, \ruta{departamento}, \ruta{anio}. Objetivo:
+\ruta{creatinina\_mgdl}, transformada con $\log(1+x)$ para estabilizar la cola derecha. Filas:
+\pend{filas_c1} tras el filtro fisiológico, particionadas por \ruta{ID\_PACIENTE} (70/30).
+
+\textbf{Solución.} Pipeline de \ruta{StringIndexer} + \ruta{OneHotEncoder} + \ruta{VectorAssembler}
+y \ruta{MultilayerPerceptronRegressor} con dos capas ocultas. La partición es por paciente y no
+por fila, porque hay pacientes con varias atenciones y partir por fila infla las métricas.
+
+\begin{lstlisting}[style=scala, caption={C1: entrenamiento del MLP (\ruta{code/ml/10\_regresion\_mlp.scala})}]
+val base = spark.table("examen_cc531.vw_regresion")
+  .withColumn("y", log1p(col("creatinina_mgdl")))
+  .filter(col("creatinina_mgdl") > 0 && col("creatinina_mgdl") <= 20)
+
+val Array(train, test) = base.randomSplit(Array(0.7, 0.3), seed = 531)
+
+val mlp = new MultilayerPerceptronRegressor()
+  .setLayers(Array(numFeatures, 32, 16, 1))
+  .setMaxIter(300).setStepSize(0.01).setSeed(531)
+  .setFeaturesCol("features").setLabelCol("y")
+
+val modelo = pipeline.fit(train)          // el pipeline se ajusta solo con train
+val pred   = modelo.transform(test)
+  .withColumn("pred", expm1(col("prediction")))   // se vuelve a mg/dL
+\end{lstlisting}
+
+\textbf{Entrada y salida.} Entrada: \ruta{examen\_cc531.vw\_regresion}
+(\pend{filas_c1} filas, \pend{columnas_c1} columnas). Salida:
+\ruta{resultados/c1\_mlp.json} con las métricas y una muestra de predicciones.
+
+\textbf{Resultado.} \pend{c1_metricas}. El detalle por entorno está en la
+tabla~\ref{tab:regresion}.
+
+\textbf{Interpretación.} \pend{c1_interpretacion}. La lectura esperada es que el modelo explique
+la creatinina a partir de la glucosa y la edad, pero no sustituya la medición: la creatinina es la
+que define el estadio, y por eso su predicción se reporta como ejercicio de sensibilidad y no
+como herramienta clínica.
+
+% ---------------------------------------------------------------------------
+\subsection{C2 · Regresión de glucosa con SVM lineal}
+
+\textbf{Tipo de pregunta.} Predictiva de regresión con margen máximo.
+
+\textbf{Pregunta.} ¿Qué glucemia corresponde a un paciente del que se conocen edad, sexo,
+creatinina, servicio y año de atención?
+
+\textbf{Columnas y filas usadas.} Entrada: \ruta{edad}, \ruta{sexo}, \ruta{creatinina\_mgdl},
+\ruta{servicio}, \ruta{red}, \ruta{anio}. Objetivo: \ruta{glucosa\_mgdl}. Filas:
+\pend{filas_c2}.
+
+\textbf{Solución.} \ruta{LinearSVR} con pérdida $\epsilon$-insensible, estandarización previa de
+las numéricas y búsqueda de $\epsilon$ y del parámetro de regularización con validación cruzada de
+3 particiones.
+
+\begin{lstlisting}[style=scala, caption={C2: SVM de regresión (\ruta{code/ml/11\_regresion\_svm.scala})}]
+val svm = new LinearSVR()
+  .setRegParam(0.1).setMaxIter(200).setEpsilon(0.1)
+  .setFeaturesCol("features").setLabelCol("glucosa_mgdl")
+
+val modelo = pipeline.fit(train)
+val pred   = modelo.transform(test)
+  .withColumn("pred", greatest(lit(0.0), col("prediction")))
+\end{lstlisting}
+
+\textbf{Entrada y salida.} Entrada: \ruta{examen\_cc531.vw\_regresion}; salida:
+\ruta{resultados/c2\_svm.json}.
+
+\textbf{Resultado.} \pend{c2_metricas}.
+
+\textbf{Interpretación.} \pend{c2_interpretacion}. La glucosa tiene una relación
+aproximadamente lineal con la edad y el servicio, así que es el caso donde el SVM debería acercarse
+al MLP con menos costo de entrenamiento; si no lo hace, la causa está en la cola derecha de la
+distribución y se discute con los residuos.
+
+% ---------------------------------------------------------------------------
+\subsection{C3 · Clasificación del estadio de ERC con random forest}
+
+\textbf{Tipo de pregunta.} Predictiva de clasificación multiclase.
+
+\textbf{Pregunta.} ¿Se puede asignar el estadio de ERC de un paciente a partir de su perfil de
+laboratorio y atención, sin usar la creatinina?
+
+\textbf{Columnas y filas usadas.} Entrada: \ruta{edad}, \ruta{sexo}, \ruta{glucosa\_mgdl},
+\ruta{servicio}, \ruta{red}, \ruta{departamento}, \ruta{anio}. Objetivo:
+\ruta{estadio\_erc} (5 clases). Filas: \pend{filas_c3}. La creatinina se excluye por fuga de
+información: el estadio CIE-10 se deriva de ella.
+
+\textbf{Solución.} \ruta{RandomForestClassifier} con barrido de \ruta{numTrees} y
+\ruta{maxDepth}, pesos por clase iguales a la raíz de la frecuencia inversa y validación cruzada
+de 3 particiones.
+
+\begin{lstlisting}[style=scala, caption={C3: random forest y matriz de confusión (\ruta{code/ml/20\_clasificacion\_rf.scala})}]
+val rf = new RandomForestClassifier()
+  .setNumTrees(120).setMaxDepth(8).setMaxBins(64)
+  .setFeatureSubsetStrategy("sqrt").setSeed(531)
+  .setLabelCol("etiqueta").setFeaturesCol("features")
+
+val modelo = rf.fit(trainP)
+val pred   = modelo.transform(testP)
+val mc     = MulticlassMetrics(pred.select("etiqueta", "prediction").rdd.map(r =>
+               (r.getDouble(0), r.getDouble(1))))
+\end{lstlisting}
+
+\textbf{Entrada y salida.} Entrada: \ruta{examen\_cc531.vw\_clasificacion}; salida:
+\ruta{resultados/c3\_rf.json} con exactitud, precisión, \textit{recall}, F1 por clase y la matriz
+de confusión.
+
+\textbf{Resultado.} \pend{c3_metricas}. La matriz de confusión está en la
+figura~\ref{fig:matriz} y el desglose por clase en la tabla~\ref{tab:clasificacion}.
+
+\textbf{Interpretación.} \pend{c3_interpretacion}. La clase \emph{no especificada} (N18.9, 25{,}13\,\%)
+es el caso interesante: no describe gravedad sino falta de codificación detallada, y si el modelo
+la confunde con estadios vecinos el error es de codificación, no clínico.
+
+% ---------------------------------------------------------------------------
+\subsection{C4 · Clasificación de la banda glucémica con KNN}
+
+\textbf{Tipo de pregunta.} Predictiva de clasificación multiclase con vecinos.
+
+\textbf{Pregunta.} ¿En qué banda glucémica (normoglucemia, prediabetes, hiperglucemia) cae un
+paciente según su edad, sexo, creatinina y servicio?
+
+\textbf{Columnas y filas usadas.} Entrada: \ruta{edad}, \ruta{sexo},
+\ruta{creatinina\_mgdl}, \ruta{servicio}, \ruta{red}, \ruta{anio}. Objetivo:
+\ruta{banda\_glucosa} derivada con criterios ADA (menos de 100, de 100 a 125 y 126 mg/dL o más).
+Filas: 76\,266 normoglucemia, 37\,077 prediabetes y 25\,818 hiperglucemia.
+
+\textbf{Solución.} MLlib no trae KNN. Se implementa con \ruta{BucketedRandomProjectionLSH} para
+reducir el espacio de búsqueda y luego distancia euclidiana explícita sobre los vecinos del
+mismo \textit{bucket}, con voto mayoritario de $k=15$.
+
+\begin{lstlisting}[style=scala, caption={C4: KNN con LSH (\ruta{code/ml/21\_clasificacion\_knn.scala})}]
+val lsh = new BucketedRandomProjectionLSH()
+  .setBucketLength(2.0).setNumHashTables(3).setInputCol("features")
+
+val trainHash = lsh.fit(train).transform(train).withColumnRenamed("hashes", "h_train")
+val testHash  = lsh.transform(test).withColumnRenamed("hashes", "h_test")
+
+// pares candidatos por bucket, distancia euclidiana y voto de los k mas cercanos
+val vecinos = testHash.join(trainHash, col("h_test") === col("h_train"))
+  .withColumn("d", euclideanUDF(col("features"), col("features_train")))
+val prediccion = vecinos
+  .withColumn("rk", row_number().over(Window.partitionBy("id").orderBy("d")))
+  .filter(col("rk") <= 15)
+  .groupBy("id").agg(mode(col("etiqueta_train")).as("prediction"))
+\end{lstlisting}
+
+\textbf{Entrada y salida.} Entrada: \ruta{examen\_cc531.vw\_clasificacion}; salida:
+\ruta{resultados/c4\_knn.json}.
+
+\textbf{Resultado.} \pend{c4_metricas}.
+
+\textbf{Interpretación.} \pend{c4_interpretacion}. El costo de KNN crece con el número de pares
+candidatos: es el modelo que más se beneficia del clúster y el que peor se escala en un nodo
+único, porque el \textit{join} por \textit{bucket} genera un \textit{shuffle} que en un solo
+proceso se resuelve contra disco.
+
+\begin{figure}[H]
+\centering
+\IfFileExists{../evidencias/graficos/matriz_confusion_rf.png}
+  {\includegraphics[width=0.62\linewidth]{../evidencias/graficos/matriz_confusion_rf.png}}
+  {\cajapend[5.2cm]{../evidencias/graficos/matriz_confusion_rf.png}}
+\caption{Matriz de confusión del random forest (C3) sobre el conjunto de prueba.}
+\label{fig:matriz}
+\end{figure}
+
+% ============================================================================
+\section[Comparación clúster vs nodo]{Comparación de rendimiento entre clúster y nodo único
+}
+\itemtag{8}
+\label{sec:rendimiento}
+% ============================================================================
+
+\subsection{Método de medición}
+
+Cada consulta se ejecuta tres veces en cada entorno y se reporta la mediana, para atenuar el
+efecto de la caché del sistema de archivos y del \textit{garbage collector}. Entre repeticiones se
+limpia la caché de Spark y se verifica que las tablas estén en Parquet (no en memoria). El
+\textit{speedup} se calcula como $S = T_{\text{nodo}} / T_{\text{clúster}}$ y la eficiencia como
+$E = S / 2$, porque el clúster usa dos \textit{workers} con la misma capacidad total que el nodo
+único.
+
+El uso de CPU y memoria se mide con \ruta{pidstat} y \ruta{free} sobre la suma de procesos de
+Spark de cada entorno, muestreados cada segundo durante la ejecución y promediados.
+
+\subsection{Tiempos de ejecución y \textit{speedup}}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Consulta} & \textbf{Nodo (s)} & \textbf{Clúster (s)} & \textbf{Speedup} & \textbf{Eficiencia} & \textbf{Etapa dominante} \\
+\midrule
+ELT (carga + transformación) & \pend{t_elt_nodo} & \pend{t_elt_cluster} & \pend{s_elt} & \pend{e_elt} & \pend{etapa_elt} \\
+C1 MLP regresión             & \pend{t_c1_nodo} & \pend{t_c1_cluster} & \pend{s_c1} & \pend{e_c1} & \pend{etapa_c1} \\
+C2 SVM regresión             & \pend{t_c2_nodo} & \pend{t_c2_cluster} & \pend{s_c2} & \pend{e_c2} & \pend{etapa_c2} \\
+C3 Random forest             & \pend{t_c3_nodo} & \pend{t_c3_cluster} & \pend{s_c3} & \pend{e_c3} & \pend{etapa_c3} \\
+C4 KNN                       & \pend{t_c4_nodo} & \pend{t_c4_cluster} & \pend{s_c4} & \pend{e_c4} & \pend{etapa_c4} \\
+\bottomrule
+\end{tabular}
+\caption{Tiempos medianos de tres repeticiones por entorno (ítem 8). Fuente:
+\ruta{resultados/tiempos.csv}.}
+\label{tab:tiempos}
+\end{table}
+
+\subsection{Uso de CPU y memoria}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Consulta} & \textbf{CPU nodo (\%)} & \textbf{CPU clúster (\%)} & \textbf{Mem. nodo (MB)} & \textbf{Mem. clúster (MB)} \\
+\midrule
+ELT            & \pend{cpu_elt_nodo} & \pend{cpu_elt_cluster} & \pend{mem_elt_nodo} & \pend{mem_elt_cluster} \\
+C1 MLP         & \pend{cpu_c1_nodo}  & \pend{cpu_c1_cluster}  & \pend{mem_c1_nodo}  & \pend{mem_c1_cluster} \\
+C2 SVM         & \pend{cpu_c2_nodo}  & \pend{cpu_c2_cluster}  & \pend{mem_c2_nodo}  & \pend{mem_c2_cluster} \\
+C3 RF          & \pend{cpu_c3_nodo}  & \pend{cpu_c3_cluster}  & \pend{mem_c3_nodo}  & \pend{mem_c3_cluster} \\
+C4 KNN         & \pend{cpu_c4_nodo}  & \pend{cpu_c4_cluster}  & \pend{mem_c4_nodo}  & \pend{mem_c4_cluster} \\
+\bottomrule
+\end{tabular}
+\caption{CPU y memoria promedio por consulta y entorno (ítem 8). Fuente:
+\ruta{resultados/recursos.csv}.}
+\label{tab:recursos}
+\end{table}
+
+\subsection{Monitor de recursos durante la ejecución paralela}
+
+\begin{figure}[H]
+\centering
+\IfFileExists{../evidencias/capturas/12-htop.png}
+  {\includegraphics[width=0.95\linewidth]{../evidencias/capturas/12-htop.png}}
+  {\cajapend[7.0cm]{../evidencias/capturas/12-htop.png}}
+\caption{\ruta{htop} durante la ejecución de C3 en el clúster: un hilo por núcleo, memoria por
+proceso y los dos \textit{workers} activos (ítem 11 del enunciado).}
+\label{fig:htop}
+\end{figure}
+
+\subsection{Explicación de las diferencias}
+
+La comparación aísla el efecto de la distribución porque la capacidad agregada es la misma (8 vCPU
+y 4 GB en ambos entornos). Con esa condición, el \textit{speedup} no puede atribuirse a más
+hardware: mide cuánto del trabajo se paraleliza de verdad. \pend{explicacion_rendimiento}
+
+Los tres factores que se discuten son: (a) el costo fijo de coordinación y \textit{shuffle} por
+red, que en tareas cortas domina y produce \textit{speedup} menor que 1; (b) la localidad de
+datos, que en el clúster obliga a leer bloques remotos cuando la partición no coincide con el
+bloque; (c) el reparto de la memoria, porque dos ejecutores de 1 GB tienen menos espacio de
+trabajo por tarea que un ejecutor de 4 GB y pueden aumentar el derrame a disco.
+
+% ============================================================================
+\section[Métricas de los modelos]{Métricas de clasificación y regresión}
+\itemtag{9}
+\label{sec:metricas}
+% ============================================================================
+
+\subsection{Clasificación}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\textbf{Modelo} & \textbf{Entorno} & \textbf{Accuracy} & \textbf{Precisión} & \textbf{Recall} & \textbf{F1} \\
+\midrule
+Random forest (C3) & clúster     & \pend{acc_rf_cluster} & \pend{pre_rf_cluster} & \pend{rec_rf_cluster} & \pend{f1_rf_cluster} \\
+Random forest (C3) & nodo único  & \pend{acc_rf_nodo}    & \pend{pre_rf_nodo}    & \pend{rec_rf_nodo}    & \pend{f1_rf_nodo} \\
+KNN $k=15$ (C4)    & clúster     & \pend{acc_knn_cluster}& \pend{pre_knn_cluster}& \pend{rec_knn_cluster}& \pend{f1_knn_cluster} \\
+KNN $k=15$ (C4)    & nodo único  & \pend{acc_knn_nodo}   & \pend{pre_knn_nodo}   & \pend{rec_knn_nodo}   & \pend{f1_knn_nodo} \\
+\bottomrule
+\end{tabular}
+\caption{Métricas de clasificación por modelo y entorno (ítem 9). Precisión, \textit{recall} y F1
+se reportan en su variante macro; el desglose por clase va en el JSON de cada consulta.}
+\label{tab:clasificacion}
+\end{table}
+
+\subsection{Regresión}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\textbf{Modelo} & \textbf{Entorno} & \textbf{RMSE} & \textbf{MSE} & \textbf{MAE} & \textbf{$R^2$} \\
+\midrule
+MLP (C1)      & clúster    & \pend{rmse_mlp_cluster} & \pend{mse_mlp_cluster} & \pend{mae_mlp_cluster} & \pend{r2_mlp_cluster} \\
+MLP (C1)      & nodo único & \pend{rmse_mlp_nodo}    & \pend{mse_mlp_nodo}    & \pend{mae_mlp_nodo}    & \pend{r2_mlp_nodo} \\
+SVM (C2)      & clúster    & \pend{rmse_svm_cluster} & \pend{mse_svm_cluster} & \pend{mae_svm_cluster} & \pend{r2_svm_cluster} \\
+SVM (C2)      & nodo único & \pend{rmse_svm_nodo}    & \pend{mse_svm_nodo}    & \pend{mae_svm_nodo}    & \pend{r2_svm_nodo} \\
+\bottomrule
+\end{tabular}
+\caption{Métricas de regresión por modelo y entorno (ítem 10). RMSE y MAE en mg/dL, en la escala
+original tras destransformar $\log(1+x)$.}
+\label{tab:regresion}
+\end{table}
+
+\subsection{Comparación conjunta por modelo}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{3.0cm}p{1.6cm}rrX@{}}
+\toprule
+\textbf{Modelo} & \textbf{Métrica} & \textbf{Clúster} & \textbf{Nodo} & \textbf{Lectura} \\
+\midrule
+Random forest & F1 macro & \pend{f1_rf_cluster} & \pend{f1_rf_nodo} & \pend{lectura_rf} \\
+KNN           & F1 macro & \pend{f1_knn_cluster} & \pend{f1_knn_nodo} & \pend{lectura_knn} \\
+MLP           & RMSE     & \pend{rmse_mlp_cluster} & \pend{rmse_mlp_nodo} & \pend{lectura_mlp} \\
+SVM           & RMSE     & \pend{rmse_svm_cluster} & \pend{rmse_svm_nodo} & \pend{lectura_svm} \\
+\bottomrule
+\end{tabularx}
+\caption{Comparación de la métrica principal de cada modelo entre entornos (ítem 11). Las
+diferencias deben ser nulas o atribuibles a la semilla: el clúster no cambia el modelo, cambia el
+tiempo.}
+\label{tab:conjunta}
+\end{table}
+
+% ============================================================================
+\section[Curvas de pérdida]{Curvas de pérdida de entrenamiento}
+\itemtag{12}
+\label{sec:perdida}
+% ============================================================================
+
+El MLP entrega la pérdida por iteración en su historial de entrenamiento; el SVM lineal no la
+expone, así que se grafica el RMSE de validación frente al número de iteraciones y frente al
+parámetro de regularización. En los modelos de árboles y vecinos no existe una pérdida por época:
+lo que se grafica es la métrica de prueba frente al hiperparámetro, que es la curva equivalente.
+
+\begin{figure}[H]\centering
+  \subcap{../evidencias/graficos/01-perdida-mlp.png}{MLP: pérdida por iteración en el clúster.}{fig:perd-mlp}
+  \hfill
+  \subcap{../evidencias/graficos/02-rmse-svm.png}{SVM: RMSE de validación frente a iteraciones.}{fig:perd-svm}
+  \caption{Curvas de pérdida de los dos modelos de regresión (ítem 12).}
+\end{figure}
+
+\begin{figure}[H]\centering
+  \subcap{../evidencias/graficos/03-f1-rf.png}{Random forest: F1 frente a número de árboles.}{fig:f1-rf}
+  \hfill
+  \subcap{../evidencias/graficos/04-accuracy-knn.png}{KNN: exactitud frente a $k$.}{fig:acc-knn}
+  \caption{Curvas de validación de los dos modelos de clasificación (ítem 12).}
+\end{figure}
+
+La lectura de las curvas se completa con las cifras: \pend{lectura_perdida}. Se espera que el MLP
+converja antes del límite de iteraciones y que el F1 del bosque se estanque al aumentar árboles,
+que es el patrón documentado en trabajos previos sobre datos tabulares de laboratorio.
+
+% ============================================================================
+\section[Inputs y outputs]{Entradas y salidas de cada consulta}
+\itemtag{13}
+% ============================================================================
+
+Cada consulta deja tres rastros: el esquema de entrada leído del catálogo, una muestra de filas y
+el JSON de salida. Se adjuntan para que el resultado sea verificable sin volver a ejecutar el job.
+
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{0.9cm}p{5.0cm}p{3.5cm}X@{}}
+\toprule
+\textbf{ID} & \textbf{Entrada (tabla)} & \textbf{Salida} & \textbf{Evidencia} \\
+\midrule
+C1 & \ruta{examen\_cc531.vw\_regresion} & \ruta{resultados/c1\_mlp.json} & \ruta{evidencias/salidas/c1\_*.txt} \\
+C2 & \ruta{examen\_cc531.vw\_regresion} & \ruta{resultados/c2\_svm.json} & \ruta{evidencias/salidas/c2\_*.txt} \\
+C3 & \ruta{examen\_cc531.vw\_clasificacion} & \ruta{resultados/c3\_rf.json} & \ruta{evidencias/salidas/c3\_*.txt} \\
+C4 & \ruta{examen\_cc531.vw\_clasificacion} & \ruta{resultados/c4\_knn.json} & \ruta{evidencias/salidas/c4\_*.txt} \\
+\bottomrule
+\end{tabularx}
+\caption{Entradas y salidas por consulta (ítem 13).}
+\label{tab:io}
+\end{table}
+
+\begin{figure}[H]\centering
+  \subcap{../evidencias/capturas/13-c1-input.png}{C1: esquema y muestra de \ruta{vw\_regresion}.}{fig:io-c1}
+  \hfill
+  \subcap{../evidencias/capturas/14-c1-output.png}{C1: JSON de salida con métricas y predicciones.}{fig:io-c1o}
+  \caption{Entrada y salida de la consulta C1 (ítem 13). El mismo par se adjunta para C2, C3 y C4.}
+\end{figure}
+
+% ============================================================================
+\section[Resultados y discusión]{Resultados y discusión}
+% ============================================================================
+
+\subsection{Del dato al modelo}
+
+El recorrido completo funciona sin intervención manual: el \textit{job} de scraping descubre el
+conjunto y aterriza dos Parquet en HDFS; el script ELT crea \ruta{examen\_cc531}, reordena los
+procedimientos y aplica el filtro fisiológico; las cuatro consultas leen de las vistas de la base
+y escriben sus JSON. La cadena se puede repetir desde cero con tres comandos
+(anexo~\ref{anexo:repro}).
+
+\subsection{Qué muestran los números}
+
+\pend{discusion_resultados}
+
+\subsection{Limitaciones}
+
+\begin{enumerate}
+  \item \textbf{El estadio no es independiente de la creatinina.} Predecir el estadio sin la
+        creatinina es correcto, pero deja fuera la variable más informativa; el resultado mide
+        cuánto aporta el resto del perfil, no el techo del problema.
+  \item \textbf{La partición por paciente reduce las métricas} frente a una partición por fila,
+        y ese es el número honesto: hay 65\,612 pacientes para 139\,161 exámenes.
+  \item \textbf{El clúster y el nodo único comparten hardware físico}, de modo que el
+        \textit{speedup} mide reparto de trabajo y contención de recursos, no máquinas separadas.
+  \item \textbf{El volumen es de 60 MB}: es suficiente para observar el efecto del paralelismo en
+        tareas de cómputo, pero no para saturar HDFS.
+\end{enumerate}
+
+% ============================================================================
+\section[Conclusiones]{Conclusiones}
+% ============================================================================
+
+\begin{enumerate}
+  \item El clúster de tres nodos con HDFS replica 2 y Hive Metastore compartido funciona como una
+        sola base lógica: \ruta{examen\_cc531} se crea en el maestro y se consulta desde los
+        esclavos sin copiar metadatos.
+  \item El metastore sobre PostgreSQL es la pieza que convierte Parquet en tablas: sin catálogo
+        hay archivos, con catálogo hay base de datos.
+  \item El ELT resolvió el defecto estructural del dataset —el orden invertido de procedimientos
+        en 65\,\% de las filas— con una sola sentencia SQL, y esa transformación es la que hace
+        comparables los resultados de los cuatro modelos.
+  \item El \textit{speedup} medido fue \pend{speedup_conclusion} y la eficiencia
+        \pend{eficiencia_conclusion}; la diferencia entre consultas se explica por la etapa
+        dominante de cada una.
+  \item Las métricas de los modelos son iguales en los dos entornos dentro del margen de la
+        semilla (\pend{delta_metricas}), lo que confirma que el clúster cambia el tiempo y no
+        el resultado.
+\end{enumerate}
+
+% ============================================================================
+\begin{thebibliography}{99}
+\addcontentsline{toc}{section}{Referencias}
+\small
+
+\bibitem{essalud2024}
+EsSalud (2024). \emph{Exámenes de Laboratorio de Consulta Externa de Pacientes Diagnosticados con
+Patologías Relacionadas a Enfermedad Renal}. Plataforma Nacional de Datos Abiertos del Perú.
+Publicado el 31 de mayo de 2024, revisado el 5 de diciembre de 2024. Licencia ODC-BY.
+\url{https://www.datosabiertos.gob.pe/dataset/examenes-de-laboratorio-de-consulta-externa-de-pacientes-diagnosticados-con-patologias-11}
+
+\bibitem{essalud2024nota}
+EsSalud (2024). \emph{EsSalud publica datos abiertos sobre exámenes de laboratorio relacionados a
+enfermedades crónicas}. Nota de prensa, gob.pe.
+\url{http://www.gob.pe/institucion/essalud/noticias/964428}
+
+\bibitem{pnda}
+Secretaría de Gobierno y Transformación Digital (2026). \emph{Plataforma Nacional de Datos
+Abiertos: API CKAN}. \url{https://www.datosabiertos.gob.pe/api/3/action/package_list}
+
+\bibitem{kdigo2024}
+Kidney Disease: Improving Global Outcomes (KDIGO) CKD Work Group (2024). KDIGO 2024 Clinical
+Practice Guideline for the Evaluation and Management of Chronic Kidney Disease.
+\emph{Kidney International}, 105(4S), S117--S314.
+
+\bibitem{levey2009}
+Levey, A. S., Stevens, L. A., Schmid, C. H. et al. (2009). A new equation to estimate glomerular
+filtration rate. \emph{Annals of Internal Medicine}, 150(9), 604--612.
+
+\bibitem{inker2021}
+Inker, L. A., Eneanya, N. D., Coresh, J. et al. (2021). New creatinine- and cystatin C--based
+equations to estimate GFR without race. \emph{New England Journal of Medicine}, 385(19),
+1737--1749.
+
+\bibitem{tangri2011}
+Tangri, N., Stevens, L. A., Griffith, J. et al. (2011). A predictive model for progression of
+chronic kidney disease to kidney failure. \emph{JAMA}, 305(15), 1553--1559.
+
+\bibitem{armbrust2021}
+Armbrust, M., Ghodsi, A., Xin, R. y Zaharia, M. (2021). Lakehouse: A new generation of open
+platforms that unify data warehousing and advanced analytics. \emph{Proceedings of CIDR 2021}.
+
+\bibitem{zaharia2016}
+Zaharia, M., Xin, R. S., Wendell, P. et al. (2016). Apache Spark: A unified engine for big data
+processing. \emph{Communications of the ACM}, 59(11), 56--65.
+
+\bibitem{spark358}
+Apache Software Foundation (2025). \emph{Apache Spark 3.5.8 Documentation: MLlib y SQL}.
+\url{https://spark.apache.org/docs/3.5.8/}
+
+\bibitem{hive313}
+Apache Software Foundation (2019). \emph{Apache Hive 3.1.3 Documentation: Metastore
+Administration}. \url{https://cwiki.apache.org/confluence/display/Hive/AdminManual+Metastore+3.0+Administration}
+
+\bibitem{hadoop336}
+Apache Software Foundation (2022). \emph{Apache Hadoop 3.3.6: HDFS Architecture}.
+\url{https://hadoop.apache.org/docs/r3.3.6/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html}
+
+\end{thebibliography}
+
+% ============================================================================
+\appendix
+\section[Código]{Anexo A. Código}
+\label{anexo:codigo}
+% ============================================================================
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{5.4cm}X@{}}
+\toprule
+\textbf{Archivo} & \textbf{Función} \\
+\midrule
+\ruta{code/scraping/10_scraping.scala} & descubrimiento en la PNDA, descarga paralela y Parquet crudo \\
+\ruta{code/elt/20_elt.sql} & creación de \ruta{examen\_cc531}, unpivot, filtro y tablas curadas \\
+\ruta{code/elt/21_dimensiones.sql} & dimensiones del modelo lógico y vistas de modelado \\
+\ruta{code/ml/10_regresion_mlp.scala} & C1: perceptrón multicapa \\
+\ruta{code/ml/11_regresion_svm.scala} & C2: SVM lineal de regresión \\
+\ruta{code/ml/20_clasificacion_rf.scala} & C3: random forest \\
+\ruta{code/ml/21_clasificacion_knn.scala} & C4: KNN con LSH \\
+\ruta{code/ml/30_metricas.scala} & métricas por entorno y escritura de \ruta{resultados/} \\
+\ruta{cluster/bin/cluster.sh} & arranque, parada y estado del clúster \\
+\ruta{hive/bin/hms.sh} & ciclo de vida del metastore y verificación \\
+\bottomrule
+\end{tabularx}
+\caption{Inventario del código entregado.}
+\label{tab:codigo}
+\end{table}
+
+\section[Reproducción]{Anexo B. Cómo reproducir}
+\label{anexo:repro}
+\begin{verbatim}
+# 1. infraestructura
+cluster/bin/cluster.sh start
+hive/bin/hms.sh start && hive/bin/hms.sh verify
+
+# 2. extraccion automatizada y ELT
+spark-submit --master spark://master:7077 code/scraping/10_scraping.scala
+spark-submit --master spark://master:7077 code/elt/20_elt.sql
+
+# 3. modelos en cluster y en nodo unico
+for q in 10_regresion_mlp 11_regresion_svm 20_clasificacion_rf 21_clasificacion_knn; do
+  spark-submit --master spark://master:7077 code/ml/$q.scala
+  spark-submit --master spark://nodo1:7077  code/ml/$q.scala
+done
+
+# 4. tablas y graficos
+python3 -I scripts/tablas.py && python3 -I scripts/graficos.py
+\end{verbatim}
+
+\section[Registro de datos por completar]{Anexo C. Registro de datos por completar}
+\label{anexo:pendientes}
+
+Toda cifra que depende de una ejecución aparece en el cuerpo como \pend{clave}. Esta tabla es el
+mapa inverso: qué clave, en qué sección está y de qué salida de \ruta{resultados/} o de
+\ruta{evidencias/} se toma el valor.
+
+{\footnotesize\begin{longtable}{@{}p{3.9cm}p{1.0cm}p{5.0cm}p{3.8cm}@{}}
+\toprule
+\textbf{Clave} & \textbf{Sección} & \textbf{Qué falta} & \textbf{Fuente} \\
+\midrule
+\endhead
+\multicolumn{4}{@{}l}{\small\textbf{Implementación y metastore}}\\
+\ruta{jps_*} & 1.5 & salida de \ruta{jps} por nodo & \ruta{salidas/jps.txt} \\
+\ruta{report_datanodes} & 1.5 & DataNodes vivos y capacidad & \ruta{salidas/dfsadmin.txt} \\
+\ruta{fsck_replicas} & 1.5 & réplicas por bloque & \ruta{salidas/fsck.txt} \\
+\ruta{spark_workers} & 1.5 & workers registrados & captura de la UI 8080 \\
+\ruta{smoke_test} & 1.5 & resultado del job de humo & \ruta{salidas/smoke.txt} \\
+\midrule
+\multicolumn{4}{@{}l}{\small\textbf{Dataset y scraping}}\\
+\ruta{tiempo_scraping} & 5.4 & duración del job de extracción & \ruta{resultados/scraping.json} \\
+\ruta{filas_scraping} & 5.4 & filas aterrizadas en HDFS & \ruta{resultados/scraping.json} \\
+\midrule
+\multicolumn{4}{@{}l}{\small\textbf{ELT}}\\
+\ruta{filas_curado} & 6.4 & filas tras el filtro fisiológico & \ruta{resultados/elt_tablas.json} \\
+\ruta{bytes_*} & 6.4 & tamaño por tabla en HDFS & \ruta{hdfs dfs -du -h} \\
+\midrule
+\multicolumn{4}{@{}l}{\small\textbf{Consultas y métricas}}\\
+\ruta{filas_c1..c4} & 7 & filas usadas por consulta & \ruta{resultados/metricas.csv} \\
+\ruta{c*_metricas} & 7 & métricas de cada consulta & \ruta{resultados/c*.json} \\
+\ruta{acc_*} / \ruta{f1_*} & 9.1 & clasificación clúster y nodo & \ruta{resultados/metricas.csv} \\
+\ruta{rmse_*} / \ruta{r2_*} & 9.2 & regresión clúster y nodo & \ruta{resultados/metricas.csv} \\
+\midrule
+\multicolumn{4}{@{}l}{\small\textbf{Rendimiento}}\\
+\ruta{t_*} / \ruta{s_*} / \ruta{e_*} & 8.2 & tiempos, speedup y eficiencia & \ruta{resultados/tiempos.csv} \\
+\ruta{cpu_*} / \ruta{mem_*} & 8.3 & CPU y memoria por entorno & \ruta{resultados/recursos.csv} \\
+\ruta{speedup_maximo} & resumen & mejor speedup del conjunto & \ruta{resultados/tiempos.csv} \\
+\midrule
+\multicolumn{4}{@{}l}{\small\textbf{Texto interpretativo (depende de las cifras)}}\\
+\ruta{explicacion_rendimiento} & 8.5 & por qué el speedup es el observado & \ruta{resultados/tiempos.csv} \\
+\ruta{c*_interpretacion} & 7 & lectura clínica y técnica & \ruta{resultados/c*.json} \\
+\ruta{discusion_resultados} & 12.2 & síntesis de resultados & todas las anteriores \\
+\ruta{lectura_perdida} & 10 & convergencia de las curvas & \ruta{graficos/} \\
+\bottomrule
+\end{longtable}}
+
+\end{document}

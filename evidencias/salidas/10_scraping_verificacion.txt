@@ -1,0 +1,240 @@
+==============================================================
+ VERIFICACIÓN SCRAPING PNDA -> PARQUET HDFS — examen final CC531
+ host: DESKTOP-I5DH4P1   fecha: 2026-12-13T18:32:49-05:00
+ usuario: arbues  (sin root)
+==============================================================
+
+--- 0. comando ejecutado del scraping -----------------------
+$ PYSPARK_DRIVER_PYTHON=/home/arbues/.local/share/uv/python/cpython-3.11-linux-x86_64-gnu/bin/python3.11 bash cluster/bin/cluster.sh nodo master spark-submit \
+    --master spark://master:7077 --executor-memory 1g --total-executor-cores 4 \
+    --conf spark.pyspark.python=/home/arbues/.local/share/uv/python/cpython-3.11-linux-x86_64-gnu/bin/python3.11 \
+    code/scraping/scraping_pnda.py
+  (salida completa en evidencias/salidas/10_scraping.txt)
+
+--- 1. hdfs dfs -ls -R /parquet/pnda_erc | head -25 --------
+-rw-r--r--   2 root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/_SUCCESS
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-01
+-rw-r--r--   2 root supergroup      73993 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-01/part-00001-df316f2f-e0bc-45bf-aeb3-06262a620051.c000.snappy.parquet
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-02
+-rw-r--r--   2 root supergroup     109640 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-02/part-00003-df316f2f-e0bc-45bf-aeb3-06262a620051.c000.snappy.parquet
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-03
+-rw-r--r--   2 root supergroup      77909 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-03/part-00002-df316f2f-e0bc-45bf-aeb3-06262a620051.c000.snappy.parquet
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-04
+-rw-r--r--   2 root supergroup      12835 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-04/part-00003-df316f2f-e0bc-45bf-aeb3-06262a620051.c000.snappy.parquet
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-05
+-rw-r--r--   2 root supergroup      17118 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-05/part-00003-df316f2f-e0bc-45bf-aeb3-06262a620051.c000.snappy.parquet
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-06
+-rw-r--r--   2 root supergroup      31767 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-06/part-00000-df316f2f-e0bc-45bf-aeb3-06262a620051.c000.snappy.parquet
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-07
+-rw-r--r--   2 root supergroup      29154 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-07/part-00000-df316f2f-e0bc-45bf-aeb3-06262a620051.c000.snappy.parquet
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-08
+-rw-r--r--   2 root supergroup      31247 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-08/part-00002-df316f2f-e0bc-45bf-aeb3-06262a620051.c000.snappy.parquet
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-09
+-rw-r--r--   2 root supergroup      48475 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-09/part-00001-df316f2f-e0bc-45bf-aeb3-06262a620051.c000.snappy.parquet
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-10
+-rw-r--r--   2 root supergroup      56132 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-10/part-00003-df316f2f-e0bc-45bf-aeb3-06262a620051.c000.snappy.parquet
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-11
+-rw-r--r--   2 root supergroup      66088 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-11/part-00002-df316f2f-e0bc-45bf-aeb3-06262a620051.c000.snappy.parquet
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-12
+-rw-r--r--   2 root supergroup      74093 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-12/part-00002-df316f2f-e0bc-45bf-aeb3-06262a620051.c000.snappy.parquet
+...
+total de entradas (directorios de partición + ficheros):
+119
+
+--- 2. tamaño y nº de objetos en HDFS -----------------------
+$ hdfs dfs -du -s -h /parquet/pnda_erc
+6.7 M  13.4 M  /parquet/pnda_erc
+$ hdfs dfs -count /parquet/pnda_erc   (dirs ficheros bytes)
+          60           60            7025811 /parquet/pnda_erc
+
+--- 3. conteo/esquema/control leídos desde Parquet (Spark) --
+==============================================================================
+VERIFICACIÓN DEL LANDING  hdfs://master:9000/parquet/pnda_erc
+Spark 3.5.8 | master spark://master:7077
+==============================================================================
+
+--- 1. conteo de filas -------------------------------------------------
+count() = 139161
+
+--- 2. particiones -----------------------------------------------------
+particiones anio_mes: 59 (de 2020-01 a 2024-11)
+suma de filas por partición: 139161
+primeras 12:
+   2020-01    1283
+   2020-02    2153
+   2020-03    1437
+   2020-04      29
+   2020-05      92
+   2020-06     431
+   2020-07     319
+   2020-08     346
+   2020-09     782
+   2020-10     880
+   2020-11    1092
+   2020-12    1313
+últimas 3:
+   2024-09    4708
+   2024-10    4724
+   2024-11    3807
+
+--- 3. esquema inferido ------------------------------------------------
+root
+ |-- FECHA_CORTE: string (nullable = true)
+ |-- DEPARTAMENTO: string (nullable = true)
+ |-- PROVINCIA: string (nullable = true)
+ |-- DISTRITO: string (nullable = true)
+ |-- UBIGEO: string (nullable = true)
+ |-- RED: string (nullable = true)
+ |-- IPRESS: string (nullable = true)
+ |-- ID_PACIENTE: string (nullable = true)
+ |-- EDAD_PACIENTE: integer (nullable = true)
+ |-- SEXO_PACIENTE: string (nullable = true)
+ |-- EDAD_MEDICO: integer (nullable = true)
+ |-- ID_MEDICO: string (nullable = true)
+ |-- COD_DIAG: string (nullable = true)
+ |-- DIAGNOSTICO: string (nullable = true)
+ |-- AREA_HOSPITALARIA: string (nullable = true)
+ |-- SERVICIO_HOSPITALARIO: string (nullable = true)
+ |-- ACTIVIDAD_HOSPITALARIA: string (nullable = true)
+ |-- FECHA_MUESTRA: string (nullable = true)
+ |-- FEC_RESULTADO_1: string (nullable = true)
+ |-- DIFERIMIENTO_1: string (nullable = true)
+ |-- PROCEDIMIENTO_1: string (nullable = true)
+ |-- RESULTADO_1: double (nullable = true)
+ |-- UNIDADES_1: string (nullable = true)
+ |-- FEC_RESULTADO_2: string (nullable = true)
+ |-- DIFERIMIENTO_2: string (nullable = true)
+ |-- PROCEDIMIENTO_2: string (nullable = true)
+ |-- RESULTADO_2: double (nullable = true)
+ |-- UNIDADES_2: string (nullable = true)
+ |-- archivo_origen: string (nullable = true)
+ |-- anio_mes: string (nullable = true)
+
+
+--- 4. columnas y tipos (nombres) --------------------------------------
+   FECHA_CORTE                string
+   DEPARTAMENTO               string
+   PROVINCIA                  string
+   DISTRITO                   string
+   UBIGEO                     string
+   RED                        string
+   IPRESS                     string
+   ID_PACIENTE                string
+   EDAD_PACIENTE              int
+   SEXO_PACIENTE              string
+   EDAD_MEDICO                int
+   ID_MEDICO                  string
+   COD_DIAG                   string
+   DIAGNOSTICO                string
+   AREA_HOSPITALARIA          string
+   SERVICIO_HOSPITALARIO      string
+   ACTIVIDAD_HOSPITALARIA     string
+   FECHA_MUESTRA              string
+   FEC_RESULTADO_1            string
+   DIFERIMIENTO_1             string
+   PROCEDIMIENTO_1            string
+   RESULTADO_1                double
+   UNIDADES_1                 string
+   FEC_RESULTADO_2            string
+   DIFERIMIENTO_2             string
+   PROCEDIMIENTO_2            string
+   RESULTADO_2                double
+   UNIDADES_2                 string
+   archivo_origen             string
+   anio_mes                   string
+
+--- 5. rango temporal y diagnóstico ------------------------------------
++--------+--------+------+---------+---+
+|min     |max     |fechas|pacientes|dx |
++--------+--------+------+---------+---+
+|20200102|20241130|1569  |65612    |9  |
++--------+--------+------+---------+---+
+
+
+--- 6. control de alineación por nombre de columna ----------------------
+creatinina en PROCEDIMIENTO_1 : 90804
+creatinina en PROCEDIMIENTO_2 : 48357
+suma creatinina 1+2           : 139161   (total filas 139161) -> OK
+glucosa    en PROCEDIMIENTO_1 : 48357
+glucosa    en PROCEDIMIENTO_2 : 90804
+
+--- 7. conteo por archivo de origen ------------------------------------
++----------------------------------------------------------------------------------------------------+------+--------+--------+
+|archivo_origen                                                                                      |filas |desde   |hasta   |
++----------------------------------------------------------------------------------------------------+------+--------+--------+
+|Dataset_ExamenesLaboratorio_ConsultaExterna_PatologíasRelacionadas_EnfermedadRenal_202001_202404.csv|115349|20200102|20240430|
+|Dataset_ExamenesLaboratorio_ConsultaExterna_PatologíasRelacionadas_EnfermedadRenal_202405_202411.csv|23812 |20240318|20241130|
++----------------------------------------------------------------------------------------------------+------+--------+--------+
+
+
+--- 8. DIFERIMIENTO_1/2 (solo existe en el 2.º CSV) --------------------
++-----------------------+-----------------------+------+
+|no_nulos_diferimiento_1|no_nulos_diferimiento_2|total |
++-----------------------+-----------------------+------+
+|23812                  |23812                  |139161|
++-----------------------+-----------------------+------+
+
+
+--- 9. SQL equivalente (como se pedirá en el informe) ------------------
+SELECT SUM(CASE WHEN upper(PROCEDIMIENTO_1) LIKE '%CREATININA%' THEN 1 ELSE 0 END) AS creat_1, SUM(CASE WHEN upper(PROCEDIMIENTO_2) LIKE '%CREATININA%' THEN 1 ELSE 0 END) AS creat_2, COUNT(*) AS total FROM parquet.`hdfs://master:9000/parquet/pnda_erc`
++-------+-------+------+
+|creat_1|creat_2|total |
++-------+-------+------+
+|90804  |48357  |139161|
++-------+-------+------+
+
+VERIFICACIÓN OK
+
+--- 4. cuadre con los CSV crudos (data/raw, descarga manual) -
+Dataset_ExamenesLaboratorio_ConsultaExterna_PatologíasRelacionadas_EnfermedadRenal_202001_202404.csv	115349 filas de datos
+Dataset_ExamenesLaboratorio_ConsultaExterna_PatologíasRelacionadas_EnfermedadRenal_202405_202411.csv	23812 filas de datos
+suma de filas de los 2 CSV = 139161
+
+--- 5. linaje generado por el job ---------------------------
+-rw-rw-r-- 1 arbues arbues 8122 Dec 13 18:28 code/scraping/linaje_20261213T182714.json
+fichero: code/scraping/linaje_20261213T182714.json
+{
+ "proceso": "scraping PNDA -> Parquet HDFS (spark)",
+ "fecha_ejecucion": "2026-12-13T18:27:14-05:00",
+ "duracion_total_s": 71.469,
+ "tiempos_por_etapa_s": {
+  "descubrimiento_package_list_s": 1.737,
+  "descubrimiento_package_show_s": 29.839,
+  "seleccion_s": 1.692,
+  "extraccion_s": 13.375,
+  "escritura_parquet_s": 8.025,
+  "verificacion_lectura_s": 2.77
+ },
+ "descubrimiento": {
+  "endpoint_lista": "https://www.datosabiertos.gob.pe/api/3/action/package_list",
+  "http_status": 200,
+  "datasets_en_portal": 3652,
+  "palabras_clave": 53,
+  "slugs_candidatos": 313,
+  "package_show_consultados": 313,
+  "package_show_fallidos": 2,
+  "datasets_salud_con_csv": 234,
+  "bytes_package_list": 283529
+ },
+ "cuadre": {
+  "filas_csv_descargados": 139161,
+  "filas_parquet": 139161,
+  "diferencia": 0
+ }
+}
+archivos descargados:
+  Dataset_ExamenesLaboratorio_ConsultaExterna_PatologíasRelacionadas_EnfermedadRenal_202001_202404.csv    47.48 MB 115349 filas sha256=a803a58545d3d8f1f5dbfea27c95334f7d76c701dcffc2b48c00068b0b3d31c4
+  Dataset_ExamenesLaboratorio_ConsultaExterna_PatologíasRelacionadas_EnfermedadRenal_202405_202411.csv     9.89 MB  23812 filas sha256=0bcd5a2a5c4e1a9a8ac800024b67414301f990a7113662f2779164cf9dbfc303
+
+--- 6. WAF del portal: por qué hace falta User-Agent de navegador ----
+$ curl ... package_list   SIN User-Agent de navegador (curl/x.y)
+  -> HTTP 418
+$ curl ... package_list   CON User-Agent de Chrome
+  -> HTTP 200, 283529 bytes, 1.598566s
+$ curl ... package_search?q=salud   (API documentada, con UA de navegador)
+HTTP/1.1 301 Moved Permanently
+Date: Sun, 13 Dec 2026 23:33:58 GMT
+Content-Type: text/html; charset=UTF-8
+Transfer-Encoding: chunked
+$ curl ... package_show?id=<slug>   (ruta usada por el job)
+  -> HTTP 200, 15330 bytes
