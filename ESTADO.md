@@ -14,9 +14,9 @@ base de datos lógica salud_erc + modelo dimensional en HDFS .... OK  code/elt/1
 ml_dataset (filas útiles para ML) ............................. OK  134 606 filas
 Q1 MLP regresión (clúster) .................................... OK  RMSE 3,251 · R² 0,221
 Q2 SVR regresión (clúster) .................................... OK  RMSE 3,211 · R² -0,067
-Q3 Random Forest clasificación (clúster) ...................... en curso
-Q4 KNN clasificación (clúster) ................................ escrito, sin correr
-web scraping con Spark -> Parquet en HDFS ..................... en curso (subagente)
+Q3 Random Forest clasificación (clúster) ...................... OK  Acc 0,6737 · F1 0,6609
+Q4 KNN clasificación (clúster) ................................ OK  Acc 0,4530 · F1 0,4035
+web scraping con Spark -> Parquet en HDFS ..................... OK  /parquet/pnda_erc · 139 161 filas
 nodo único: Hive Metastore propio + ELT + 4 modelos ........... en curso (subagente)
 informe LaTeX + presentación Beamer ........................... en curso (subagente)
 repo GitHub con Sergio como colaborador ....................... pendiente

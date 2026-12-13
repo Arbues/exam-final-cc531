@@ -4,6 +4,7 @@
 % lámina con el ítem del enunciado al que responde.
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+\ifdefined\pdfgentounicode\pdfgentounicode=1\fi
 \DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
 \usepackage[spanish,es-nodecimaldot,es-noshorthands]{babel}
 \usepackage{tgheros}
@@ -88,12 +89,12 @@
 \newcommand{\pend}[1]{\textcolor{alerta}{\ttfamily\scriptsize$\langle$\detokenize{#1}$\rangle$}}
 
 % Marcador de captura: si el archivo existe se incluye, si no se dibuja la caja.
-\newcommand{\captura}[3][\linewidth]{%
+\newcommand{\captura}[4][\linewidth]{%
   \IfFileExists{#2}{\includegraphics[width=#1]{#2}}{%
     \begin{tikzpicture}
       \node[draw=alerta,dashed,line width=0.6pt,rounded corners=2pt,text width={\dimexpr#1-8pt\relax},
             minimum height=#3,align=center,font=\scriptsize,text=alerta,inner sep=3pt]
-        {captura pendiente\\[2pt]{\ttfamily\detokenize{#2}}};
+        {captura pendiente\\[2pt]{\ttfamily\detokenize{#4}}};
     \end{tikzpicture}}}
 
 % Nota al pie de figura.

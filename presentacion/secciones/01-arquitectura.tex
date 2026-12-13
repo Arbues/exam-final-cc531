@@ -72,7 +72,7 @@
     \draw[fl] (m.south) -- node[et,right]{Parquet} (wh.north);
   \end{tikzpicture}
   \end{center}
-  \nota{Cada nodo tiene hostname, \texttt{/etc/hosts}, IP de loopback e directorios de datos propios:
+  \nota{Cada nodo tiene hostname, \texttt{/etc/hosts}, IP de loopback y directorios de datos propios:
   tres máquinas aisladas, no tres procesos del mismo archivo de configuración.}
 \end{frame}
 
@@ -93,10 +93,10 @@
       \nota{Todo el ciclo vive en \texttt{cluster/bin/} y es idempotente.}
     \column{0.57\textwidth}
       \centering
-      \captura{../evidencias/capturas/02-hdfs-format.png}{2.4cm}\hfill
-      \captura{../evidencias/capturas/03-datanodes.png}{2.4cm}\\[4pt]
-      \captura{../evidencias/capturas/04-spark-workers.png}{2.4cm}\hfill
-      \captura{../evidencias/capturas/05-dfsadmin-report.png}{2.4cm}
+      \captura[0.48\linewidth]{../evidencias/capturas/02-hdfs-format.png}{1.9cm}{02-hdfs-format.png}\hfill
+      \captura[0.48\linewidth]{../evidencias/capturas/03-datanodes.png}{1.9cm}{03-datanodes.png}\\[3pt]
+      \captura[0.48\linewidth]{../evidencias/capturas/04-spark-workers.png}{1.9cm}{04-spark-workers.png}\hfill
+      \captura[0.48\linewidth]{../evidencias/capturas/05-dfsadmin-report.png}{1.9cm}{05-dfsadmin-report.png}
   \end{columns}
 \end{frame}
 

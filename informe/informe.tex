@@ -12,6 +12,7 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+\ifdefined\pdfgentounicode\pdfgentounicode=1\fi
 \usepackage[spanish,es-noshorthands]{babel}
 \usepackage{indentfirst}
 \usepackage{anysize}
@@ -351,6 +352,7 @@ capturas correspondientes van en \ruta{evidencias/capturas/}.}
   {fig:cap-report}
 
 \subsection{Nodo único de comparación}
+\itemtag{3}
 
 El nodo único replica la misma pila —HDFS con un DataNode, Spark en modo \textit{standalone},
 Hive Metastore sobre PostgreSQL— sobre \ruta{nodo1} (127.0.2.11, 8 vCPU, 4 GB, replicación 1) y
@@ -1219,7 +1221,7 @@ trabajo por tarea que un ejecutor de 4 GB y pueden aumentar el derrame a disco.
 
 % ============================================================================
 \section[Métricas de los modelos]{Métricas de clasificación y regresión}
-\itemtag{9}
+\itemtag{9 y 10}
 \label{sec:metricas}
 % ============================================================================
 

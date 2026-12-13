@@ -42,14 +42,14 @@ val f1Eval   = new MulticlassClassificationEvaluator().setLabelCol("label").setP
 // curva de pérdida de entrenamiento: error de entrenamiento vs número de árboles
 val curva = Seq(10, 20, 40, 60, 80, 100).map { nt =>
   val m = new RandomForestClassifier().setLabelCol("label").setFeaturesCol("features")
-    .setNumTrees(nt).setMaxDepth(8).setSeed(11).fit(train)
+    .setNumTrees(nt).setMaxDepth(8).setMaxBins(64).setSeed(11).fit(train)
   val err = 1.0 - accEval.evaluate(m.transform(train))
   println(s"[Q3][curva] numTrees=$nt error_train=$err")
   (nt, err)
 }
 
 val rf = new RandomForestClassifier().setLabelCol("label").setFeaturesCol("features")
-  .setNumTrees(100).setMaxDepth(8).setSeed(11).fit(train)
+  .setNumTrees(100).setMaxDepth(8).setMaxBins(64).setSeed(11).fit(train)
 
 val pred = rf.transform(test)
 val acc  = accEval.evaluate(pred)

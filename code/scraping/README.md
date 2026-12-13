@@ -148,6 +148,6 @@ SCRAPING PNDA OK
 | `code/scraping/linaje_20261213T182714.json` | linaje máquina-legible de la ejecución |
 
 Números certificados: **139.161 filas** en HDFS = 115.349 + 23.812 de los dos CSV
-(**diferencia 0**), **59 particiones** `anio_mes` (2020-01 → 2024-11), **60 ficheros**,
-**6,7 MB** lógicos (13,4 MB con réplica 2), sha256 de los dos CSV idénticos a los de
+(**diferencia 0**), **59 particiones** `anio_mes` (2020-01 → 2024-11), **60 ficheros** (59 Parquet + `_SUCCESS`),
+**6,7 MB** lógicos (13,4 MB contando la réplica), sha256 de los dos CSV idénticos a los de
 `docs/01-dataset.md`.

@@ -6,8 +6,8 @@
   \respuesta{Spark descubre el conjunto por la API CKAN y los ejecutores descargan y verifican en paralelo.}
   \vspace{3pt}
   \centering
-  \begin{tikzpicture}[font=\scriptsize,start chain=going right,node distance=4.5mm,
-    paso/.style={draw=tinta!45,rounded corners=3pt,align=center,text width=2.45cm,
+  \begin{tikzpicture}[font=\scriptsize,start chain=going right,node distance=3.5mm,
+    paso/.style={draw=tinta!45,rounded corners=3pt,align=center,text width=2.3cm,
                  minimum height=1.25cm,inner sep=3pt,on chain,fill=white,font=\scriptsize},
     fl/.style={-{Latex[length=1.7mm]},draw=texto2!80}]
     \node[paso] (a) {\textbf{1 · Descubrir}\\ \tiny \texttt{package\_list}\\ 3\,652 conjuntos};
@@ -23,16 +23,16 @@
     \column{0.47\textwidth}
       {\scriptsize
       \begin{itemize}\setlength{\itemsep}{1pt}
-        \item El WAF del portal rompe \texttt{package\_search} (301) y los parámetros Solr (404):
-              se usa \texttt{package\_list} + \texttt{package\_show}.
+        \item El WAF rompe \texttt{package\_search} (301) y los parámetros Solr (404):
+              se usa \texttt{package\_list} y \texttt{package\_show}.
         \item Cada ejecutor verifica tipo real por cabecera mágica y SHA-256.
         \item Resultado: 115\,349 + 23\,812 filas y un manifiesto en Parquet.
       \end{itemize}}
     \column{0.50\textwidth}
       \centering
-      \captura{../evidencias/capturas/08-scraping-log.png}{2.3cm}
+      \captura{../evidencias/capturas/08-scraping-log.png}{2.3cm}{08-scraping-log.png}
   \end{columns}
-  \nota{Tiempo total del job: \pend{tiempo_scraping} · filas aterrizadas en HDFS: \pend{filas_scraping}}
+  \nota{Tiempo del job: \pend{tiempo_scraping} · filas en HDFS: \pend{filas_scraping}}
 \end{frame}
 
 % ---------------------------------------------------------------------------
@@ -78,31 +78,33 @@
 \begin{frame}{\chip{ÍTEM 6}{base lógica}¿Cómo queda el modelo y dónde están los datos?}
   \respuesta{Un hecho por examen y cuatro dimensiones, en Parquet dentro de HDFS, con el catálogo en PostgreSQL.}
   \vspace{2pt}
+  \centering
+  \begin{tikzpicture}[font=\tiny,>=Latex,
+    tabla/.style={draw=tinta!50,rounded corners=2pt,align=left,inner sep=3pt,fill=white,
+                  text width=3.2cm},
+    dim/.style={draw=serie1!55,rounded corners=2pt,align=left,inner sep=3pt,fill=serie1!5,
+                text width=2.1cm},
+    fl/.style={draw=texto2!70,line width=0.5pt}]
+    \node[tabla] (h) at (0,0) {\textbf{hecho\_examen}\\[1pt]
+      \texttt{id\_examen} · \texttt{id\_paciente}\\ \texttt{id\_fecha} · \texttt{cod\_diag}\\
+      \texttt{creatinina\_mgdl}\\ \texttt{glucosa\_mgdl}\\ \texttt{estadio\_erc} · \texttt{banda}};
+    \node[dim] (p) at (-3.25,1.15) {\textbf{dim\_paciente}\\ \texttt{id\_paciente}\\ edad, sexo};
+    \node[dim] (t) at (-3.25,-1.15) {\textbf{dim\_tiempo}\\ \texttt{id\_fecha}\\ año, mes};
+    \node[dim] (d) at (3.25,1.15) {\textbf{dim\_diagnóstico}\\ \texttt{cod\_diag}\\ estadio, texto};
+    \node[dim] (u) at (3.25,-1.15) {\textbf{dim\_ubicación}\\ \texttt{id\_ubicación}\\ depto, red};
+    \draw[fl] (p) -- (h); \draw[fl] (t) -- (h);
+    \draw[fl] (d) -- (h); \draw[fl] (u) -- (h);
+  \end{tikzpicture}
+  \vspace{3pt}
+
   \begin{columns}[T,onlytextwidth]
-    \column{0.53\textwidth}
+    \column{0.46\textwidth}
+      \raggedright
+      {\scriptsize \texttt{hdfs dfs -du -h /datalake/*}: \pend{bytes_curado} en \textit{curated} y
+      \pend{bytes_hecho} en el hecho. La base se crea en \texttt{master} y \texttt{SHOW TABLES}
+      desde \texttt{slave2} devuelve las mismas tablas.}
+    \column{0.50\textwidth}
       \centering
-      \begin{tikzpicture}[font=\tiny,>=Latex,
-        tabla/.style={draw=tinta!50,rounded corners=2pt,align=left,inner sep=3pt,fill=white,
-                      text width=3.3cm},
-        dim/.style={draw=serie1!55,rounded corners=2pt,align=left,inner sep=3pt,fill=serie1!5,
-                    text width=2.45cm},
-        fl/.style={draw=texto2!70,line width=0.5pt}]
-        \node[tabla] (h) at (0,0) {\textbf{hecho\_examen}\\[1pt]
-          \texttt{id\_examen} · \texttt{id\_paciente}\\ \texttt{id\_fecha} · \texttt{cod\_diag}\\
-          \texttt{creatinina\_mgdl}\\ \texttt{glucosa\_mgdl}\\ \texttt{estadio\_erc} · \texttt{banda}};
-        \node[dim] (p) at (-3.6,1.1) {\textbf{dim\_paciente}\\ \texttt{id\_paciente}\\ edad, sexo};
-        \node[dim] (t) at (-3.6,-1.1) {\textbf{dim\_tiempo}\\ \texttt{id\_fecha}\\ año, mes};
-        \node[dim] (d) at (3.6,1.1) {\textbf{dim\_diagnóstico}\\ \texttt{cod\_diag}\\ estadio, texto};
-        \node[dim] (u) at (3.6,-1.1) {\textbf{dim\_ubicación}\\ \texttt{id\_ubicación}\\ depto, red, IPRESS};
-        \draw[fl] (p) -- (h); \draw[fl] (t) -- (h);
-        \draw[fl] (d) -- (h); \draw[fl] (u) -- (h);
-      \end{tikzpicture}
-    \column{0.44\textwidth}
-      {\scriptsize\bfseries\color{tinta}Evidencias en HDFS}\\[3pt]
-      \captura{../evidencias/capturas/11-show-tables.png}{2.0cm}\\[3pt]
-      {\scriptsize \texttt{hdfs dfs -du -h /datalake/*}: \pend{bytes_curado} en \textit{curated},
-      \pend{bytes_hecho} en el hecho.}\\[3pt]
-      {\scriptsize\color{texto2}La base se crea en \texttt{master} y \texttt{SHOW TABLES} desde
-      \texttt{slave2} devuelve las mismas tablas: el catálogo es uno.}
+      \captura[0.85\linewidth]{../evidencias/capturas/11-show-tables.png}{1.5cm}{11-show-tables.png}
   \end{columns}
 \end{frame}

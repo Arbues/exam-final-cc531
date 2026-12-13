@@ -9,6 +9,7 @@
 // Salida  : Accuracy, Precisión, Recall, F1 + curva accuracy vs k
 // =====================================================================
 import org.apache.spark.sql.functions._
+import org.apache.spark.sql.Column
 import org.apache.spark.sql.expressions.Window
 import org.apache.spark.ml.evaluation.MulticlassClassificationEvaluator
 
@@ -30,7 +31,7 @@ println(s"[Q4] filas en ml_dataset = $total")
 base.groupBy("clase").count().orderBy(desc("count")).show(false)
 
 // muestra determinista (misma en clúster y en nodo único): cubetas de hash
-val conCubo = base.withColumn("cubo", pmod(abs(hash(col("id_examen"))), 1000))
+val conCubo = base.withColumn("cubo", pmod(abs(hash(col("id_examen"))), lit(1000)))
 val train = conCubo.filter(col("cubo") < 75).limit(10000).cache()   // ~7.5 %
 val test  = conCubo.filter(col("cubo") >= 75 && col("cubo") < 82).limit(1000).cache() // ~0.7 %
 
@@ -47,9 +48,9 @@ val prep = (df: org.apache.spark.sql.DataFrame) =>
     .withColumn("f5", z("dias_muestra_resultado"))
 
 val tr = prep(train).select(col("id_examen").as("id_tr"), col("clase_id").as("y_tr"), col("clase").as("clase_tr"),
-                            "f1", "f2", "f3", "f4", "f5").cache()
+                            col("f1"), col("f2"), col("f3"), col("f4"), col("f5")).cache()
 val te = prep(test).select(col("id_examen").as("id_te"), col("clase_id").as("y_te"), col("clase").as("clase_te"),
-                           "f1", "f2", "f3", "f4", "f5").cache()
+                           col("f1"), col("f2"), col("f3"), col("f4"), col("f5")).cache()
 println(s"[Q4] train=${tr.count()} test=${te.count()} dimensiones=${feats.length}")
 
 val dist = te.crossJoin(tr)

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<!-- Generado por hive/bin/hms_nodo1.sh — metastore del NODO ÚNICO (nodo1).
+     Misma instancia PostgreSQL que el clúster, base 'metastore_nodo1'. -->
+<configuration>
+  <!-- 1. conexión JDO al PostgreSQL compartido, base propia del nodo1 -->
+  <property><name>javax.jdo.option.ConnectionURL</name>
+    <value>jdbc:postgresql://127.0.0.1:5433/metastore_nodo1</value></property>
+  <property><name>javax.jdo.option.ConnectionDriverName</name>
+    <value>org.postgresql.Driver</value></property>
+  <property><name>javax.jdo.option.ConnectionUserName</name>
+    <value>hive</value></property>
+  <property><name>javax.jdo.option.ConnectionPassword</name>
+    <value>hive</value></property>
+
+  <!-- 2. el esquema lo crea schematool -->
+  <property><name>datanucleus.schema.autoCreateAll</name><value>false</value></property>
+  <property><name>metastore.schema.verification</name><value>true</value></property>
+  <property><name>metastore.schema.verification.record.version</name><value>false</value></property>
+
+  <!-- 3. thrift atado SOLO a la IP del nodo único: 0.0.0.0:9083 ya está
+          ocupado por el metastore del clúster -->
+  <!-- el JVM del metastore escucha en el puerto interno 9084; el endpoint
+       publicado a los clientes es 127.0.2.11:9083 (thrift_proxy.py) -->
+  <property><name>hive.metastore.uris</name><value>thrift://127.0.2.11:9083</value></property>
+  <property><name>hive.metastore.port</name><value>9084</value></property>
+  <property><name>metastore.thrift.port</name><value>9084</value></property>
+
+  <!-- 4. warehouse: HDFS del propio nodo único -->
+  <property><name>metastore.warehouse.dir</name><value>hdfs://127.0.2.11:9000/user/hive/warehouse</value></property>
+  <property><name>hive.metastore.warehouse.dir</name><value>hdfs://127.0.2.11:9000/user/hive/warehouse</value></property>
+  <property><name>metastore.catalog.default</name><value>hive</value></property>
+
+  <!-- 5. servicio -->
+  <property><name>hive.metastore.event.db.notification.api.auth</name><value>false</value></property>
+  <property><name>hive.metastore.server.min.threads</name><value>10</value></property>
+  <property><name>hive.metastore.server.max.threads</name><value>200</value></property>
+</configuration>
