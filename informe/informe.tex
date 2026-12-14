@@ -1283,7 +1283,7 @@ ELT (carga + transformación) & 59{,}38 & 56{,}99 & 1{,}0419 & 0{,}5210 & 59{,}3
 C1 MLP regresión             & 54{,}84 & 57{,}48 & 0{,}9541 & 0{,}4770 & 80{,}11 / 86{,}56 \\
 C2 SVM regresión             & 44{,}76 & 44{,}79 & 0{,}9993 & 0{,}4997 & 70{,}84 / 77{,}94 \\
 C3 Random forest             & 314{,}50 & 332{,}01 & 0{,}9473 & 0{,}4736 & 346{,}39 / 367{,}53 \\
-C4 KNN                       & 57{,}42 & 59{,}62 & 0{,}9631 & 0{,}4815 & 85{,}18 / 91{,}08 \\
+C4 KNN                       & 57{,}42 & 61{,}77 & 0{,}9296 & 0{,}4648 & 87{,}81 / 91{,}22 \\
 \bottomrule
 \end{tabular}
 \caption{Tiempos medidos en cada entorno (ítem 8): columna «Nodo» y «Clúster» es el tiempo
@@ -1435,8 +1435,8 @@ Parquet que el clúster escribe desde dos DataNode a la vez y el nodo único des
 \midrule
 Random forest (C3) & clúster     & 0{,}6737 & 0{,}6725 & 0{,}6737 & 0{,}6609 \\
 Random forest (C3) & nodo único  & 0{,}6737 & 0{,}6725 & 0{,}6737 & 0{,}6609 \\
-KNN $k=5$ (C4)     & clúster     & 0{,}4530 & 0{,}4040 & 0{,}4530 & 0{,}4035 \\
-KNN $k=5$ (C4)     & nodo único  & 0{,}4520 & 0{,}4040 & 0{,}4520 & 0{,}4031 \\
+KNN $k=5$ (C4)     & clúster     & 0{,}4590 & 0{,}4093 & 0{,}4590 & 0{,}4073 \\
+KNN $k=5$ (C4)     & nodo único  & 0{,}4590 & 0{,}4093 & 0{,}4590 & 0{,}4073 \\
 \bottomrule
 \end{tabular}
 \caption{Métricas de clasificación por modelo y entorno (ítem 9). Precisión, \textit{recall} y F1
@@ -1474,7 +1474,7 @@ medir.}
 \textbf{Modelo} & \textbf{Métrica} & \textbf{Clúster} & \textbf{Nodo} & \textbf{Lectura} \\
 \midrule
 Random forest & F1 ponderado & 0{,}6609 & 0{,}6609 & Idéntico en los dos entornos: dos de cada tres exámenes con cinco clases; el peso de la creatinina (0{,}7321) indica que mide la coherencia del código CIE-10. \\
-KNN           & F1 ponderado & 0{,}4035 & 0{,}4031 & Diferencia de 0{,}0004, atribuible a la semilla; por debajo de la línea base de la mayoría (0{,}492). \\
+KNN           & F1 ponderado & 0{,}4073 & 0{,}4073 & Idéntico en los dos entornos: el muestreo de vecinos se fija con orden explícito antes del \ruta{limit}, así el resultado es reproducible. Queda por debajo de la línea base de la mayoría (0{,}492). \\
 MLP           & RMSE     & 3{,}2510 & 3{,}2506 & Diferencia de 0{,}0004 mg/dL: 3{,}25 con $R^2$ 0{,}2214, explica un quinto de la varianza y falla en los extremos. \\
 SVM           & RMSE     & 3{,}2105 & 3{,}2130 & Diferencia de 0{,}0025 días, la mayor del conjunto y aun así despreciable: $R^2$ negativo, el tiempo de respuesta no depende del perfil. \\
 \bottomrule

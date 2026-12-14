@@ -30,10 +30,12 @@ val total = base.count()
 println(s"[Q4] filas en ml_dataset = $total")
 base.groupBy("clase").count().orderBy(desc("count")).show(false)
 
-// muestra determinista (misma en clúster y en nodo único): cubetas de hash
+// muestra determinista (misma en clúster y en nodo único): cubetas de hash y orden
+// explícito antes de limitar, para que el `limit` no dependa del orden de llegada
+// de las particiones (sin ORDER BY el mismo código daba 0,4520 o 0,4530 según la corrida)
 val conCubo = base.withColumn("cubo", pmod(abs(hash(col("id_examen"))), lit(1000)))
-val train = conCubo.filter(col("cubo") < 75).limit(10000).cache()   // ~7.5 %
-val test  = conCubo.filter(col("cubo") >= 75 && col("cubo") < 82).limit(1000).cache() // ~0.7 %
+val train = conCubo.filter(col("cubo") < 75).orderBy("cubo", "id_examen").limit(10000).cache()   // ~7.5 %
+val test  = conCubo.filter(col("cubo") >= 75 && col("cubo") < 82).orderBy("cubo", "id_examen").limit(1000).cache() // ~0.7 %
 
 // estandarización con media y desvío del conjunto de entrenamiento
 val feats = Seq("edad", "sexo_masculino", "creatinina_mgdl", "edad_medico", "dias_muestra_resultado")

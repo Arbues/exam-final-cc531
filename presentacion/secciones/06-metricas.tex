@@ -14,8 +14,8 @@
     \midrule
     Random forest (C3) & clúster    & 0{,}6737 & 0{,}6725 & 0{,}6737 & 0{,}6609 \\
     Random forest (C3) & nodo único & 0{,}6737 & 0{,}6725 & 0{,}6737 & 0{,}6609 \\
-    KNN $k=5$ (C4)     & clúster    & 0{,}4530 & 0{,}4040 & 0{,}4530 & 0{,}4035 \\
-    KNN $k=5$ (C4)     & nodo único & 0{,}4520 & 0{,}4040 & 0{,}4520 & 0{,}4031 \\
+    KNN $k=5$ (C4)     & clúster    & 0{,}4590 & 0{,}4093 & 0{,}4590 & 0{,}4073 \\
+    KNN $k=5$ (C4)     & nodo único & 0{,}4590 & 0{,}4093 & 0{,}4590 & 0{,}4073 \\
     \bottomrule
   \end{tabular}}
   \vspace{6pt}
@@ -29,8 +29,8 @@
     \column{0.48\textwidth}
       {\scriptsize\bfseries\color{tinta}Qué se lee}\\[1pt]
       {\scriptsize El bosque supera al KNN en F1 porque hay cinco clases y el voto de vecinos se
-      diluye. Diferencia máxima entre entornos, en clasificación: 0{,}0010 en la exactitud del KNN,
-      atribuible a la semilla.}
+      diluye. En clasificación los dos entornos dan cifras idénticas: el muestreo de vecinos se
+      fija con orden explícito, así que la comparación es de rendimiento y no de calidad.}
   \end{columns}
 \end{frame}
 
