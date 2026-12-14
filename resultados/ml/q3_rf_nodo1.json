@@ -1,0 +1,11 @@
+{"metrica":"entorno","valor":"nodo1"}
+{"metrica":"modelo","valor":"RF_clasificacion"}
+{"metrica":"filas_total","valor":"134606"}
+{"metrica":"filas_train","valor":"94097"}
+{"metrica":"filas_test","valor":"40509"}
+{"metrica":"accuracy","valor":"0.673702"}
+{"metrica":"precision","valor":"0.672543"}
+{"metrica":"recall","valor":"0.673702"}
+{"metrica":"f1","valor":"0.660890"}
+{"metrica":"tiempo_seg","valor":"314.50"}
+{"metrica":"curva","valor":"10:0.3266,20:0.3247,40:0.3194,60:0.3206,80:0.3204,100:0.3197"}
