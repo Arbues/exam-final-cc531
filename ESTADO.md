@@ -17,10 +17,13 @@ Q2 SVR regresión (clúster) .................................... OK  RMSE 3,211
 Q3 Random Forest clasificación (clúster) ...................... OK  Acc 0,6737 · F1 0,6609
 Q4 KNN clasificación (clúster) ................................ OK  Acc 0,4530 · F1 0,4035
 web scraping con Spark -> Parquet en HDFS ..................... OK  /parquet/pnda_erc · 139 161 filas
-nodo único: Hive Metastore propio + ELT + 4 modelos ........... en curso (subagente)
-informe LaTeX + presentación Beamer ........................... en curso (subagente)
-repo GitHub con Sergio como colaborador ....................... pendiente
-registro del dataset en la hoja del aula ...................... pendiente
+nodo único: Hive Metastore propio + ELT + 4 modelos ........... OK  9084 · 134 606 filas · speedup 0,95-1,04
+informe LaTeX + presentación Beamer .......................... OK  30 páginas · 21 láminas · 0 marcadores
+gráficas de pérdida, monitores y comparativas ................ OK  12 PNG en evidencias/graficos
+14 capturas de pantalla del informe .......................... OK  evidencias/capturas
+repo GitHub con Sergio como colaborador ...................... pendiente (bloqueado: requiere sesión con el usuario)
+registro del dataset en la hoja del aula ..................... pendiente (requiere navegador con el usuario)
+guía de demo en vivo para la exposición ...................... pendiente
 ```
 
 ## Arquitectura implementada
