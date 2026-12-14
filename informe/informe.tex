@@ -1345,8 +1345,10 @@ los procesos Java de cada entorno. El ELT no se monitorizó, solo se cronometró
 \IfFileExists{../evidencias/capturas/12-htop.png}
   {\includegraphics[width=0.95\linewidth]{../evidencias/capturas/12-htop.png}}
   {\cajapend[7.0cm]{../evidencias/capturas/12-htop.png}}
-\caption{\ruta{htop} durante la ejecución de C3 en el clúster: un hilo por núcleo, memoria por
-proceso y los dos \textit{workers} activos (ítem 11 del enunciado).}
+\caption{Monitor de recursos durante la ejecución de C4 en el clúster: uso por núcleo, memoria por
+proceso y los dos \textit{workers} activos (ítem 11 del enunciado). Se usa \ruta{top} en modo
+batch porque el entorno no permite instalar \ruta{htop} (sin privilegios de root); el detalle por
+núcleo, segundo a segundo, está en las gráficas de \texttt{evidencias/graficos/}.}
 \label{fig:htop}
 \end{figure}
 
