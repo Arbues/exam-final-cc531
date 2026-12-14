@@ -1,0 +1,48 @@
+### ELT CC531 — entorno: nodo1 — fuente: hdfs://nodo1:9000/parquet/pnda_erc — 2026-12-13T19:09:18-05:00
+### NameNode (LOCATION de la base): hdfs://127.0.2.11:9000   master Spark: spark://nodo1:7077
+### script generado: code/elt/.generado/elt_nodo1.sql
+
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+Spark Web UI available at http://10.255.255.254:4045
+Spark master: spark://nodo1:7077, Application Id: app-20261213190924-0012
+Time taken: 3.499 seconds
+Time taken: 0.07 seconds
+Time taken: 1.967 seconds
+Time taken: 14.869 seconds
+Time taken: 0.286 seconds
+Time taken: 5.334 seconds
+Time taken: 0.248 seconds
+Time taken: 3.471 seconds
+Time taken: 0.216 seconds
+Time taken: 1.519 seconds
+Time taken: 0.21 seconds
+Time taken: 2.516 seconds
+Time taken: 0.201 seconds
+Time taken: 1.892 seconds
+Time taken: 0.191 seconds
+Time taken: 1.061 seconds
+Time taken: 0.193 seconds
+Time taken: 1.824 seconds
+Time taken: 0.211 seconds
+Time taken: 3.082 seconds
+Time taken: 0.204 seconds
+Time taken: 1.36 seconds
+Time taken: 2.567 seconds
+Estadio 3 (moderada)	39281
+No especificada	33860
+Estadio 5-6 (terminal)	33734
+Leve (estadio 1-2)	13983
+Estadio 4 (avanzada)	13748
+Time taken: 0.816 seconds, Fetched 5 row(s)
+
+### TIEMPO_PARED_SEG=59.38
+--- resultados/elt_resumen_nodo1.json ---
+{"metrica":"filas_stg","valor":139161}
+{"metrica":"filas_limpias","valor":139161}
+{"metrica":"con_creatinina","valor":139161}
+{"metrica":"con_glucosa","valor":139161}
+{"metrica":"filas_fact","valor":139161}
+{"metrica":"filas_ml","valor":134606}
+{"metrica":"pacientes","valor":65612}
+{"metrica":"establecimientos","valor":236}

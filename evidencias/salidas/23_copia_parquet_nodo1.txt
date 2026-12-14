@@ -1,0 +1,134 @@
+### Transferencia del Parquet del web scraping al HDFS del NODO ÚNICO
+### 2026-12-13T18:48:36-05:00
+
+--- origen (HDFS del clúster) ---
+Found 60 items
+-rw-r--r--   2 root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/_SUCCESS
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-01
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-02
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-03
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-04
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-05
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-06
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-07
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-08
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-09
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-10
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-11
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2020-12
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2021-01
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2021-02
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2021-03
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2021-04
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2021-05
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2021-06
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2021-07
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2021-08
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2021-09
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2021-10
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2021-11
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2021-12
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2022-01
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2022-02
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2022-03
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2022-04
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2022-05
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2022-06
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2022-07
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2022-08
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2022-09
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2022-10
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2022-11
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2022-12
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2023-01
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2023-02
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2023-03
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2023-04
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2023-05
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2023-06
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2023-07
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2023-08
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2023-09
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2023-10
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2023-11
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2023-12
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2024-01
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2024-02
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2024-03
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2024-04
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2024-05
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2024-06
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2024-07
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2024-08
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2024-09
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2024-10
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:28 /parquet/pnda_erc/anio_mes=2024-11
+bytes lógicos: 7025811
+
+descarga a local: 3.83 s  (7.1M en 60 archivos)
+subida a nodo1  : 9.66 s
+total copia     : 13.61 s
+
+--- destino (HDFS de nodo1) ---
+Found 60 items
+-rw-r--r--   1 root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/_SUCCESS
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2020-01
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2020-02
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2020-03
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2020-04
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2020-05
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2020-06
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2020-07
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2020-08
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2020-09
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2020-10
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2020-11
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2020-12
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2021-01
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2021-02
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2021-03
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2021-04
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2021-05
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2021-06
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2021-07
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2021-08
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2021-09
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2021-10
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2021-11
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2021-12
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2022-01
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2022-02
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2022-03
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2022-04
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2022-05
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2022-06
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2022-07
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2022-08
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2022-09
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2022-10
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2022-11
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2022-12
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2023-01
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2023-02
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2023-03
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2023-04
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2023-05
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2023-06
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2023-07
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2023-08
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2023-09
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2023-10
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2023-11
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2023-12
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2024-01
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2024-02
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2024-03
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2024-04
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2024-05
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2024-06
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2024-07
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2024-08
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2024-09
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2024-10
+drwxr-xr-x   - root supergroup          0 2026-12-13 18:48 /parquet/pnda_erc/anio_mes=2024-11
+bytes: 7025811

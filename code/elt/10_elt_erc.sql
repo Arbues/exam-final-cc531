@@ -2,7 +2,7 @@
 -- ELT del Examen Final CC531 — dataset ERC (EsSalud, PNDA)
 -- Flujo: Parquet extraído por el web scraping -> base de datos lógica
 --        (Hive/Spark SQL) con modelo dimensional -> tabla lista para ML.
--- Ejecutar: code/elt/run_elt.sh        (sustituye @SRC@ por la ruta real)
+-- Ejecutar: code/elt/run_elt.sh        (sustituye @SRC@ y @LOC@ por las rutas reales)
 -- Almacenamiento físico: HDFS, /user/hive/warehouse/salud_erc.db
 --
 -- Hallazgo de calidad que gobierna la transformación: la pareja
@@ -17,9 +17,10 @@
 CREATE DATABASE IF NOT EXISTS salud_erc
   COMMENT 'Enfermedad renal cronica - examenes de laboratorio EsSalud (PNDA)'
   -- el metastore corre fuera del namespace de los nodos y no resuelve los
-  -- hostnames del cluster: la ubicación usa la IP del NameNode, la misma que
-  -- HDFS anuncia en su block pool.
-  LOCATION 'hdfs://127.0.1.11:9000/user/hive/warehouse/salud_erc.db';
+  -- hostnames de los entornos: la ubicación usa la IP del NameNode del entorno
+  -- elegido. @LOC@ lo sustituye run_elt.sh con el URI del NameNode
+  -- (hdfs://127.0.1.11:9000 clúster, hdfs://127.0.2.11:9000 nodo único).
+  LOCATION '@LOC@/user/hive/warehouse/salud_erc.db';
 USE salud_erc;
 
 -- ---------- 2. LOAD: aterrizaje del Parquet del web scraping ----------
@@ -192,7 +193,7 @@ WHERE creatinina_mgdl BETWEEN 0.2 AND 25          -- descarta lecturas imposible
   AND estadio <> 'Otra patologia renal';
 
 -- ---------- 6. Resumen del ELT (JSON para el informe) ----------
-INSERT OVERWRITE DIRECTORY 'hdfs://master:9000/resultados/elt' USING json
+INSERT OVERWRITE DIRECTORY '@LOC@/resultados/elt' USING json
 SELECT 'filas_stg'          AS metrica, CAST(COUNT(*) AS BIGINT) AS valor FROM stg_examenes
 UNION ALL SELECT 'filas_limpias',        CAST(COUNT(*) AS BIGINT) FROM examen_limpio
 UNION ALL SELECT 'con_creatinina',       CAST(COUNT(*) AS BIGINT) FROM examen_limpio WHERE creatinina_mgdl IS NOT NULL

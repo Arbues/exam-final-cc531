@@ -1,0 +1,15 @@
+### Estado del clúster (puertos por nodo) — 2026-12-13T19:20:16-05:00
+NODO     IP           PUERTO DAEMON             ESTADO
+master   127.0.1.11   9000   NameNode           UP
+master   127.0.1.11   9868   SecondaryNameNode  UP
+master   127.0.1.11   7077   Spark-Master       UP
+slave1   127.0.1.12   9866   DataNode           UP
+slave1   127.0.1.12   7078   Spark-Worker       UP
+slave2   127.0.1.13   9886   DataNode           UP
+slave2   127.0.1.13   7078   Spark-Worker       UP
+nodo1    127.0.2.11   9000   NameNode           UP
+nodo1    127.0.2.11   9966   DataNode           UP
+nodo1    127.0.2.11   7077   Spark-Master       UP
+nodo1    127.0.2.11   7078   Spark-Worker       UP
+
+daemons de este proyecto en el host:

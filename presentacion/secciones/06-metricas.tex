@@ -12,10 +12,10 @@
     \toprule
     \encabezado{Modelo} & \encabezado{Entorno} & \encabezado{Accuracy} & \encabezado{Precisión} & \encabezado{Recall} & \encabezado{F1 macro} \\
     \midrule
-    Random forest (C3) & clúster    & \pend{acc_rf_cluster}  & \pend{pre_rf_cluster}  & \pend{rec_rf_cluster}  & \pend{f1_rf_cluster} \\
-    Random forest (C3) & nodo único & \pend{acc_rf_nodo}     & \pend{pre_rf_nodo}     & \pend{rec_rf_nodo}     & \pend{f1_rf_nodo} \\
-    KNN $k=15$ (C4)    & clúster    & \pend{acc_knn_cluster} & \pend{pre_knn_cluster} & \pend{rec_knn_cluster} & \pend{f1_knn_cluster} \\
-    KNN $k=15$ (C4)    & nodo único & \pend{acc_knn_nodo}    & \pend{pre_knn_nodo}    & \pend{rec_knn_nodo}    & \pend{f1_knn_nodo} \\
+    Random forest (C3) & clúster    & 0{,}6737 & 0{,}6725 & 0{,}6737 & 0{,}6609 \\
+    Random forest (C3) & nodo único & 0{,}6737 & 0{,}6725 & 0{,}6737 & 0{,}6609 \\
+    KNN $k=5$ (C4)     & clúster    & 0{,}4530 & 0{,}4040 & 0{,}4530 & 0{,}4035 \\
+    KNN $k=5$ (C4)     & nodo único & 0{,}4520 & 0{,}4040 & 0{,}4520 & 0{,}4031 \\
     \bottomrule
   \end{tabular}}
   \vspace{6pt}
@@ -23,12 +23,14 @@
   \begin{columns}[T,onlytextwidth]
     \column{0.48\textwidth}
       {\scriptsize\bfseries\color{tinta}Qué se lee}\\[1pt]
-      {\scriptsize Precisión, \textit{recall} y F1 en variante macro; el desglose por clase y la
-      matriz de confusión están en el JSON de cada consulta. C3 excluye la creatinina por fuga.}
+      {\scriptsize Precisión, \textit{recall} y F1 en variante ponderada; el desglose por clase y la
+      matriz de confusión están en la salida de cada consulta. C3 conserva la creatinina: el bosque
+      le da el 73\,\% de la importancia.}
     \column{0.48\textwidth}
-      {\scriptsize\bfseries\color{tinta}Qué se espera}\\[1pt]
+      {\scriptsize\bfseries\color{tinta}Qué se lee}\\[1pt]
       {\scriptsize El bosque supera al KNN en F1 porque hay cinco clases y el voto de vecinos se
-      diluye; ambos coinciden en el entorno. Diferencia entre entornos: \pend{delta_metricas}.}
+      diluye. Diferencia máxima entre entornos, en clasificación: 0{,}0010 en la exactitud del KNN,
+      atribuible a la semilla.}
   \end{columns}
 \end{frame}
 
@@ -43,10 +45,10 @@
     \toprule
     \encabezado{Modelo} & \encabezado{Entorno} & \encabezado{RMSE} & \encabezado{MSE} & \encabezado{MAE} & \encabezado{$R^2$} \\
     \midrule
-    MLP (C1) & clúster    & \pend{rmse_mlp_cluster} & \pend{mse_mlp_cluster} & \pend{mae_mlp_cluster} & \pend{r2_mlp_cluster} \\
-    MLP (C1) & nodo único & \pend{rmse_mlp_nodo}    & \pend{mse_mlp_nodo}    & \pend{mae_mlp_nodo}    & \pend{r2_mlp_nodo} \\
-    SVM (C2) & clúster    & \pend{rmse_svm_cluster} & \pend{mse_svm_cluster} & \pend{mae_svm_cluster} & \pend{r2_svm_cluster} \\
-    SVM (C2) & nodo único & \pend{rmse_svm_nodo}    & \pend{mse_svm_nodo}    & \pend{mae_svm_nodo}    & \pend{r2_svm_nodo} \\
+    MLP (C1) & clúster    & 3{,}2510 & 10{,}5689 & 2{,}3812 & 0{,}2214 \\
+    MLP (C1) & nodo único & 3{,}2506 & 10{,}5665 & 2{,}3809 & 0{,}2217 \\
+    SVM (C2) & clúster    & 3{,}2105 & 10{,}3073 & 1{,}2598 & $-0{,}0671$ \\
+    SVM (C2) & nodo único & 3{,}2130 & 10{,}3235 & 1{,}2602 & $-0{,}0671$ \\
     \bottomrule
   \end{tabular}}
   \vspace{6pt}
@@ -54,12 +56,13 @@
   \begin{columns}[T,onlytextwidth]
     \column{0.48\textwidth}
       {\scriptsize\bfseries\color{tinta}Unidades}\\[1pt]
-      {\scriptsize RMSE y MAE en mg/dL, en la escala original: el objetivo se entrena como
-      $\log(1+x)$ y se destransforma con \texttt{expm1}.}
+      {\scriptsize C1 en mg/dL (creatinina) y C2 en días (demora del laboratorio); el objetivo se
+      estandariza para entrenar y se desestandariza para medir.}
     \column{0.48\textwidth}
       {\scriptsize\bfseries\color{tinta}Por qué cambia el error}\\[1pt]
-      {\scriptsize La creatinina tiene cola derecha (máximo 20 mg/dL) y la glucosa no: por eso el
-      RMSE del SVM no se lee igual en las dos consultas.}
+      {\scriptsize La creatinina tiene cola derecha (máximo 25 mg/dL) y el MLP solo explica el
+      22\,\% de su varianza; en C2 el $R^2$ es negativo porque la demora depende de la operación del
+      laboratorio, no del perfil del paciente.}
   \end{columns}
 \end{frame}
 
@@ -68,15 +71,18 @@
   \vspace{-2pt}
   \begin{columns}[T,onlytextwidth]
     \column{0.48\textwidth}
-      {\scriptsize\bfseries\color{tinta}Regresión · pérdida por iteración}\\[3pt]
-      \captura[0.98\linewidth]{../evidencias/graficos/01-perdida-mlp.png}{3.5cm}{01-perdida-mlp.png}\\[2pt]
-      \nota{MLP: pérdida por iteración. SVM: RMSE de validación frente a iteraciones.}
+      {\scriptsize\bfseries\color{tinta}Regresión · pérdida por época}\\[3pt]
+      \includegraphics[width=\linewidth]{../evidencias/graficos/perdida_q1.png}\\[2pt]
+      \nota{MLP: de 1,2990 a 0,3933 en 60 épocas; se aplana desde la 40. El SVR oscila en torno a
+      0,30 sin bajar: no hay dirección de descenso clara.}
     \column{0.48\textwidth}
       {\scriptsize\bfseries\color{tinta}Clasificación · métrica por hiperparámetro}\\[3pt]
-      \captura[0.98\linewidth]{../evidencias/graficos/03-f1-rf.png}{3.5cm}{03-f1-rf.png}\\[2pt]
-      \nota{RF: F1 frente a número de árboles. KNN: exactitud frente a $k$.}
+      \includegraphics[width=\linewidth]{../evidencias/graficos/perdida_q3.png}\\[2pt]
+      \nota{RF: el error baja de 0,3266 con 10 árboles a 0,3194 con 40 y se estanca; el KNN sube de
+      0,400 ($k=1$) a 0,455 ($k=9$) con una curva casi plana.}
   \end{columns}
   \vspace{3pt}
   {\scriptsize\color{texto2}Spark no expone pérdida por época en árboles ni en vecinos: se grafica
-  la métrica de prueba frente al hiperparámetro, que es la curva equivalente. \pend{lectura_perdida}}
+  la métrica frente al hiperparámetro, que es la curva equivalente. Las curvas del nodo único son
+  idénticas porque dependen de los datos y de la semilla, no del entorno.}
 \end{frame}

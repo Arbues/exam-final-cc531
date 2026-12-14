@@ -1,38 +1,42 @@
-### ELT CC531 — fuente: hdfs://master:9000/parquet/pnda_erc — 2026-12-13T18:44:42-05:00
+### ELT CC531 — entorno: cluster — fuente: hdfs://master:9000/parquet/pnda_erc — 2026-12-13T19:08:17-05:00
+### NameNode (LOCATION de la base): hdfs://127.0.1.11:9000   master Spark: spark://master:7077
+### script generado: code/elt/.generado/elt_cluster.sql
 
 Setting default log level to "WARN".
 To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
 Spark Web UI available at http://10.255.255.254:4040
-Spark master: spark://master:7077, Application Id: app-20261213184448-0032
-Time taken: 3.052 seconds
-Time taken: 0.058 seconds
-Time taken: 0.47 seconds
-Time taken: 14.372 seconds
-Time taken: 0.207 seconds
-Time taken: 5.699 seconds
-Time taken: 0.188 seconds
-Time taken: 3.371 seconds
-Time taken: 0.252 seconds
-Time taken: 1.986 seconds
-Time taken: 0.249 seconds
-Time taken: 2.566 seconds
-Time taken: 0.171 seconds
-Time taken: 1.596 seconds
-Time taken: 0.232 seconds
-Time taken: 1.196 seconds
-Time taken: 0.19 seconds
-Time taken: 1.683 seconds
-Time taken: 0.248 seconds
-Time taken: 2.973 seconds
-Time taken: 0.182 seconds
-Time taken: 1.447 seconds
-Time taken: 2.568 seconds
+Spark master: spark://master:7077, Application Id: app-20261213190824-0036
+Time taken: 3.333 seconds
+Time taken: 0.063 seconds
+Time taken: 0.408 seconds
+Time taken: 14.417 seconds
+Time taken: 0.176 seconds
+Time taken: 5.406 seconds
+Time taken: 0.156 seconds
+Time taken: 3.501 seconds
+Time taken: 0.149 seconds
+Time taken: 1.416 seconds
+Time taken: 0.165 seconds
+Time taken: 2.319 seconds
+Time taken: 0.148 seconds
+Time taken: 1.8 seconds
+Time taken: 0.143 seconds
+Time taken: 1.27 seconds
+Time taken: 0.186 seconds
+Time taken: 1.607 seconds
+Time taken: 0.18 seconds
+Time taken: 2.815 seconds
+Time taken: 0.2 seconds
+Time taken: 1.322 seconds
+Time taken: 2.991 seconds
 Estadio 3 (moderada)	39281
 No especificada	33860
 Estadio 5-6 (terminal)	33734
 Leve (estadio 1-2)	13983
 Estadio 4 (avanzada)	13748
-Time taken: 0.851 seconds, Fetched 5 row(s)
+Time taken: 1.084 seconds, Fetched 5 row(s)
+
+### TIEMPO_PARED_SEG=56.99
 --- resultados/elt_resumen.json ---
 {"metrica":"filas_stg","valor":139161}
 {"metrica":"filas_limpias","valor":139161}

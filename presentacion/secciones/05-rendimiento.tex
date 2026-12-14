@@ -12,11 +12,11 @@
     \toprule
     \encabezado{Consulta} & \encabezado{Nodo (s)} & \encabezado{Clúster (s)} & \encabezado{Speedup} & \encabezado{Eficiencia} \\
     \midrule
-    ELT (carga + transformación) & \pend{t_elt_nodo} & \pend{t_elt_cluster} & \pend{s_elt} & \pend{e_elt} \\
-    C1 MLP regresión             & \pend{t_c1_nodo}  & \pend{t_c1_cluster}  & \pend{s_c1}  & \pend{e_c1} \\
-    C2 SVM regresión             & \pend{t_c2_nodo}  & \pend{t_c2_cluster}  & \pend{s_c2}  & \pend{e_c2} \\
-    C3 Random forest             & \pend{t_c3_nodo}  & \pend{t_c3_cluster}  & \pend{s_c3}  & \pend{e_c3} \\
-    C4 KNN                       & \pend{t_c4_nodo}  & \pend{t_c4_cluster}  & \pend{s_c4}  & \pend{e_c4} \\
+    ELT (carga + transformación) & 59{,}38 & 56{,}99 & 1{,}0419 & 0{,}5210 \\
+    C1 MLP regresión             & 54{,}84 & 57{,}48 & 0{,}9541 & 0{,}4770 \\
+    C2 SVM regresión             & 44{,}76 & 44{,}79 & 0{,}9993 & 0{,}4997 \\
+    C3 Random forest             & 314{,}50 & 332{,}01 & 0{,}9473 & 0{,}4736 \\
+    C4 KNN                       & 57{,}42 & 59{,}62 & 0{,}9631 & 0{,}4815 \\
     \bottomrule
   \end{tabular}}
   \vspace{6pt}
@@ -24,12 +24,13 @@
   \begin{columns}[T,onlytextwidth]
     \column{0.48\textwidth}
       {\scriptsize\bfseries\color{tinta}Cómo se mide}\\[1pt]
-      {\scriptsize Mediana de 3 ejecuciones por entorno, caché limpia entre corridas,
-      $S = T_{\text{nodo}}/T_{\text{clúster}}$ y $E = S/2$ porque hay dos \textit{workers}.}
+      {\scriptsize Una corrida por consulta, tiempo tomado dentro del \textit{job}; $S =
+      T_{\text{nodo}}/T_{\text{clúster}}$ y $E = S/2$ porque hay dos \textit{workers}.}
     \column{0.48\textwidth}
       {\scriptsize\bfseries\color{tinta}Qué se espera}\\[1pt]
-      {\scriptsize C4 es la que más gana (join por \textit{bucket} y muchos pares); el ELT gana poco
-      porque domina la lectura de HDFS. \pend{explicacion_rendimiento}}
+      {\scriptsize Con los mismos 8 núcleos y 6{,}7 MB de datos no hay ganancia: el clúster es entre
+      0{,}1\,\% y 5{,}3\,\% más lento en las cuatro consultas y solo gana en el ELT (4{,}2\,\%), que
+      es el único caso de escritura paralela.}
   \end{columns}
 \end{frame}
 
@@ -38,22 +39,22 @@
   \begin{columns}[T,onlytextwidth]
     \column{0.55\textwidth}
       \centering
-      \captura{../evidencias/capturas/12-htop.png}{4.6cm}{12-htop.png}\\[2pt]
-      \nota{\texttt{htop} durante C3: un hilo por núcleo, memoria por proceso y los dos workers activos.}
+      \includegraphics[width=\linewidth]{../evidencias/graficos/recursos_cluster_vs_nodo1.png}\\[2pt]
+      \nota{CPU y RAM promedio por consulta y entorno: el clúster usa más CPU y el nodo único más
+      memoria, porque concentra los 4 GB en una sola JVM.}
     \column{0.42\textwidth}
       {\scriptsize
       \begin{tabular}{@{}lrr@{}}
         \toprule
-        \encabezado{Consulta} & \encabezado{CPU} & \encabezado{Mem.} \\
+        \encabezado{Consulta} & \encabezado{CPU c/n} & \encabezado{Mem. c/n} \\
         \midrule
-        ELT & \pend{cpu_elt_cluster} & \pend{mem_elt_cluster} \\
-        C1  & \pend{cpu_c1_cluster}  & \pend{mem_c1_cluster} \\
-        C2  & \pend{cpu_c2_cluster}  & \pend{mem_c2_cluster} \\
-        C3  & \pend{cpu_c3_cluster}  & \pend{mem_c3_cluster} \\
-        C4  & \pend{cpu_c4_cluster}  & \pend{mem_c4_cluster} \\
+        C1  & 35/31 & 5\,983/6\,382 \\
+        C2  & 51/33 & 5\,978/6\,210 \\
+        C3  & 20/18 & 6\,870/7\,543 \\
+        C4  & 33/28 & 6\,364/6\,206 \\
         \bottomrule
       \end{tabular}}\\[4pt]
-      {\scriptsize\color{texto2}Promedios de \texttt{pidstat} sobre la suma de procesos de Spark,
-      muestreados cada segundo.}
+      {\scriptsize\color{texto2}Promedios de \texttt{monitor\_recursos.py} sobre los procesos Java
+      del clúster, una muestra por segundo.}
   \end{columns}
 \end{frame}

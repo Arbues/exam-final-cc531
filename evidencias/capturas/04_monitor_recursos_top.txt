@@ -1,0 +1,28 @@
+top - 19:46:41 up  6:21,  1 user,  load average: 5.85, 2.44, 1.64
+Tasks: 159 total,   1 running, 158 sleeping,   0 stopped,   0 zombie
+%Cpu(s): 18.3 us,  2.6 sy,  0.0 ni, 77.5 id,  0.5 wa,  0.0 hi,  1.0 si,  0.0 st 
+MiB Mem :  11625.7 total,   1318.3 free,   9008.6 used,   1668.3 buff/cache     
+MiB Swap:   5120.0 total,   4580.4 free,    539.6 used.   2617.1 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+ 192247 arbues    20   0 9043856 629524  29812 S 225.0   5.3   0:40.65 java
+ 193197 arbues    20   0    8260   5636   3576 R   8.3   0.0   0:00.02 top
+      1 root      20   0   24548  12516   8380 S   0.0   0.1   0:03.60 systemd
+      2 root      20   0    3180   2168   2072 S   0.0   0.0   0:00.01 init-sy+
+      6 root      20   0    3180   2044   1940 S   0.0   0.0   0:00.00 init
+     47 root      19  -1   59436  19668  18000 S   0.0   0.2   0:03.47 systemd+
+     89 root      20   0   35460  10348   7168 S   0.0   0.1   0:18.01 systemd+
+    165 root      20   0    2888   1464   1340 S   0.0   0.0   0:00.13 chronyd+
+    169 root      20   0    4472   2428   2180 S   0.0   0.0   0:00.08 cron
+    170 message+  20   0    9008   3932   3104 S   0.0   0.0   0:00.49 dbus-da+
+    174 root      20   0   44216  22120   6860 S   0.0   0.2   0:00.55 network+
+    180 root      20   0   18364   8004   6676 S   0.0   0.1   0:00.39 systemd+
+    182 root      20   0 1293040  27348   7960 S   0.0   0.2   2:09.78 tailsca+
+    192 root      20   0   10748   6304   5140 S   0.0   0.1   0:00.04 sshd
+    247 root      20   0    5492   1896   1712 S   0.0   0.0   0:00.03 agetty
+    315 _chrony   20   0   23584   9008   5096 S   0.0   0.1   0:00.50 chronyd
+    327 _chrony   20   0   12096   2252   1608 S   0.0   0.0   0:00.02 chronyd
+    335 root      20   0  123484  24556   9948 S   0.0   0.2   0:00.44 unatten+
+    352 arbues    20   0   23468  11180   8172 S   0.0   0.1   0:19.34 systemd
+    365 arbues    20   0   22924   3592   2008 S   0.0   0.0   0:00.00 (sd-pam)
+    400 arbues    20   0 1597240 686564  18524 S   0.0   5.8  43:27.02 hermes

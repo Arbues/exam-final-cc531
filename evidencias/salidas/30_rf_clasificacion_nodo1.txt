@@ -1,0 +1,62 @@
+### 30_rf_clasificacion — entorno=nodo1 — master=spark://nodo1:7077 — 2026-12-13T18:57:31-05:00
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+Spark context Web UI available at http://10.255.255.254:4045
+Spark context available as 'sc' (master = spark://nodo1:7077, app id = app-20261213185743-0009).
+Spark session available as 'spark'.
+[Q3] filas en ml_dataset = 134606
+[Q3] train=94097 test=40509 features=10
+[Q3][curva] numTrees=10 error_train=0.3265778930252824
+[Q3][curva] numTrees=20 error_train=0.32470748270401817
+[Q3][curva] numTrees=40 error_train=0.31935130769312514
+[Q3][curva] numTrees=60 error_train=0.3206372147889943
+[Q3][curva] numTrees=80 error_train=0.3204352954929488
+[Q3][curva] numTrees=100 error_train=0.31970200962836226
+[Q3] RF_clasificacion accuracy=0.6737 precision=0.6725 recall=0.6737 f1=0.6609
+[Q3] TIEMPO_SEG=314.50 entorno=nodo1
+[Q3] matriz de confusión (label, prediction, n):
++-----+----------+-----+
+|label|prediction|count|
++-----+----------+-----+
+|0.0  |0.0       |9331 |
+|0.0  |1.0       |1314 |
+|0.0  |2.0       |130  |
+|0.0  |3.0       |417  |
+|0.0  |4.0       |669  |
+|1.0  |0.0       |3235 |
+|1.0  |1.0       |5815 |
+|1.0  |2.0       |457  |
+|1.0  |3.0       |419  |
+|1.0  |4.0       |295  |
+|2.0  |0.0       |201  |
+|2.0  |1.0       |110  |
+|2.0  |2.0       |9331 |
+|2.0  |3.0       |9    |
+|2.0  |4.0       |468  |
+|3.0  |0.0       |1751 |
+|3.0  |1.0       |1323 |
+|3.0  |2.0       |22   |
+|3.0  |3.0       |1126 |
+|3.0  |4.0       |12   |
+|4.0  |0.0       |1638 |
+|4.0  |1.0       |178  |
+|4.0  |2.0       |556  |
+|4.0  |3.0       |14   |
+|4.0  |4.0       |1688 |
++-----+----------+-----+
+
+[Q3] importancia de variables:
+  creatinina_mgdl        0.7321
+  i_departamento         0.1020
+  i_servicio             0.0731
+  edad                   0.0501
+  edad_medico            0.0197
+  dias_muestra_resultado 0.0100
+  glucosa_mgdl           0.0041
+  sexo_masculino         0.0040
+  anio                   0.0036
+  mes                    0.0013
+[Q3] JSON escrito en hdfs://master:9000/resultados/ml/q3_rf_nodo1
+
+### código de salida: 0
+### TIEMPO_PARED_SEG=346.39

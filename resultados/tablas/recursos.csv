@@ -1,0 +1,9 @@
+consulta,modelo,entorno,muestras,duracion_s,cpu_prom,cpu_max,ram_media_mb,ram_max_mb
+C1,10_mlp_regresion,cluster,85,85.65,35.44,95.3,5983.0,7099.7
+C1,10_mlp_regresion,nodo1,79,79.65,30.9,90.9,6381.7,7366.7
+C2,20_svm_regresion,cluster,77,77.66,51.26,94.6,5977.9,6985.6
+C2,20_svm_regresion,nodo1,70,70.62,33.04,93.0,6210.0,7438.3
+C3,30_rf_clasificacion,cluster,364,366.64,20.49,95.4,6870.2,7545.9
+C3,30_rf_clasificacion,nodo1,343,345.64,17.79,96.2,7543.3,8138.8
+C4,40_knn_clasificacion,cluster,90,90.86,33.31,97.4,6364.1,7539.5
+C4,40_knn_clasificacion,nodo1,84,84.67,28.18,93.0,6206.3,7555.6

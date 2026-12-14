@@ -1,0 +1,87 @@
+### 10_mlp_regresion — entorno=nodo1 — master=spark://nodo1:7077 — 2026-12-13T18:54:49-05:00
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+Spark context Web UI available at http://10.255.255.254:4045
+Spark context available as 'sc' (master = spark://nodo1:7077, app id = app-20261213185501-0007).
+Spark session available as 'spark'.
+[Q1] filas en ml_dataset = 134606
+[Q1] objetivo creatinina: media=3.3063 sd=3.6868
+[Q1] train=94135 test=40471 features=9 ocultas=16 particiones=1
+[Q1][curva] epoca=1 loss_train=1.298762
+[Q1][curva] epoca=2 loss_train=0.939727
+[Q1][curva] epoca=3 loss_train=0.754781
+[Q1][curva] epoca=4 loss_train=0.648768
+[Q1][curva] epoca=5 loss_train=0.583057
+[Q1][curva] epoca=6 loss_train=0.539760
+[Q1][curva] epoca=7 loss_train=0.509795
+[Q1][curva] epoca=8 loss_train=0.488209
+[Q1][curva] epoca=9 loss_train=0.472142
+[Q1][curva] epoca=10 loss_train=0.459860
+[Q1][curva] epoca=11 loss_train=0.450262
+[Q1][curva] epoca=12 loss_train=0.442627
+[Q1][curva] epoca=13 loss_train=0.436461
+[Q1][curva] epoca=14 loss_train=0.431418
+[Q1][curva] epoca=15 loss_train=0.427249
+[Q1][curva] epoca=16 loss_train=0.423769
+[Q1][curva] epoca=17 loss_train=0.420837
+[Q1][curva] epoca=18 loss_train=0.418348
+[Q1][curva] epoca=19 loss_train=0.416217
+[Q1][curva] epoca=20 loss_train=0.414379
+[Q1][curva] epoca=21 loss_train=0.412781
+[Q1][curva] epoca=22 loss_train=0.411381
+[Q1][curva] epoca=23 loss_train=0.410145
+[Q1][curva] epoca=24 loss_train=0.409045
+[Q1][curva] epoca=25 loss_train=0.408059
+[Q1][curva] epoca=26 loss_train=0.407169
+[Q1][curva] epoca=27 loss_train=0.406358
+[Q1][curva] epoca=28 loss_train=0.405616
+[Q1][curva] epoca=29 loss_train=0.404931
+[Q1][curva] epoca=30 loss_train=0.404295
+[Q1][curva] epoca=31 loss_train=0.403700
+[Q1][curva] epoca=32 loss_train=0.403142
+[Q1][curva] epoca=33 loss_train=0.402615
+[Q1][curva] epoca=34 loss_train=0.402114
+[Q1][curva] epoca=35 loss_train=0.401637
+[Q1][curva] epoca=36 loss_train=0.401181
+[Q1][curva] epoca=37 loss_train=0.400744
+[Q1][curva] epoca=38 loss_train=0.400322
+[Q1][curva] epoca=39 loss_train=0.399915
+[Q1][curva] epoca=40 loss_train=0.399521
+[Q1][curva] epoca=41 loss_train=0.399139
+[Q1][curva] epoca=42 loss_train=0.398768
+[Q1][curva] epoca=43 loss_train=0.398407
+[Q1][curva] epoca=44 loss_train=0.398055
+[Q1][curva] epoca=45 loss_train=0.397712
+[Q1][curva] epoca=46 loss_train=0.397376
+[Q1][curva] epoca=47 loss_train=0.397048
+[Q1][curva] epoca=48 loss_train=0.396727
+[Q1][curva] epoca=49 loss_train=0.396412
+[Q1][curva] epoca=50 loss_train=0.396104
+[Q1][curva] epoca=51 loss_train=0.395802
+[Q1][curva] epoca=52 loss_train=0.395505
+[Q1][curva] epoca=53 loss_train=0.395214
+[Q1][curva] epoca=54 loss_train=0.394928
+[Q1][curva] epoca=55 loss_train=0.394648
+[Q1][curva] epoca=56 loss_train=0.394372
+[Q1][curva] epoca=57 loss_train=0.394101
+[Q1][curva] epoca=58 loss_train=0.393834
+[Q1][curva] epoca=59 loss_train=0.393572
+[Q1][curva] epoca=60 loss_train=0.393314
+[Q1] entrenamiento terminado: 60 épocas, 177 parámetros
+[Q1] MLP_regresion rmse=3.2506 mse=10.5665 mae=2.3809 r2=0.2217
+[Q1] TIEMPO_SEG=54.84 entorno=nodo1
+[Q1] muestra de predicciones (creatinina real vs predicha, mg/dL):
+  real=   1.54  predicha=   3.98
+  real=   2.03  predicha=   2.67
+  real=   1.18  predicha=   2.37
+  real=   1.37  predicha=  -1.08
+  real=   1.05  predicha=   1.38
+  real=   0.66  predicha=   1.59
+  real=   0.72  predicha=   0.31
+  real=   0.93  predicha=   3.94
+  real=   4.95  predicha=   5.20
+  real=   1.49  predicha=   8.00
+[Q1] JSON escrito en hdfs://master:9000/resultados/ml/q1_mlp_nodo1
+
+### código de salida: 0
+### TIEMPO_PARED_SEG=80.11

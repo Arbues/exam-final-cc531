@@ -18,11 +18,9 @@
   <property><name>metastore.schema.verification</name><value>true</value></property>
   <property><name>metastore.schema.verification.record.version</name><value>false</value></property>
 
-  <!-- 3. thrift atado SOLO a la IP del nodo único: 0.0.0.0:9083 ya está
-          ocupado por el metastore del clúster -->
-  <!-- el JVM del metastore escucha en el puerto interno 9084; el endpoint
-       publicado a los clientes es 127.0.2.11:9083 (thrift_proxy.py) -->
-  <property><name>hive.metastore.uris</name><value>thrift://127.0.2.11:9083</value></property>
+  <!-- 3. thrift: puerto propio (9083 lo ocupa el metastore del clúster; Hive
+          3.1.3 no permite fijar la IP de escucha) -->
+  <property><name>hive.metastore.uris</name><value>thrift://127.0.2.11:9084</value></property>
   <property><name>hive.metastore.port</name><value>9084</value></property>
   <property><name>metastore.thrift.port</name><value>9084</value></property>
 

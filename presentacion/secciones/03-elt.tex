@@ -14,7 +14,7 @@
     \node[paso] (b) {\textbf{2 · Filtrar}\\ \tiny 60 palabras clave\\ 344 candidatos};
     \node[paso] (c) {\textbf{3 · Perfilar}\\ \tiny \texttt{package\_show}\\ fechas y recursos};
     \node[paso] (d) {\textbf{4 · Descargar}\\ \tiny \texttt{mapPartitions}\\ HTTP + SHA-256};
-    \node[paso] (e) {\textbf{5 · Aterrizar}\\ \tiny Parquet\\ \texttt{/datalake/raw}};
+    \node[paso] (e) {\textbf{5 · Aterrizar}\\ \tiny Parquet\\ \texttt{/parquet/pnda\_erc}};
     \foreach \i/\j in {a/b,b/c,c/d,d/e} \draw[fl] (\i) -- (\j);
   \end{tikzpicture}
   \vspace{4pt}
@@ -32,7 +32,7 @@
       \centering
       \captura{../evidencias/capturas/08-scraping-log.png}{2.3cm}{08-scraping-log.png}
   \end{columns}
-  \nota{Tiempo del job: \pend{tiempo_scraping} · filas en HDFS: \pend{filas_scraping}}
+  \nota{Tiempo del job: 71{,}50 s · filas en HDFS: 139\,161}
 \end{frame}
 
 % ---------------------------------------------------------------------------
@@ -46,32 +46,33 @@
         \toprule
         \encabezado{Capa} & \encabezado{Contenido} \\
         \midrule
-        \textbf{raw}     & CSV tal como llega \\
-        \textbf{staging} & unpivot + unidades en mg/dL \\
-        \textbf{curated} & filtro fisiológico, sin duplicados \\
-        \textbf{catálogo}& \texttt{examen\_cc531.db} en HDFS \\
+        \textbf{raw}     & Parquet del portal, 59 particiones \\
+        \textbf{staging} & tipos + extracción por procedimiento \\
+        \textbf{curated} & filtro fisiológico, una fila por examen \\
+        \textbf{catálogo}& \texttt{salud\_erc.db} en HDFS \\
         \bottomrule
       \end{tabular}}\\[5pt]
-      {\scriptsize\color{texto2}\textbf{El defecto estructural:} en 90\,804 de 139\,161 filas
-      (65\,\%) la creatinina viene en \texttt{RESULTADO\_2}, no en \texttt{RESULTADO\_1}. Leer una
+      {\scriptsize\color{texto2}\textbf{El defecto estructural:} la pareja
+      (\texttt{PROCEDIMIENTO\_i}, \texttt{RESULTADO\_i}) no tiene orden fijo: en 90\,804 de
+      139\,161 filas la creatinina viene en la primera pareja y en 48\,357 en la segunda. Leer una
       sola columna mezcla creatinina con glucosa.}
     \column{0.53\textwidth}
       {\scriptsize\color{tinta}\bfseries Resolución en Spark SQL}\\[2pt]
       {\tiny
       \begin{tikzpicture}
         \node[draw=borde,fill=fondo2,rounded corners=2pt,text width=7.4cm,inner sep=5pt,align=left]{
-        \texttt{CREATE OR REPLACE VIEW stg AS}\\
+        \texttt{CREATE TABLE examen\_limpio AS}\\
         \texttt{SELECT \dots,}\\
         \texttt{\ \ CASE WHEN PROCEDIMIENTO\_1 LIKE '\char37CREATININA\char37'}\\
         \texttt{\ \ \ \ THEN RESULTADO\_1}\\
         \texttt{\ \ \ \ WHEN PROCEDIMIENTO\_2 LIKE '\char37CREATININA\char37'}\\
         \texttt{\ \ \ \ THEN RESULTADO\_2 END AS creatinina\_mgdl}\\
-        \texttt{FROM raw\_laboratorio;}};
+        \texttt{FROM stg\_examenes;}};
       \end{tikzpicture}}
   \end{columns}
   \vspace{3pt}
-  \nota{Después del \textit{unpivot}: filtro $0 <$ creatinina $\le 20$ mg/dL y glucosa 20--600;
-  quedan \pend{filas_curado} filas en \texttt{curado\_laboratorio}.}
+  \nota{Después de la extracción: 139\,161 filas en \texttt{examen\_limpio}; el filtro de
+  \texttt{ml\_dataset} (creatinina 0{,}2--25, glucosa 20--600, edad 18--105) deja 134\,606.}
 \end{frame}
 
 % ---------------------------------------------------------------------------
@@ -85,13 +86,13 @@
     dim/.style={draw=serie1!55,rounded corners=2pt,align=left,inner sep=3pt,fill=serie1!5,
                 text width=2.1cm},
     fl/.style={draw=texto2!70,line width=0.5pt}]
-    \node[tabla] (h) at (0,0) {\textbf{hecho\_examen}\\[1pt]
-      \texttt{id\_examen} · \texttt{id\_paciente}\\ \texttt{id\_fecha} · \texttt{cod\_diag}\\
-      \texttt{creatinina\_mgdl}\\ \texttt{glucosa\_mgdl}\\ \texttt{estadio\_erc} · \texttt{banda}};
+    \node[tabla] (h) at (0,0) {\textbf{fact\_examen}\\[1pt]
+      \texttt{id\_examen} · \texttt{id\_tiempo}\\ \texttt{id\_geografia} · \texttt{id\_diagnostico}\\
+      \texttt{creatinina\_mgdl}\\ \texttt{glucosa\_mgdl}\\ \texttt{estadio} · \texttt{estadio\_num}};
     \node[dim] (p) at (-3.25,1.15) {\textbf{dim\_paciente}\\ \texttt{id\_paciente}\\ edad, sexo};
-    \node[dim] (t) at (-3.25,-1.15) {\textbf{dim\_tiempo}\\ \texttt{id\_fecha}\\ año, mes};
+    \node[dim] (t) at (-3.25,-1.15) {\textbf{dim\_tiempo}\\ \texttt{id\_tiempo}\\ año, mes};
     \node[dim] (d) at (3.25,1.15) {\textbf{dim\_diagnóstico}\\ \texttt{cod\_diag}\\ estadio, texto};
-    \node[dim] (u) at (3.25,-1.15) {\textbf{dim\_ubicación}\\ \texttt{id\_ubicación}\\ depto, red};
+    \node[dim] (u) at (3.25,-1.15) {\textbf{dim\_geografía}\\ \texttt{ubigeo}\\ depto, red};
     \draw[fl] (p) -- (h); \draw[fl] (t) -- (h);
     \draw[fl] (d) -- (h); \draw[fl] (u) -- (h);
   \end{tikzpicture}
@@ -100,8 +101,9 @@
   \begin{columns}[T,onlytextwidth]
     \column{0.46\textwidth}
       \raggedright
-      {\scriptsize \texttt{hdfs dfs -du -h /datalake/*}: \pend{bytes_curado} en \textit{curated} y
-      \pend{bytes_hecho} en el hecho. La base se crea en \texttt{master} y \texttt{SHOW TABLES}
+      {\scriptsize \texttt{hdfs dfs -du -h /user/hive/warehouse/salud\_erc.db}: 4{,}3 MB en
+      \texttt{examen\_limpio} y 1{,}6 MB en \texttt{fact\_examen} (13{,}9 MB la base completa).
+      La base se crea en \texttt{master} y \texttt{SHOW TABLES}
       desde \texttt{slave2} devuelve las mismas tablas.}
     \column{0.50\textwidth}
       \centering

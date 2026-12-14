@@ -9,48 +9,48 @@ formato del resto del documento (miles con `\,`, decimales con `{,}`).
 Nada de lo que sigue debe rellenarse con una estimación: si la ejecución no se hizo, el marcador
 se queda y esa fila del informe se declara no medida.
 
+**Estado de esta revisión (13-dic-2026, 19:35 -05):** los dos entornos corrieron completos
+(clúster de 3 nodos y nodo único), de modo que **todas las cifras de tiempos, speedup, eficiencia,
+CPU/memoria y métricas están rellenas** en el informe y en la presentación. Los `\pend` que
+quedan se enumeran abajo.
+
 ---
 
-## 1. Cifras de la ejecución (fuente: `resultados/`)
+## 1. Gráficos (ya generados, no hay que hacer nada)
 
-| Clave | Dónde va (archivo · sección del `.tex`) | Qué cifra es | Sale de |
+`code/graficos.py` (matplotlib; en este WSL2 se ejecuta con
+`/home/arbues/macrodatos/PC4/.venv/bin/python -I code/graficos.py`) escribe en
+`evidencias/graficos/`:
+
+| Archivo | Contenido | Aparece en |
+|---|---|---|
+| `perdida_q1.png` … `perdida_q4.png` | curvas de pérdida/exactitud por consulta (datos de `resultados/tablas/curva_q*.csv`) | informe §10, lámina 19 |
+| `monitor_{mlp,svm,rf,knn}_cluster.png` | CPU por núcleo + RAM de cada corrida en el clúster | informe §8.4 |
+| `monitor_{mlp,svm,rf,knn}_nodo1.png` | idem en el nodo único | informe §8.4 (par de C3) |
+| `tiempos_cluster_vs_nodo1.png` | barras de tiempo por etapa en los dos entornos | informe §8.2 |
+| `speedup.png` | speedup $S=T_{nodo1}/T_{clúster}$ con la línea de $S=1$ | informe §8.2 |
+| `recursos_cluster_vs_nodo1.png` | CPU y RAM promedio por consulta y entorno | informe §8.3, lámina 16 |
+| `matriz_confusion_rf.png` | matriz de confusión de C3 leída de la salida real | informe §7.3 |
+
+Tablas generadas por los scripts (`resultados/tablas/`): `metricas.csv`, `tiempos.csv`
+(`code/tiempos_speedup.py`) y `recursos.csv` (`code/resumen_monitor.py`).
+
+---
+
+## 2. Lo que sigue pendiente
+
+| Clave | Dónde | Qué falta | Por qué |
 |---|---|---|---|
-| `jps_master`, `jps_slave1`, `jps_slave2` | `informe.tex` · 1.5, tabla `tab:verificacion` | daemons vivos por nodo | `evidencias/salidas/jps.txt` |
-| `report_datanodes` | `informe.tex` · 1.5, tabla `tab:verificacion` | DataNodes vivos y capacidad | `evidencias/salidas/dfsadmin.txt` |
-| `fsck_replicas` | `informe.tex` · 1.5, tabla `tab:verificacion` | réplicas por bloque | `evidencias/salidas/fsck.txt` |
-| `spark_workers` | `informe.tex` · 1.5, tabla `tab:verificacion` | workers registrados en 7077 | captura UI 8080 / log del master |
-| `smoke_test` | `informe.tex` · 1.5, tabla `tab:verificacion` | resultado del job de humo | `evidencias/salidas/smoke.txt` |
-| `lectura_esclavo` | `informe.tex` · 1.5, tabla `tab:verificacion` | `hdfs dfs -ls /` desde `slave1` | `evidencias/salidas/hdfs-ls-slave1.txt` |
-| `tiempo_scraping` | `informe.tex` · 5.4, tabla `tab:manifiesto`; `presentacion/secciones/03-elt.tex` · lámina 10 | duración del job de scraping | `resultados/scraping.json` |
-| `filas_scraping` | igual que la anterior | filas aterrizadas en HDFS | `resultados/scraping.json` |
-| `filas_curado` | `informe.tex` · 6.4, tabla `tab:eltmetricas`; `03-elt.tex` · lámina 11 | filas tras el filtro fisiológico | `resultados/elt_tablas.json` |
-| `particiones_curado`, `filas_hecho`, `particiones_hecho` | `informe.tex` · 6.4, tabla `tab:eltmetricas` | particiones y filas del hecho | `resultados/elt_tablas.json` |
-| `bytes_raw`, `bytes_curado`, `bytes_hecho`, `bytes_dim_paciente`, `bytes_dim_tiempo` | `informe.tex` · 6.4, tabla `tab:eltmetricas`; `03-elt.tex` · lámina 12 | tamaño por tabla en HDFS | `hdfs dfs -du -h /datalake/* /user/hive/warehouse` |
-| `filas_c1`, `filas_c2`, `filas_c3`, `filas_c4` | `informe.tex` · 7.1–7.4 y tabla `tab:consultas`; `04-consultas.tex` · lámina 14 | filas usadas por consulta | `resultados/metricas.csv` |
-| `columnas_c1` | `informe.tex` · 7.1 (texto de entrada/salida) | columnas del vector de entrada | `resultados/c1_mlp.json` |
-| `c1_metricas`, `c2_metricas`, `c3_metricas`, `c4_metricas` | `informe.tex` · 7.1–7.4, párrafo «Resultado» | métricas de cada consulta | `resultados/c*.json` |
-| `c1_interpretacion`, `c2_interpretacion`, `c3_interpretacion`, `c4_interpretacion` | `informe.tex` · 7.1–7.4, párrafo «Interpretación»; `04-consultas.tex` · lámina 14 | lectura de los resultados | `resultados/c*.json` |
-| `t_elt_*`, `t_c1_*` … `t_c4_*` | `informe.tex` · 8.2, tabla `tab:tiempos`; `05-rendimiento.tex` · lámina 15 | tiempos por entorno | `resultados/tiempos.csv` |
-| `s_elt`, `s_c1` … `s_c4` | igual | speedup $S = T_{\text{nodo}}/T_{\text{clúster}}$ | `resultados/tiempos.csv` |
-| `e_elt`, `e_c1` … `e_c4` | igual | eficiencia $E = S/2$ | `resultados/tiempos.csv` |
-| `etapa_elt`, `etapa_c1` … `etapa_c4` | `informe.tex` · 8.2, tabla `tab:tiempos` | etapa dominante según la UI de Spark | captura de *stages* por consulta |
-| `cpu_*_nodo`, `cpu_*_clúster`, `mem_*_nodo`, `mem_*_clúster` | `informe.tex` · 8.3, tabla `tab:recursos`; `05-rendimiento.tex` · lámina 16 | CPU (%) y memoria (MB) promedio | `resultados/recursos.csv` |
-| `acc_*`, `pre_*`, `rec_*`, `f1_*` | `informe.tex` · 9.1, tabla `tab:clasificacion`; `06-metricas.tex` · lámina 17 | métricas de clasificación por entorno | `resultados/metricas.csv` |
-| `rmse_*`, `mse_*`, `mae_*`, `r2_*` | `informe.tex` · 9.2, tabla `tab:regresion`; `06-metricas.tex` · lámina 18 | métricas de regresión por entorno | `resultados/metricas.csv` |
-| `lectura_rf`, `lectura_knn`, `lectura_mlp`, `lectura_svm` | `informe.tex` · 9.3, tabla `tab:conjunta` | una línea de lectura por modelo | tablas 9.1 y 9.2 |
-| `speedup_maximo`, `eficiencia_paralela` | `informe.tex` · resumen (abstract) | mejor speedup y su eficiencia | `resultados/tiempos.csv` |
-| `speedup_conclusion`, `eficiencia_conclusion` | `informe.tex` · 13, conclusiones | cifra que cierra el trabajo | `resultados/tiempos.csv` |
-| `explicacion_rendimiento` | `informe.tex` · 8.5; `05-rendimiento.tex` · lámina 15 | por qué el speedup es el observado | `resultados/tiempos.csv` + UI de Spark |
-| `discusion_resultados` | `informe.tex` · 12.2 | síntesis de resultados | todas las anteriores |
-| `delta_metricas` | `informe.tex` · 13 y tabla `tab:conjunta`; `06-metricas.tex` · láminas 17-18 | diferencia máxima de métricas entre entornos | `resultados/metricas.csv` |
-| `lectura_perdida` | `informe.tex` · 10; `06-metricas.tex` · lámina 19 | convergencia observada en las curvas | `evidencias/graficos/` |
+| `etapa_*` | informe §8.2 | etapa dominante de cada consulta (UI de Spark) | no se capturaron las pestañas de *stages*; la columna se sustituyó por el tiempo de pared, que sí está medido |
+| `cpu_elt_*`, `mem_elt_*` | informe §8.3 | CPU y memoria del ELT | el monitor se lanza con `code/ml/run_modelo.sh`, que cubre las cuatro consultas pero no el ELT |
 
----
+Referencias: la tabla del Anexo C del informe replica esta lista y el cuerpo ya no tiene marcadores
+salvo la leyenda de la propia convención.
 
-## 2. Capturas que faltan (se insertan solas si el archivo existe)
+## 3. Capturas que faltan (se insertan solas si el archivo existe)
 
-`informe.tex` y las láminas usan `\captura{ruta}{...}`: si el PNG existe se incluye; si no, sale
-una caja roja punteada. Basta con dejar el archivo en la ruta indicada y recompilar.
+`\captura{ruta}{...}` incluye el PNG si existe; si no, dibuja una caja roja punteada. Basta con
+dejar el archivo en la ruta indicada y recompilar.
 
 | Archivo esperado | Aparece en |
 |---|---|
@@ -65,54 +65,47 @@ una caja roja punteada. Basta con dejar el archivo en la ruta indicada y recompi
 | `evidencias/capturas/09-hdfs-raw.png` | informe 5.4, fig. `fig:cap-scr2` |
 | `evidencias/capturas/10-parquet-hdfs.png` | informe 6.4, fig. `fig:cap-parquet` |
 | `evidencias/capturas/11-show-tables.png` | informe 6.4, fig. `fig:cap-tables`; lámina 12 |
-| `evidencias/capturas/12-htop.png` | informe 8.4, fig. `fig:htop`; lámina 16 |
+| `evidencias/capturas/12-htop.png` | informe 8.4, fig. `fig:htop` (la lámina 16 ya usa la gráfica de recursos en su lugar) |
 | `evidencias/capturas/13-c1-input.png` | informe 11, fig. `fig:io-c1` |
 | `evidencias/capturas/14-c1-output.png` | informe 11, fig. `fig:io-c1o` |
 
-## 3. Gráficos que faltan
+Mientras tanto, la verificación del clúster que antes dependía de capturas está respaldada por
+texto en `evidencias/salidas/`: `status_cluster.txt`, `dfsadmin.txt`, `fsck.txt`, `smoke.txt`,
+`hdfs-ls-slave1.txt` y `24_recursos_entornos.txt`.
 
-| Archivo esperado | Aparece en | Contenido |
-|---|---|---|
-| `evidencias/graficos/01-perdida-mlp.png` | informe 10, fig. `fig:perd-mlp`; lámina 19 | pérdida del MLP por iteración |
-| `evidencias/graficos/02-rmse-svm.png` | informe 10, fig. `fig:perd-svm` | RMSE de validación del SVM |
-| `evidencias/graficos/03-f1-rf.png` | informe 10, fig. `fig:f1-rf`; lámina 19 | F1 frente a número de árboles |
-| `evidencias/graficos/04-accuracy-knn.png` | informe 10, fig. `fig:acc-knn` | exactitud frente a $k$ |
-| `evidencias/graficos/matriz_confusion_rf.png` | informe 7.3, fig. `fig:matriz` | matriz de confusión de C3 |
+## 4. Discrepancias corregidas entre el `.tex` y el código real
 
-## 4. Código que debe existir para que las rutas citadas sean reales
+Se contrastó cada extracto y cada ruta citada con los archivos del repositorio y se corrigió lo que
+no coincidía:
 
-El informe nombra archivos que todavía están por escribir (`code/` está vacío). Antes de entregar,
-los nombres deben coincidir exactamente con los del repositorio; si cambian, se actualizan la
-tabla `tab:codigo` (anexo A) y las menciones del cuerpo.
+- la base lógica es **`salud_erc`** (no `examen_cc531`, que quedó como base de prueba del
+  metastore) y las tablas son `stg_examenes`, `examen_limpio`, `fact_examen`, `dim_*` y
+  `ml_dataset` (no `raw_laboratorio` / `curado_laboratorio` / `vistas vw_*`);
+- los nombres de archivo son `code/scraping/scraping_pnda.py` (PySpark, no Scala),
+  `code/elt/10_elt_erc.sql`, `code/ml/10_mlp_regresion.scala`, `20_svm_regresion.scala`,
+  `30_rf_clasificacion.scala` y `40_knn_clasificacion.scala`;
+- **C2 no predice glucosa sino días de demora** (`dias_muestra_resultado`);
+- **C3 sí usa la creatinina** (importancia 0,7321): el texto ahora lo dice en lugar de afirmar la
+  exclusión por fuga;
+- C4 es **KNN con $k=5$** por producto cartesiano, no $k=15$ con LSH;
+- el MLP es **9-16-1 con etiqueta estandarizada**, no un `MultilayerPerceptronRegressor` de 32-16
+  con $\log(1+x)$;
+- la partición 70/30 es **al azar por fila** con semilla fija, no por paciente;
+- el Parquet del scraping aterriza en **`/parquet/pnda_erc`** (59 particiones `anio_mes`), no en
+  `/datalake/raw`;
+- el metastore del nodo único escucha en **9084** (`thrift://nodo1:9084`), no en 9083.
 
-- `code/scraping/10_scraping.scala`
-- `code/elt/20_elt.sql`, `code/elt/21_dimensiones.sql`
-- `code/ml/10_regresion_mlp.scala`, `11_regresion_svm.scala`, `20_clasificacion_rf.scala`,
-  `21_clasificacion_knn.scala`, `30_metricas.scala`
-- `scripts/tablas.py`, `scripts/graficos.py` (generan `resultados/*.csv` y `evidencias/graficos/`)
-
-Los listados Scala y SQL del informe son extractos coherentes con el diseño documentado en
-`docs/01-dataset.md` y `docs/03-hive-metastore.md`; al escribir el código final hay que
-contrastarlos línea por línea (nombres de columnas, rutas y parámetros).
-
-## 5. Texto que depende de una decisión, no de una medición
-
-| Punto | Dónde | Qué falta decidir |
-|---|---|---|
-| Referencias bibliográficas | `informe.tex`, `thebibliography` | verificar que las 12 entradas siguen siendo las que se citan en el texto |
-| Lámina de cierre | `07-cierre.tex` | confirmar el reparto de la exposición (quién dice qué) |
-| Anexo B | `informe.tex`, `anexo:repro` | los comandos deben coincidir con los scripts finales |
-
-## 6. Verificación antes de entregar
+## 5. Verificación antes de entregar
 
 ```bash
 cd exam_final/informe      && latexmk -pdf -interaction=nonstopmode informe.tex
 cd exam_final/presentacion && latexmk -pdf -interaction=nonstopmode presentacion.tex
 
-# no debe quedar ninguna clave pendiente en el PDF
-pdftotext informe.pdf - | grep -c "⟨"        # esperado: 0
+# no debe quedar ninguna clave pendiente en el PDF (solo la leyenda del Anexo C)
+pdftotext informe.pdf - | grep -c "⟨"        # esperado: 1
 pdftotext presentacion.pdf - | grep -c "⟨"   # esperado: 0
 ```
 
-Además: `grep -rn "pend{" informe/informe.tex presentacion/secciones/` debe devolver vacío salvo
-en el anexo C del informe, que se conserva como registro de lo medido.
+Estado de la última compilación (13-dic-2026): **informe 28 páginas, presentación 21 láminas, 0
+errores de LaTeX**, 1 caja `⟨clave⟩` en el informe (la leyenda del Anexo C) y 0 en la
+presentación.

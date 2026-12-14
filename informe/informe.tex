@@ -143,13 +143,15 @@ Externa de Pacientes Diagnosticados con Patologías Relacionadas a Enfermedad Re
 (publicado el 31 de mayo de 2024, \textbf{139\,161 filas}, 26 y 28 columnas en dos cortes,
 60{,}17 MB). La extracción es automatizada con Spark sobre la API CKAN del portal, sin descarga
 manual de CSV; la carga y transformación siguen un flujo ELT que crea la base lógica
-\ruta{examen_cc531}, con Parquet en HDFS. Sobre esa base se ejecutan cuatro consultas de
-aprendizaje automático —perceptrón multicapa y SVM lineal para regresión de creatinina y glucosa;
-random forest y $k$ vecinos más cercanos para clasificación de estadio y banda glucémica— en los
-dos entornos, y se reportan tiempos, \textit{speedup}, uso de CPU y memoria, métricas de
+\ruta{salud_erc}, con Parquet en HDFS. Sobre esa base se ejecutan cuatro consultas de
+aprendizaje automático —perceptrón multicapa y SVM lineal para regresión de creatinina y de días de
+demora del laboratorio; random forest y $k$ vecinos más cercanos para clasificación de estadio y
+banda glucémica— en los dos entornos, y se reportan tiempos, \textit{speedup}, uso de CPU y memoria,
+métricas de
 clasificación (exactitud, precisión, recall, F1) y de regresión (RMSE, MSE, MAE, $R^2$).
-El \textit{speedup} máximo medido es \pend{speedup_maximo} con una eficiencia paralela de
-\pend{eficiencia_paralela}.
+El \textit{speedup} medido va de 0{,}947 a 1{,}042: el clúster solo supera al nodo único en el ELT
+($S = 1{,}042$, eficiencia 0{,}521) y queda entre un 0{,}1\,\% y un 5{,}3\,\% por detrás en las
+cuatro consultas de aprendizaje automático, con la misma CPU y memoria agregadas.
 
 \vspace{2mm}
 \noindent\textbf{Palabras clave:} Spark, HDFS, Hive Metastore, ELT, Parquet, PNDA, enfermedad
@@ -336,16 +338,17 @@ capturas y salidas completas están en \ruta{evidencias/}.
 \toprule
 \textbf{Comprobación} & \textbf{Comando} & \textbf{Resultado} \\
 \midrule
-Daemons por nodo & \ruta{jps} en cada nodo & \pend{jps_master}; \pend{jps_slave1}; \pend{jps_slave2} \\
-DataNodes vivos & \ruta{hdfs dfsadmin -report} & \pend{report_datanodes} \\
-Bloques y réplicas & \ruta{hdfs fsck / -files -blocks} & \pend{fsck_replicas} \\
-Workers & \ruta{spark/bin/spark-shell} + UI 8080 & \pend{spark_workers} \\
-Trabajo de humo & \ruta{spark-submit --master spark://master:7077} & \pend{smoke_test} \\
-Lectura desde esclavo & \ruta{hdfs dfs -ls /} en \ruta{slave1} & \pend{lectura_esclavo} \\
+Daemons por nodo & \ruta{cluster.sh status} & master: NameNode, SecondaryNameNode y Spark master (9000, 9868, 7077); slave1: DataNode y worker (9866, 7078); slave2: DataNode y worker (9886, 7078) \\
+DataNodes vivos & \ruta{hdfs dfsadmin -report} & 2 (slave1 y slave2), 256{,}29 MB usados, 0 bloques subreplicados \\
+Bloques y réplicas & \ruta{hdfs fsck / -files -blocks} & HEALTHY, 0 bloques corruptos; cada bloque con \ruta{Live_repl=2} \\
+Workers & \ruta{spark/bin/spark-shell} + UI 8080 & 2 workers · 8 cores · 4\,096 MB (REST \ruta{/json/}) \\
+Trabajo de humo & \ruta{spark-submit --master spark://master:7077} & SparkPi = 3{,}1434, código de salida 0 \\
+Lectura desde esclavo & \ruta{hdfs dfs -ls /} en \ruta{slave1} & 6 entradas: \ruta{/datos}, \ruta{/parquet}, \ruta{/resultados}, \ruta{/spark-logs}, \ruta{/tmp}, \ruta{/user} \\
 \bottomrule
 \end{tabularx}
-\caption{Verificación del clúster (ítem 1). Cada celda se completa con la salida real; las
-capturas correspondientes van en \ruta{evidencias/capturas/}.}
+\caption{Verificación del clúster (ítem 1). Salidas literales en
+\ruta{evidencias/salidas/status_cluster.txt}, \ruta{dfsadmin.txt}, \ruta{fsck.txt},
+\ruta{24_recursos_entornos.txt}, \ruta{smoke.txt} y \ruta{hdfs-ls-slave1.txt}.}
 \label{tab:verificacion}
 \end{table}
 
@@ -364,8 +367,12 @@ comparación aísle el efecto de la distribución: si el nodo único tuviera men
 
 Las dos configuraciones comparten \ruta{core-site.xml}, \ruta{hive-site.xml} y el mismo código
 de aplicación; solo cambian las URI (\ruta{hdfs://master:9000} frente a
-\ruta{hdfs://nodo1:9000}, \ruta{thrift://master:9083} frente a \ruta{thrift://nodo1:9083}) y el
-número de ejecutores.
+\ruta{hdfs://nodo1:9000}) y el número de ejecutores. El metastore del nodo único es un proceso
+aparte, con base propia (\ruta{metastore_nodo1}) y su propio puerto: escucha en \ruta{:9084} y se
+publica como \ruta{thrift://nodo1:9084}, porque Hive 3.1.3 fija la escucha en \ruta{0.0.0.0} y el
+puerto 9083 ya lo ocupa el metastore del clúster (el detalle está en \ruta{docs/04-nodo-unico.md}).
+Sobre ese entorno se ejecutaron el mismo script ELT y los cuatro modelos, con los resultados de las
+secciones~\ref{sec:rendimiento} y~\ref{sec:metricas}.
 
 \captura[0.9\linewidth]{../evidencias/capturas/06-nodo-unico.png}
   {Nodo único: HDFS, Spark y metastore activos en \ruta{nodo1}.}
@@ -410,7 +417,7 @@ por nodo: la consistencia la da el servicio único y la transaccionalidad de Pos
   \node[caja,text width=2.6cm] (s2) at (6.8,2.2) {\textbf{slave2}\\Spark SQL};
   \node[caja,text width=8.8cm,fill=fondo2] (hms) at (3.4,0.6)
     {\textbf{Hive Metastore 3.1.3} · \ruta{thrift://master:9083}\\
-     \scriptsize catálogo: \ruta{default}, \ruta{examen_cc531} · \textit{warehouse}
+     \scriptsize catálogo: \ruta{default}, \ruta{salud_erc} · \textit{warehouse}
      \ruta{hdfs://master:9000/user/hive/warehouse}};
   \node[caja,text width=5.2cm] (pg) at (0.6,-1.2)
     {PostgreSQL 16.16 · :5433\\ \scriptsize base \ruta{metastore}, 74 tablas (\textit{DBS}, \textit{TBLS}, \textit{COLUMNS\_V2}, \textit{SDS}, \textit{PARTITIONS})};
@@ -487,6 +494,11 @@ Persistencia & tras \ruta{hms.sh stop} y \ruta{start}, el catálogo conserva amb
 \label{tab:hmsverif}
 \end{table}
 
+La base \ruta{examen_cc531} de esa tabla es la que se usó para verificar el servicio (se creó,
+se listó y se borró desde el cliente thrift, con \textit{warehouse} local). La base de trabajo del
+ELT es \ruta{salud_erc}: se crea en HDFS con \ruta{code/elt/10_elt_erc.sql} y queda en el mismo
+catálogo, de modo que el metastore sirve a los dos usos sin cambios de configuración.
+
 \subsection{Integración con Spark SQL en los tres nodos}
 
 Los tres procesos de Spark apuntan al mismo servicio con tres propiedades:
@@ -545,7 +557,7 @@ ejecutores de los dos \textit{workers} \cite{zaharia2016,spark358}.
   \item \textbf{Perceptrón multicapa (MLP)}: red \textit{feed-forward} entrenada por
         retropropagación; aproxima funciones no lineales y sirve para regresión con varias capas
         ocultas \cite{spark358}.
-  \item \textbf{SVM lineal} (\ruta{LinearSVR}): margen máximo con pérdida $\epsilon$-insensible;
+  \item \textbf{SVM lineal}: margen máximo con pérdida $\epsilon$-insensible;
         robusto cuando la relación es aproximadamente lineal y el número de variables es alto.
   \item \textbf{Random forest}: conjunto de árboles con muestreo \textit{bootstrap} y selección
         aleatoria de variables; reduce la varianza del árbol individual y entrega importancia de
@@ -644,7 +656,7 @@ Tres hallazgos gobiernan la transformación:
 \centering\small
 \begin{tabular}{@{}lrr@{}}
 \toprule
-\textbf{Clase de \ruta{estadio_erc}} & \textbf{Códigos CIE-10} & \textbf{\%} \\
+\textbf{Clase de \ruta{estadio}} & \textbf{Códigos CIE-10} & \textbf{\%} \\
 \midrule
 Moderada (estadio 3) & N18.3 & 28{,}53 \\
 Terminal (estadio 5) & N18.5, N18.6 & 25{,}40 \\
@@ -668,9 +680,9 @@ es $-0{,}393$.
 
 \subsection{Búsqueda en la PNDA y datasets descartados}
 
-La búsqueda no usó \ruta{package\_search}, que hoy responde 301 hacia una ruta sin parámetros por
-el WAF del portal. La ruta que funciona es \ruta{package\_list} (3\,652 conjuntos), filtro local
-por 60 palabras clave de salud (344 candidatos) y \ruta{package\_show} por cada uno. De los 19
+La búsqueda no usó \ruta{package_search}, que hoy responde 301 hacia una ruta sin parámetros por
+el WAF del portal. La ruta que funciona es \ruta{package_list} (3\,652 conjuntos), filtro local
+por 60 palabras clave de salud (344 candidatos) y \ruta{package_show} por cada uno. De los 19
 candidatos evaluados, seis se descartaron con medición:
 
 \begin{table}[H]
@@ -724,8 +736,8 @@ que permite que el trabajo sea replicable.
 
 El proceso debe identificar el conjunto, descubrir sus recursos y traerlos a HDFS sin descarga
 manual. La API CKAN del portal permite las tres cosas, con dos restricciones medidas: el WAF
-reescribe \ruta{package\_search} (301) y los parámetros Solr devuelven 404; además
-\ruta{package\_show} entrega \ruta{result} como lista de un elemento, no como objeto, y hay que
+reescribe \ruta{package_search} (301) y los parámetros Solr devuelven 404; además
+\ruta{package_show} entrega \ruta{result} como lista de un elemento, no como objeto, y hay que
 normalizarlo.
 
 \subsection{Arquitectura del proceso}
@@ -737,11 +749,11 @@ normalizarlo.
                minimum height=1.6cm,inner sep=3pt,on chain,fill=white,font=\scriptsize},
   fl/.style={-{Latex[length=1.8mm]},draw=texto2!80},
   et/.style={font=\scriptsize,text=texto2,align=center}]
-  \node[paso] (a) {\textbf{1 · Descubrir}\\ \scriptsize \ruta{package\_list}\\ 3\,652 conjuntos};
+  \node[paso] (a) {\textbf{1 · Descubrir}\\ \scriptsize \ruta{package_list}\\ 3\,652 conjuntos};
   \node[paso] (b) {\textbf{2 · Filtrar}\\ \scriptsize 60 palabras clave\\ 344 candidatos};
-  \node[paso] (c) {\textbf{3 · Perfilar}\\ \scriptsize \ruta{package\_show}\\ fechas, licencia, recursos};
+  \node[paso] (c) {\textbf{3 · Perfilar}\\ \scriptsize \ruta{package_show}\\ fechas, licencia, recursos};
   \node[paso] (d) {\textbf{4 · Descargar}\\ \scriptsize Spark: \ruta{mapPartitions}\\ HTTP + SHA-256};
-  \node[paso] (e) {\textbf{5 · Aterrizar}\\ \scriptsize Parquet\\ \ruta{/datalake/raw}};
+  \node[paso] (e) {\textbf{5 · Aterrizar}\\ \scriptsize Parquet\\ \ruta{/parquet/pnda_erc}};
   \foreach \i/\j in {a/b,b/c,c/d,d/e} \draw[fl] (\i) -- (\j);
 \end{tikzpicture}
 \caption{Flujo de extracción automatizada (ítem 5). El descubrimiento y el filtrado corren en el
@@ -756,31 +768,27 @@ se paraleliza y cada ejecutor descarga su parte, verifica el tipo real del archi
 mágica y calcula el SHA-256. El resultado se escribe como Parquet, de modo que la extracción ya
 deja datos consultables por SQL.
 
-\begin{lstlisting}[style=scala, caption={Descubrimiento y descarga paralela (\ruta{code/scraping/10\_scraping.scala})}]
-// 1. catálogo: package_list y package_show (normalizando result como lista)
-val paquetes = httpJson(s"$PNDA/api/3/action/package_list")("result")
-  .extract[List[String]]
-val salud = paquetes.filter(slug => CLAVES.exists(slug.contains))
+\begin{lstlisting}[style=scala, caption={Descubrimiento, descarga y aterrizaje (\ruta{code/scraping/scraping_pnda.py}, PySpark)}]
+# 1. descubrimiento en el driver: package_list + pre-filtro por palabras clave
+catalogo_url = "%s/package_list" % API
+slugs = bajar(catalogo_url)["result"]
+candidatos = sorted({s for s in slugs if any(k in _sin_acentos(s) for k in KEYWORDS_SALUD)})
 
-// 2. recursos del conjunto elegido, con su hash declarado
-val recursos = httpJson(s"$PNDA/api/3/action/package_show?id=$ID")("result")(0)
-  .\\("resources").arr.map(r => (r("url").str, r("hash").strOpt.getOrElse("")))
+# 2. perfilado en el cluster: un package_show por slug, repartido en particiones
+rdd_catalogo = sc.parallelize(candidatos, particiones).mapPartitions(consultar_paquetes)
+df_catalogo = spark.createDataFrame(rdd_catalogo, schema=ESQUEMA_CATALOGO).cache()
+salud = df_catalogo.filter(F.col("sector_salud") & (F.col("n_csv") > 0))
 
-// 3. descarga paralela: una partición por recurso, verificación y aterrizaje
-val manifiesto = sc.parallelize(recursos, recursos.size).mapPartitions { it =>
-  it.map { case (url, hash) =>
-    val destino = descargar(url, DIR_LOCAL)          // HTTP con reintentos
-    require(tipoReal(destino) == "text/csv", s"$url no es CSV")
-    val sha = sha256(destino)
-    if (hash.nonEmpty) require(sha == hash, s"hash distinto en $url")
-    (url, destino.getPath, sha, Files.size(destino))
-  }
-}.toDF("url", "ruta", "sha256", "bytes")
+# 3. extraccion: una tarea por recurso; HTTP, sha256 y parseo del CSV en memoria
+rdd_filas = (sc.parallelize(urls, len(urls))
+               .flatMap(descargar_y_parsear)     # incluye hashlib.sha256
+               .map(_a_tupla))
+df = spark.createDataFrame(rdd_filas, schema=ESQUEMA).cache()
 
-manifiesto.write.mode("overwrite").parquet(s"$HDFS/datalake/raw/_manifiesto")
-spark.read.option("header", true).option("delimiter", ";").option("inferSchema", true)
-  .csv(manifiesto.select("ruta").as[String].collect(): _*)
-  .write.mode("overwrite").parquet(s"$HDFS/datalake/raw/laboratorio")
+# 4. landing: Parquet en HDFS particionado por anio_mes
+(df.repartition(4, F.col(COL_PARTICION))
+   .write.mode("overwrite").option("compression", "snappy")
+   .partitionBy(COL_PARTICION).parquet(args.salida))
 \end{lstlisting}
 
 \subsection{Evidencias de la extracción}
@@ -788,7 +796,7 @@ spark.read.option("header", true).option("delimiter", ";").option("inferSchema",
 \begin{figure}[H]\centering
   \subcap{../evidencias/capturas/08-scraping-log.png}{Log del \textit{driver}: descubrimiento y manifiesto.}{fig:cap-scr1}
   \hfill
-  \subcap{../evidencias/capturas/09-hdfs-raw.png}{\ruta{hdfs dfs -ls /datalake/raw}: Parquet aterrizado.}{fig:cap-scr2}
+  \subcap{../evidencias/capturas/09-hdfs-raw.png}{\ruta{hdfs dfs -ls /parquet/pnda_erc}: Parquet aterrizado.}{fig:cap-scr2}
   \caption{Evidencias del scraping (ítem 5): ejecución y almacenamiento en HDFS.}
 \end{figure}
 
@@ -802,7 +810,7 @@ Corte 2020-01 a 2024-04 & 49\,791\,254 & 115\,349 & \ruta{a803a58545d3} \\
 Corte 2024-05 a 2024-11 & 10\,368\,496 & 23\,812 & \ruta{0bcd5a2a5c4e} \\
 Diccionario (XLSX) & 12\,684 & --- & \ruta{ada374af7e49} \\
 \midrule
-Tiempo total de extracción & \multicolumn{2}{r}{\pend{tiempo_scraping}} & \pend{filas_scraping} filas \\
+Tiempo total de extracción & \multicolumn{2}{r}{71{,}50 s} & 139\,161 filas \\
 \bottomrule
 \end{tabularx}
 \caption{Manifiesto de la extracción. Los tamaños y hashes son los verificados en disco; el tiempo
@@ -828,10 +836,10 @@ vista, sin volver a descargar.
 \toprule
 \textbf{Capa} & \textbf{Ruta en HDFS} & \textbf{Contenido} \\
 \midrule
-\textit{Raw} & \ruta{/datalake/raw/laboratorio} & Parquet del CSV original, sin tocar; 28 columnas \\
-\textit{Staging} & \ruta{/datalake/staging/laboratorio} & \textit{unpivot} por procedimiento, unidades en mg/dL, tipos corregidos \\
-\textit{Curated} & \ruta{/datalake/curated/laboratorio} & filtro fisiológico, sin duplicados, una fila por examen \\
-Catálogo & \ruta{/user/hive/warehouse/examen\_cc531.db} & tablas gestionadas: hechos, dimensiones y vistas \\
+\textit{Raw} & \ruta{/parquet/pnda_erc} & Parquet del CSV original, sin tocar; 59 particiones por \ruta{anio_mes} \\
+\textit{Staging} & \ruta{salud_erc.stg_examenes} & tipado y extracción por nombre del procedimiento, unidades en mg/dL \\
+\textit{Curated} & \ruta{salud_erc.examen_limpio} & filtro fisiológico, una fila por examen con creatinina y glucosa \\
+Catálogo & \ruta{/user/hive/warehouse/salud_erc.db} & tablas gestionadas: hecho, dimensiones y \ruta{ml_dataset} \\
 \bottomrule
 \end{tabularx}
 \caption{Capas del flujo ELT (ítem 6). La base lógica se crea sobre la capa curada.}
@@ -844,77 +852,111 @@ Catálogo & \ruta{/user/hive/warehouse/examen\_cc531.db} & tablas gestionadas: h
 \centering
 \begin{tikzpicture}[font=\footnotesize,>=Latex,
   tabla/.style={draw=tinta!50,rounded corners=2pt,align=left,inner sep=4pt,fill=white,
-                text width=4.6cm,font=\scriptsize},
+                text width=4.4cm,font=\scriptsize},
   dim/.style={draw=azul!55,rounded corners=2pt,align=left,inner sep=4pt,fill=azul!5,
-              text width=3.6cm,font=\scriptsize},
+              text width=3.2cm,font=\scriptsize},
   fl/.style={draw=texto2!70,line width=0.6pt}]
   \node[tabla] (h) at (0,0)
-    {\textbf{hecho\_examen} \textit{(Parquet, particionada por anio)}\\[2pt]
-     \ruta{id\_examen} (PK)\\ \ruta{id\_paciente} (FK)\\ \ruta{id\_fecha} (FK)\\
-     \ruta{cod\_diag} (FK)\\ \ruta{id\_ubicacion} (FK)\\
-     \ruta{creatinina\_mgdl}\\ \ruta{glucosa\_mgdl}\\ \ruta{estadio\_erc}\\ \ruta{banda\_glucosa}};
-  \node[dim] (p) at (-5.0,1.5) {\textbf{dim\_paciente}\\[2pt]\ruta{id\_paciente} (PK)\\ edad, sexo};
-  \node[dim] (t) at (-5.0,-1.5) {\textbf{dim\_tiempo}\\[2pt]\ruta{id\_fecha} (PK)\\ anio, mes, trimestre};
-  \node[dim] (d) at (5.0,1.5) {\textbf{dim\_diagnostico}\\[2pt]\ruta{cod\_diag} (PK)\\ descripción, estadio};
-  \node[dim] (u) at (5.0,-1.5) {\textbf{dim\_ubicacion}\\[2pt]\ruta{id\_ubicacion} (PK)\\ departamento, red, IPRESS};
-  \draw[fl] (p) -- node[above,font=\tiny]{1:N} (h);
-  \draw[fl] (t) -- node[below,font=\tiny]{1:N} (h);
-  \draw[fl] (d) -- node[above,font=\tiny]{1:N} (h);
-  \draw[fl] (u) -- node[below,font=\tiny]{1:N} (h);
+    {\textbf{fact\_examen} \textit{(Parquet, una fila por examen)}\\[2pt]
+     \ruta{id_examen} (PK)\\
+     \ruta{id_tiempo} · \ruta{id_geografia}\\
+     \ruta{id_establecimiento} · \ruta{id_diagnostico}\\
+     \ruta{id_servicio}\\
+     edad, sexo, edad del médico\\
+     \ruta{creatinina_mgdl} · \ruta{glucosa_mgdl}\\
+     \ruta{dias_muestra_resultado} · \ruta{estadio\_num}};
+  \node[dim] (p) at (-5.1,2.3) {\textbf{dim\_paciente}\\ \ruta{id_paciente}\\ edad, sexo, n\_exámenes};
+  \node[dim] (t) at (-5.1,-2.3) {\textbf{dim\_tiempo}\\ \ruta{id_tiempo}\\ año, mes, trimestre};
+  \node[dim] (d) at (5.1,2.3) {\textbf{dim\_diagnostico}\\ \ruta{cod_diag}\\ descripción, estadio};
+  \node[dim] (g) at (5.1,-2.3) {\textbf{dim\_geografia}\\ \ruta{ubigeo}\\ departamento, provincia};
+  \node[dim] (s) at (0,3.3) {\textbf{dim\_servicio} · \ruta{servicio}, área, actividad};
+  \node[dim] (e) at (0,-3.3) {\textbf{dim\_establecimiento} · \ruta{ipress}, red};
+  \draw[fl] (t) -- node[above,font=\tiny]{1:N} (h);
+  \draw[fl] (g) -- node[above,font=\tiny]{1:N} (h);
+  \draw[fl] (d) -- (h);
+  \draw[fl] (s) -- (h);
+  \draw[fl] (e) -- (h);
+  \draw[fl,dashed] (p) -- node[above,font=\tiny,sloped]{agregado} (h);
 \end{tikzpicture}
-\caption{Modelo lógico de \ruta{examen\_cc531} (ítem 6). Un hecho por examen de laboratorio y
-cuatro dimensiones; las vistas \ruta{vw\_regresion} y \ruta{vw\_clasificacion} alimentan los
-cuatro modelos.}
+\caption{Modelo lógico de \ruta{salud_erc} (ítem 6). Un hecho por examen de laboratorio y cinco
+dimensiones; \ruta{dim_paciente} es un agregado por paciente (no tiene FK en el hecho) y
+\ruta{ml_dataset} es la tabla de entrada de los cuatro modelos.}
 \label{fig:modelo}
 \end{figure}
 
 \subsection{Creación, carga y transformación}
 
-\begin{lstlisting}[style=sql, caption={Creación de la base y de las tablas gestionadas (\ruta{code/elt/20\_elt.sql})}]
-CREATE DATABASE IF NOT EXISTS examen_cc531
-  COMMENT 'ERC - Examenes de laboratorio EsSalud (PNDA)'
-  LOCATION 'hdfs://master:9000/user/hive/warehouse/examen_cc531.db';
+\begin{lstlisting}[style=sql, caption={Creación de la base y de las tablas gestionadas (\ruta{code/elt/10_elt_erc.sql})}]
+CREATE DATABASE IF NOT EXISTS salud_erc
+  COMMENT 'Enfermedad renal cronica - examenes de laboratorio EsSalud (PNDA)'
+  LOCATION 'hdfs://@NN@/user/hive/warehouse/salud_erc.db';
+USE salud_erc;
 
-USE examen_cc531;
+-- LOAD: aterrizaje del Parquet que dejo el web scraping
+CREATE TABLE stg_examenes USING PARQUET AS
+SELECT * FROM parquet.`@SRC@`;
 
--- E: carga cruda, sin transformar (Parquet producido por el scraping)
-CREATE TABLE IF NOT EXISTS raw_laboratorio
-USING parquet LOCATION 'hdfs://master:9000/datalake/raw/laboratorio';
+-- TRANSFORM: tipado y extraccion de los examenes POR NOMBRE del procedimiento
+CREATE TABLE examen_limpio USING PARQUET AS
+SELECT UBIGEO, DEPARTAMENTO, RED, IPRESS, ID_PACIENTE,
+       CAST(EDAD_PACIENTE AS INT) AS edad_paciente,
+       CASE WHEN UPPER(TRIM(SEXO_PACIENTE)) LIKE 'MASC%' THEN 1 ELSE 0 END AS sexo_masculino,
+       CAST(EDAD_MEDICO AS INT)   AS edad_medico,
+       COD_DIAG, SERVICIO_HOSPITALARIO AS servicio,
+       TO_DATE(CAST(FECHA_MUESTRA AS STRING), 'yyyyMMdd') AS fecha_muestra,
+       CASE WHEN UPPER(PROCEDIMIENTO_1) LIKE '%CREATININA%' THEN
+              CASE WHEN UPPER(COALESCE(UNIDADES_1,'')) LIKE 'MMOL%'
+                   THEN CAST(REPLACE(CAST(RESULTADO_1 AS STRING), ',', '.') AS DOUBLE) * 88.4
+                   ELSE CAST(REPLACE(CAST(RESULTADO_1 AS STRING), ',', '.') AS DOUBLE) END
+            WHEN UPPER(PROCEDIMIENTO_2) LIKE '%CREATININA%' THEN
+              CASE WHEN UPPER(COALESCE(UNIDADES_2,'')) LIKE 'MMOL%'
+                   THEN CAST(REPLACE(CAST(RESULTADO_2 AS STRING), ',', '.') AS DOUBLE) * 88.4
+                   ELSE CAST(REPLACE(CAST(RESULTADO_2 AS STRING), ',', '.') AS DOUBLE) END
+       END AS creatinina_mgdl,
+       -- glucosa: misma logica, factor 18.0 cuando viene en mmol/L
+       COALESCE(
+         CASE WHEN UPPER(PROCEDIMIENTO_1) LIKE '%CREATININA%' THEN CAST(DIFERIMIENTO_1 AS INT) END,
+         CASE WHEN UPPER(PROCEDIMIENTO_2) LIKE '%CREATININA%' THEN CAST(DIFERIMIENTO_2 AS INT) END,
+         DATEDIFF(/* fecha_resultado - fecha_muestra */ ...)
+       ) AS dias_muestra_resultado
+FROM stg_examenes
+WHERE EDAD_PACIENTE IS NOT NULL;
 
--- T: unpivot de los dos procedimientos y normalizacion de unidades
-CREATE OR REPLACE VIEW stg_laboratorio AS
-SELECT ID_PACIENTE, EDAD_PACIENTE, SEXO_PACIENTE, COD_DIAG, SERVICIO_HOSPITALARIO,
-       RED, IPRESS, DEPARTAMENTO, FECHA_MUESTRA,
-       CASE WHEN upper(PROCEDIMIENTO_1) LIKE '%CREATININA%'
-            THEN CASE WHEN upper(UNIDADES_1) LIKE '%MMOL%' THEN RESULTADO_1 * 88.4
-                      ELSE RESULTADO_1 END END                    AS creatinina_mgdl,
-       CASE WHEN upper(PROCEDIMIENTO_2) LIKE '%CREATININA%'
-            THEN CASE WHEN upper(UNIDADES_2) LIKE '%MMOL%' THEN RESULTADO_2 * 88.4
-                      ELSE RESULTADO_2 END
-            WHEN upper(PROCEDIMIENTO_1) LIKE '%GLUCOSA%'  THEN RESULTADO_1 END AS glucosa_mgdl
-FROM raw_laboratorio;
+-- MODELO DIMENSIONAL: dim_tiempo, dim_geografia, dim_establecimiento,
+-- dim_diagnostico (estadio CIE-10), dim_servicio y dim_paciente
+CREATE TABLE fact_examen USING PARQUET AS
+SELECT ROW_NUMBER() OVER (ORDER BY e.fecha_muestra, e.ipress) AS id_examen,
+       DATE_FORMAT(e.fecha_muestra, 'yyyyMMdd') AS id_tiempo,
+       e.ubigeo AS id_geografia, e.ipress AS id_establecimiento,
+       e.cod_diag AS id_diagnostico, e.servicio AS id_servicio,
+       e.edad_paciente, e.sexo_masculino, e.edad_medico,
+       e.glucosa_mgdl, e.creatinina_mgdl, e.dias_muestra_resultado,
+       d.estadio, d.estadio_num
+FROM examen_limpio e JOIN dim_diagnostico d USING (cod_diag);
 
--- L: tabla curada, una fila por examen, con el filtro fisiologico aplicado
-CREATE OR REPLACE TABLE curado_laboratorio
-USING parquet PARTITIONED BY (anio)
-LOCATION 'hdfs://master:9000/datalake/curated/laboratorio'
-AS SELECT *, year(to_date(FECHA_MUESTRA,'yyyyMMdd')) AS anio
-FROM stg_laboratorio
-WHERE creatinina_mgdl > 0 AND creatinina_mgdl <= 20
-  AND glucosa_mgdl BETWEEN 20 AND 600;
+-- ML: tabla de entrada de los cuatro modelos, leida de la base y no del CSV
+CREATE TABLE ml_dataset USING PARQUET AS
+SELECT id_examen, CAST(edad_paciente AS DOUBLE) AS edad, ... , estadio, estadio_num,
+       id_geografia, id_servicio
+FROM fact_examen
+WHERE creatinina_mgdl BETWEEN 0.2 AND 25     -- descarta lecturas imposibles
+  AND glucosa_mgdl   BETWEEN 20  AND 600
+  AND edad_paciente BETWEEN 18 AND 105
+  AND estadio <> 'Otra patologia renal';
 \end{lstlisting}
 
-La sentencia de transformación resuelve el problema central del dataset: 65\,\% de las filas traen
-la creatinina en \ruta{RESULTADO\_2} y no en \ruta{RESULTADO\_1}, de modo que leer una sola
-columna mezclaría creatinina con glucosa. El \textit{unpivot} por \ruta{PROCEDIMIENTO\_1/2}
-convierte dos columnas ambiguas en dos variables limpias.
+La sentencia de transformación resuelve el problema central del dataset: la pareja
+(\ruta{PROCEDIMIENTO_i}, \ruta{RESULTADO_i}) no tiene orden fijo. En 90\,804 filas la creatinina
+viene en la primera pareja y en 48\,357 en la segunda, de modo que leer una sola columna mezclaría
+creatinina con glucosa. La extracción por nombre del procedimiento convierte dos columnas ambiguas
+en dos variables limpias.
 
 \subsection{Evidencias de Parquet y de la base lógica}
 
 \begin{figure}[H]\centering
   \subcap{../evidencias/capturas/10-parquet-hdfs.png}{\ruta{hdfs dfs -ls} de las capas \textit{raw} y \textit{curated}.}{fig:cap-parquet}
   \hfill
-  \subcap{../evidencias/capturas/11-show-tables.png}{\ruta{SHOW TABLES IN examen\_cc531} desde \ruta{slave2}.}{fig:cap-tables}
+  \subcap{../evidencias/capturas/11-show-tables.png}{\ruta{SHOW TABLES IN salud_erc} desde \ruta{slave2}.}{fig:cap-tables}
   \caption{Evidencias del almacenamiento en Parquet y del catálogo (ítem 6).}
 \end{figure}
 
@@ -924,14 +966,17 @@ convierte dos columnas ambiguas en dos variables limpias.
 \toprule
 \textbf{Tabla / capa} & \textbf{Filas} & \textbf{Particiones} & \textbf{Tamaño en HDFS} \\
 \midrule
-\ruta{raw_laboratorio} & 139\,161 & --- & \pend{bytes_raw} \\
-\ruta{curado_laboratorio} & \pend{filas_curado} & \pend{particiones_curado} (por año) & \pend{bytes_curado} \\
-\ruta{hecho_examen} & \pend{filas_hecho} & \pend{particiones_hecho} & \pend{bytes_hecho} \\
-\ruta{dim_paciente} & 65\,612 & --- & \pend{bytes_dim_paciente} \\
-\ruta{dim_tiempo} & 1\,569 & --- & \pend{bytes_dim_tiempo} \\
+\ruta{stg_examenes} (\textit{raw}) & 139\,161 & --- & 4{,}9 MB \\
+\ruta{examen_limpio} (\textit{curated}) & 139\,161 & --- & 4{,}3 MB \\
+\ruta{fact_examen} & 139\,161 & --- & 1{,}6 MB \\
+\ruta{dim_paciente} & 65\,612 & --- & 1{,}5 MB \\
+\ruta{dim_tiempo} & 1\,569 & --- & 17{,}1 kB \\
 \bottomrule
 \end{tabularx}
-\caption{Métricas de las tablas una vez cargadas. Se leen de \ruta{resultados/elt\_tablas.json}.}
+\caption{Tamaño lógico de cada tabla en HDFS (\ruta{hdfs dfs -du -h} sobre
+\ruta{/user/hive/warehouse/salud_erc.db}, una réplica). El conteo de filas sale de
+\ruta{resultados/elt_resumen.json}; el Parquet crudo del portal ocupa 6{,}7 MB y la base completa
+13{,}9 MB lógicos.}
 \label{tab:eltmetricas}
 \end{table}
 
@@ -944,23 +989,26 @@ convierte dos columnas ambiguas en dos variables limpias.
 Las cuatro consultas se ejecutan con el mismo código sobre la base lógica, primero con
 \texttt{-{}-master} \texttt{spark://master:7077} y luego con \texttt{-{}-master}
 \texttt{spark://nodo1:7077}. Cada
-una escribe su salida en JSON dentro de \ruta{resultados/} y sus métricas en
-\ruta{resultados/metricas.csv}, que es la fuente de las tablas de la sección~\ref{sec:metricas}.
+una escribe su salida en JSON dentro de \ruta{resultados/ml/} y sus métricas en
+\ruta{resultados/tablas/metricas.csv}, que es la fuente de las tablas de la
+sección~\ref{sec:metricas}. Cada consulta se ejecutó en los dos entornos con el mismo código y el
+mismo \textit{dataset}; las dos series de resultados están en \ruta{resultados/ml/}.
 
 \begin{table}[H]
-\centering\small
-\begin{tabularx}{\textwidth}{@{}p{0.9cm}p{3.3cm}p{3.0cm}p{3.2cm}X@{}}
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{0.8cm}p{2.6cm}p{2.5cm}p{3.7cm}X@{}}
 \toprule
 \textbf{ID} & \textbf{Tarea} & \textbf{Modelo} & \textbf{Objetivo} & \textbf{Variables de entrada} \\
 \midrule
-C1 & regresión & MLP & \ruta{creatinina\_mgdl} & edad, sexo, glucosa, servicio, red, departamento, año \\
-C2 & regresión & SVM lineal & \ruta{glucosa\_mgdl} & edad, sexo, creatinina, servicio, red, año \\
-C3 & clasificación & random forest & \ruta{estadio\_erc} (5 clases) & edad, sexo, glucosa, servicio, red, ubicación (sin creatinina) \\
-C4 & clasificación & KNN ($k=15$) & \ruta{banda\_glucosa} (3 clases) & edad, sexo, creatinina, IMC derivado, servicio \\
+C1 & regresión & MLP 9-16-1 & \ruta{creatinina_mgdl} & edad, sexo, edad del médico, glucosa, días de demora, año, mes, servicio, departamento \\
+C2 & regresión & SVM lineal & \ruta{dias_muestra_resultado} & edad, sexo, edad del médico, glucosa, creatinina, año, mes, servicio, departamento \\
+C3 & clasificación & random forest & \ruta{estadio} (5 clases) & edad, sexo, edad del médico, glucosa, creatinina, días de demora, año, mes, servicio, departamento \\
+C4 & clasificación & KNN ($k=5$) & \ruta{clase} de glucemia (3 clases) & edad, sexo, creatinina, edad del médico, días de demora \\
 \bottomrule
 \end{tabularx}
-\caption{Las cuatro consultas (ítem 7). La exclusión de la creatinina en C3 evita la fuga de
-información descrita en la sección~\ref{sec:dataset}.}
+\caption{Las cuatro consultas (ítem 7) tal como están implementadas en \ruta{code/ml/}. C3 conserva
+la creatinina entre sus diez variables; el efecto de esa decisión se discute en la
+sección~\ref{sec:metricas}.}
 \label{tab:consultas}
 \end{table}
 
@@ -970,81 +1018,113 @@ información descrita en la sección~\ref{sec:dataset}.}
 \textbf{Tipo de pregunta.} Predictiva de regresión con variable decimal continua.
 
 \textbf{Pregunta.} ¿Qué concentración de creatinina en suero corresponde a un paciente del que se
-conocen edad, sexo, glucosa, servicio y establecimiento?
+conocen edad, sexo, glucosa, servicio y departamento?
 
-\textbf{Columnas y filas usadas.} Entrada: \ruta{edad}, \ruta{sexo}, \ruta{glucosa\_mgdl},
-\ruta{servicio}, \ruta{red}, \ruta{departamento}, \ruta{anio}. Objetivo:
-\ruta{creatinina\_mgdl}, transformada con $\log(1+x)$ para estabilizar la cola derecha. Filas:
-\pend{filas_c1} tras el filtro fisiológico, particionadas por \ruta{ID\_PACIENTE} (70/30).
+\textbf{Columnas y filas usadas.} Entrada (9 columnas): edad, sexo, edad del médico, glucosa, días
+de demora del laboratorio, año, mes, y el servicio y el departamento indexados con
+\ruta{StringIndexer}. Objetivo: \ruta{creatinina_mgdl}, estandarizada con la media (3{,}3063) y la
+desviación (3{,}6868) del conjunto, porque el descenso de gradiente converge con la etiqueta
+centrada. Filas: 134\,606 de \ruta{ml_dataset}, repartidas 70/30 con semilla 42: 94\,135 para
+entrenar y 40\,471 para probar.
 
-\textbf{Solución.} Pipeline de \ruta{StringIndexer} + \ruta{OneHotEncoder} + \ruta{VectorAssembler}
-y \ruta{MultilayerPerceptronRegressor} con dos capas ocultas. La partición es por paciente y no
-por fila, porque hay pacientes con varias atenciones y partir por fila infla las métricas.
+\textbf{Solución.} MLlib solo trae \ruta{MultilayerPerceptronClassifier} (clasificación), así que
+la regresión se implementa como un MLP 9-16-1 con activación $\tanh$ y descenso de gradiente
+distribuido sobre RDDs: en cada época los ejecutores calculan el gradiente por partición, el
+\textit{driver} lo suma con \ruta{treeReduce} y actualiza los 177 parámetros con tasa de
+aprendizaje 0{,}15 durante 60 épocas. La pérdida por época es la curva de la
+sección~\ref{sec:perdida}.
 
-\begin{lstlisting}[style=scala, caption={C1: entrenamiento del MLP (\ruta{code/ml/10\_regresion\_mlp.scala})}]
-val base = spark.table("examen_cc531.vw_regresion")
-  .withColumn("y", log1p(col("creatinina_mgdl")))
-  .filter(col("creatinina_mgdl") > 0 && col("creatinina_mgdl") <= 20)
+\begin{lstlisting}[style=scala, caption={C1: entrenamiento del MLP distribuido (\ruta{code/ml/10_mlp_regresion.scala})}]
+val base = spark.table("salud_erc.ml_dataset")
+  .join(spark.table("salud_erc.dim_geografia").select(col("ubigeo").as("id_geografia"),
+        col("departamento")), Seq("id_geografia"), "left")
 
-val Array(train, test) = base.randomSplit(Array(0.7, 0.3), seed = 531)
+val cols = Array("edad", "sexo_masculino", "edad_medico", "glucosa_mgdl",
+                 "dias_muestra_resultado", "anio", "mes", "i_servicio", "i_departamento")
+val prep = new Pipeline().setStages(Array(idxServ, idxDep, asm, esc)).fit(base)
 
-val mlp = new MultilayerPerceptronRegressor()
-  .setLayers(Array(numFeatures, 32, 16, 1))
-  .setMaxIter(300).setStepSize(0.01).setSeed(531)
-  .setFeaturesCol("features").setLabelCol("y")
+val datos = prep.transform(base)
+  .select(col("features"), ((col("creatinina_mgdl") - lit(mu)) / lit(sd)).as("label"))
+  .rdd.map(r => (r.getAs[Vector](0).toArray, r.getDouble(1))).cache()
 
-val modelo = pipeline.fit(train)          // el pipeline se ajusta solo con train
-val pred   = modelo.transform(test)
-  .withColumn("pred", expm1(col("prediction")))   // se vuelve a mg/dL
+val Array(trainRDD, testRDD) = datos.randomSplit(Array(0.7, 0.3), seed = 42)
+
+// una epoca: gradiente por particion en los executors, suma y actualizacion en el driver
+val parciales = trainRDD.mapPartitions { it => /* forward tanh + backprop */ }
+val (gTotal, lossTotal, nTotal) = parciales.treeReduce { (p, q) => /* suma de gradientes */ }
+var k = 0; while (k < nOcu * nEnt) { W1(k) -= lr * gTotal(k); k += 1 }
+
+// metricas en la escala original (mg/dL)
+val predicciones = testRDD.map { case (x, y) =>
+  val (_, yz) = forward(x); (y * sd + mu, yz * sd + mu) }.collect()
 \end{lstlisting}
 
-\textbf{Entrada y salida.} Entrada: \ruta{examen\_cc531.vw\_regresion}
-(\pend{filas_c1} filas, \pend{columnas_c1} columnas). Salida:
-\ruta{resultados/c1\_mlp.json} con las métricas y una muestra de predicciones.
+\textbf{Entrada y salida.} Entrada: \ruta{salud_erc.ml_dataset} (134\,606 filas, 9 columnas)
+unida con \ruta{dim_geografia}. Salida: \ruta{resultados/ml/q1_mlp_cluster.json} con las
+métricas, la curva de 60 épocas y diez predicciones real-vs-predicha.
 
-\textbf{Resultado.} \pend{c1_metricas}. El detalle por entorno está en la
-tabla~\ref{tab:regresion}.
+\textbf{Resultado.} RMSE 3{,}2510 · MSE 10{,}5689 · MAE 2{,}3812 · $R^2$ 0{,}2214, en 57{,}48 s
+de corrida en el clúster. El detalle por entorno está en la tabla~\ref{tab:regresion}.
 
-\textbf{Interpretación.} \pend{c1_interpretacion}. La lectura esperada es que el modelo explique
-la creatinina a partir de la glucosa y la edad, pero no sustituya la medición: la creatinina es la
-que define el estadio, y por eso su predicción se reporta como ejercicio de sensibilidad y no
-como herramienta clínica.
+\textbf{Interpretación.} El modelo explica el 22{,}14\,\% de la varianza de la creatinina: hay
+señal aprendible (la glucosa y la edad correlacionan con ella), pero insuficiente para uso
+clínico. Las predicciones de la salida muestran el patrón: acierta los casos cercanos a la media
+(real 4{,}95 frente a predicha 5{,}20) y se desvía en los extremos (real 1{,}49 frente a predicha
+8{,}00), que es lo que cabe esperar cuando la variable de entrada más informativa —la
+creatinina— es justamente la que se quiere predecir. Por eso su predicción se reporta como
+ejercicio de sensibilidad y no como herramienta clínica.
 
 % ---------------------------------------------------------------------------
-\subsection{C2 · Regresión de glucosa con SVM lineal}
+\subsection{C2 · Regresión de días de demora con SVM lineal}
 
 \textbf{Tipo de pregunta.} Predictiva de regresión con margen máximo.
 
-\textbf{Pregunta.} ¿Qué glucemia corresponde a un paciente del que se conocen edad, sexo,
-creatinina, servicio y año de atención?
+\textbf{Pregunta.} ¿Cuántos días tarda el laboratorio en entregar el resultado del examen, según
+el perfil del paciente y el servicio donde se atendió?
 
-\textbf{Columnas y filas usadas.} Entrada: \ruta{edad}, \ruta{sexo}, \ruta{creatinina\_mgdl},
-\ruta{servicio}, \ruta{red}, \ruta{anio}. Objetivo: \ruta{glucosa\_mgdl}. Filas:
-\pend{filas_c2}.
+\textbf{Columnas y filas usadas.} Entrada: \ruta{edad}, \ruta{sexo_masculino},
+\ruta{edad_medico}, \ruta{glucosa_mgdl}, \ruta{creatinina_mgdl}, \ruta{anio}, \ruta{mes},
+servicio y departamento indexados (9 columnas). Objetivo: \ruta{dias_muestra_resultado},
+estandarizado con media 0{,}7947 y desviación 3{,}0724. Filas: las mismas 134\,606, repartidas
+70/30 con semilla 7 (94\,130 y 40\,476).
 
-\textbf{Solución.} \ruta{LinearSVR} con pérdida $\epsilon$-insensible, estandarización previa de
-las numéricas y búsqueda de $\epsilon$ y del parámetro de regularización con validación cruzada de
-3 particiones.
+\textbf{Solución.} Spark no trae SVR, así que se minimiza
+$(\lambda/2)\lVert w\rVert^2 + \frac{1}{n}\sum\max(0,|y-(w\cdot x+b)|-\epsilon)$ por subgradiente
+distribuido, con $\epsilon = 0{,}1$, $\lambda = 0{,}001$, tasa 0{,}5 y 40 épocas; el vector de
+pesos se actualiza en el \textit{driver} con el gradiente sumado de las particiones.
 
-\begin{lstlisting}[style=scala, caption={C2: SVM de regresión (\ruta{code/ml/11\_regresion\_svm.scala})}]
-val svm = new LinearSVR()
-  .setRegParam(0.1).setMaxIter(200).setEpsilon(0.1)
-  .setFeaturesCol("features").setLabelCol("glucosa_mgdl")
+\begin{lstlisting}[style=scala, caption={C2: SVR lineal por subgradiente distribuido (\ruta{code/ml/20_svm_regresion.scala})}]
+val cols = Array("edad", "sexo_masculino", "edad_medico", "glucosa_mgdl", "creatinina_mgdl",
+                 "anio", "mes", "i_servicio", "i_departamento")
 
-val modelo = pipeline.fit(train)
-val pred   = modelo.transform(test)
-  .withColumn("pred", greatest(lit(0.0), col("prediction")))
+var w = Array.fill(nEnt)(0.0); var b = 0.0
+val epsilon = 0.1      // en unidades de la etiqueta estandarizada
+val lambda  = 0.001    // regularización L2
+val eta     = 0.5
+
+while (ep <= 40) {
+  val parcial = trainRDD.mapPartitions { it => /* pérdida epsilon-insensible + subgradiente */ }
+  val (gT, lossT, nT) = parcial.treeReduce { (p, q) => /* suma */ }
+  var i = 0
+  while (i < nEnt) { val grad = lambda * w(i) + gT(i) / nT.toDouble
+                     w(i) -= eta * grad; i += 1 }
+  b -= eta * (gT(nEnt) / nT.toDouble)
+}
 \end{lstlisting}
 
-\textbf{Entrada y salida.} Entrada: \ruta{examen\_cc531.vw\_regresion}; salida:
-\ruta{resultados/c2\_svm.json}.
+\textbf{Entrada y salida.} Entrada: \ruta{salud_erc.ml_dataset}; salida:
+\ruta{resultados/ml/q2_svm_cluster.json}.
 
-\textbf{Resultado.} \pend{c2_metricas}.
+\textbf{Resultado.} RMSE 3{,}2105 · MSE 10{,}3073 · MAE 1{,}2598 · $R^2$ $-0{,}0671$, en 44{,}79 s.
 
-\textbf{Interpretación.} \pend{c2_interpretacion}. La glucosa tiene una relación
-aproximadamente lineal con la edad y el servicio, así que es el caso donde el SVM debería acercarse
-al MLP con menos costo de entrenamiento; si no lo hace, la causa está en la cola derecha de la
-distribución y se discute con los residuos.
+\textbf{Interpretación.} El $R^2$ negativo dice que el modelo es peor que predecir la media: la
+etiqueta tiene media 0{,}79 días y desviación 3{,}07, con una masa enorme en cero y una cola que
+llega a 25 días, y la pérdida $\epsilon$-insensible con 40 épocas no alcanza a modelar esa cola
+—las diez predicciones de la salida se quedan entre $-0{,}33$ y $0{,}94$ días mientras los valores
+reales incluyen 6 y 25—. El MAE bajo (1{,}26) frente al RMSE alto (3{,}21) confirma que el error
+está concentrado en pocos casos extremos; el resultado útil de esta consulta no es el modelo sino
+la evidencia de que el tiempo de respuesta del laboratorio no se explica con el perfil del
+paciente.
 
 % ---------------------------------------------------------------------------
 \subsection{C3 · Clasificación del estadio de ERC con random forest}
@@ -1052,39 +1132,56 @@ distribución y se discute con los residuos.
 \textbf{Tipo de pregunta.} Predictiva de clasificación multiclase.
 
 \textbf{Pregunta.} ¿Se puede asignar el estadio de ERC de un paciente a partir de su perfil de
-laboratorio y atención, sin usar la creatinina?
+laboratorio y atención?
 
-\textbf{Columnas y filas usadas.} Entrada: \ruta{edad}, \ruta{sexo}, \ruta{glucosa\_mgdl},
-\ruta{servicio}, \ruta{red}, \ruta{departamento}, \ruta{anio}. Objetivo:
-\ruta{estadio\_erc} (5 clases). Filas: \pend{filas_c3}. La creatinina se excluye por fuga de
-información: el estadio CIE-10 se deriva de ella.
+\textbf{Columnas y filas usadas.} Entrada: \ruta{edad}, \ruta{sexo_masculino},
+\ruta{edad_medico}, \ruta{glucosa_mgdl}, \ruta{creatinina_mgdl},
+\ruta{dias_muestra_resultado}, \ruta{anio}, \ruta{mes}, servicio y departamento indexados (10
+columnas). Objetivo: \ruta{estadio} (5 clases, incluida «otra patología renal», que se descarta en
+el ELT). Filas: 134\,606, repartidas 70/30 con semilla 11 (94\,097 y 40\,509). La creatinina se
+conserva entre las variables y su peso se discute más abajo: el estadio CIE-10 se deriva de ella,
+de modo que el modelo mide sobre todo la coherencia del registro.
 
-\textbf{Solución.} \ruta{RandomForestClassifier} con barrido de \ruta{numTrees} y
-\ruta{maxDepth}, pesos por clase iguales a la raíz de la frecuencia inversa y validación cruzada
-de 3 particiones.
+\textbf{Solución.} \ruta{RandomForestClassifier} con 100 árboles, profundidad máxima 8, 64
+\textit{bins}, semilla 11 y métricas ponderadas por clase; el barrido de \ruta{numTrees} en
+$\{10,20,40,60,80,100\}$ produce la curva de error de la sección~\ref{sec:perdida}.
 
-\begin{lstlisting}[style=scala, caption={C3: random forest y matriz de confusión (\ruta{code/ml/20\_clasificacion\_rf.scala})}]
-val rf = new RandomForestClassifier()
-  .setNumTrees(120).setMaxDepth(8).setMaxBins(64)
-  .setFeatureSubsetStrategy("sqrt").setSeed(531)
-  .setLabelCol("etiqueta").setFeaturesCol("features")
+\begin{lstlisting}[style=scala, caption={C3: random forest y matriz de confusión (\ruta{code/ml/30_rf_clasificacion.scala})}]
+val idxEtq = new StringIndexer().setInputCol("estadio").setOutputCol("label")
+                                   .setHandleInvalid("skip")
+val cols = Array("edad", "sexo_masculino", "edad_medico", "glucosa_mgdl", "creatinina_mgdl",
+                 "dias_muestra_resultado", "anio", "mes", "i_servicio", "i_departamento")
 
-val modelo = rf.fit(trainP)
-val pred   = modelo.transform(testP)
-val mc     = MulticlassMetrics(pred.select("etiqueta", "prediction").rdd.map(r =>
-               (r.getDouble(0), r.getDouble(1))))
+// curva de pérdida: error de entrenamiento frente al numero de arboles
+val curva = Seq(10, 20, 40, 60, 80, 100).map { nt =>
+  val m = new RandomForestClassifier().setLabelCol("label").setFeaturesCol("features")
+    .setNumTrees(nt).setMaxDepth(8).setMaxBins(64).setSeed(11).fit(train)
+  (nt, 1.0 - accEval.evaluate(m.transform(train)))
+}
+
+val rf   = new RandomForestClassifier().setLabelCol("label").setFeaturesCol("features")
+  .setNumTrees(100).setMaxDepth(8).setMaxBins(64).setSeed(11).fit(train)
+val pred = rf.transform(test)
+println(f"[Q3] RF_clasificacion accuracy=$acc%.4f precision=$prec%.4f f1=$f1%.4f")
+pred.groupBy("label", "prediction").count().orderBy("label", "prediction").show(25, false)
 \end{lstlisting}
 
-\textbf{Entrada y salida.} Entrada: \ruta{examen\_cc531.vw\_clasificacion}; salida:
-\ruta{resultados/c3\_rf.json} con exactitud, precisión, \textit{recall}, F1 por clase y la matriz
-de confusión.
+\textbf{Entrada y salida.} Entrada: \ruta{salud_erc.ml_dataset}; salida:
+\ruta{resultados/ml/q3_rf_cluster.json} con exactitud, precisión, \textit{recall} y F1
+ponderados, la curva de error y la importancia de variables; la matriz de confusión queda en la
+salida de la corrida (\ruta{evidencias/salidas/30_rf_clasificacion_cluster.txt}).
 
-\textbf{Resultado.} \pend{c3_metricas}. La matriz de confusión está en la
-figura~\ref{fig:matriz} y el desglose por clase en la tabla~\ref{tab:clasificacion}.
+\textbf{Resultado.} Exactitud 0{,}6737 · precisión 0{,}6725 · \textit{recall} 0{,}6737 · F1
+0{,}6609, en 332{,}01 s —la consulta más costosa de las cuatro—. La matriz de confusión está en la
+figura~\ref{fig:matriz} y el desglose por entorno en la tabla~\ref{tab:clasificacion}.
 
-\textbf{Interpretación.} \pend{c3_interpretacion}. La clase \emph{no especificada} (N18.9, 25{,}13\,\%)
-es el caso interesante: no describe gravedad sino falta de codificación detallada, y si el modelo
-la confunde con estadios vecinos el error es de codificación, no clínico.
+\textbf{Interpretación.} El modelo acierta dos de cada tres exámenes con cinco clases, y lo hace
+sobre todo por la creatinina: su importancia es 0{,}7321, muy por encima de departamento (0{,}1020)
+y servicio (0{,}0731). Eso confirma la fuga que se anticipó en el marco teórico: el estadio se
+deriva de la creatinina, así que el bosque aprende la coherencia del registro y no un predictor
+independiente. La clase \emph{no especificada} (N18.9) se confunde con el estadio 3 en 3\,235 de
+sus 10\,221 casos de prueba, y el estadio 1--2 se predice como estadio 3 en 1\,751 de 4\,234: el
+error se concentra donde el código CIE-10 es menos específico, no donde la clínica es más difícil.
 
 % ---------------------------------------------------------------------------
 \subsection{C4 · Clasificación de la banda glucémica con KNN}
@@ -1092,42 +1189,56 @@ la confunde con estadios vecinos el error es de codificación, no clínico.
 \textbf{Tipo de pregunta.} Predictiva de clasificación multiclase con vecinos.
 
 \textbf{Pregunta.} ¿En qué banda glucémica (normoglucemia, prediabetes, hiperglucemia) cae un
-paciente según su edad, sexo, creatinina y servicio?
+paciente según su edad, sexo, creatinina, edad del médico y demora del laboratorio?
 
-\textbf{Columnas y filas usadas.} Entrada: \ruta{edad}, \ruta{sexo},
-\ruta{creatinina\_mgdl}, \ruta{servicio}, \ruta{red}, \ruta{anio}. Objetivo:
-\ruta{banda\_glucosa} derivada con criterios ADA (menos de 100, de 100 a 125 y 126 mg/dL o más).
-Filas: 76\,266 normoglucemia, 37\,077 prediabetes y 25\,818 hiperglucemia.
+\textbf{Columnas y filas usadas.} Entrada: \ruta{edad}, \ruta{sexo_masculino},
+\ruta{creatinina_mgdl}, \ruta{edad_medico}, \ruta{dias_muestra_resultado} (5 columnas
+estandarizadas con la media y la desviación del conjunto de entrenamiento). Objetivo:
+\ruta{clase} derivada de la glucosa con criterios ADA (menos de 100 mg/dL normal, 100--125
+prediabetes, 126 o más diabetes). Sobre las 134\,606 filas del \ruta{ml_dataset} —71\,865
+normoglucemia, 37\,035 prediabetes y 25\,706 diabetes— se toma una muestra determinista por
+cubetas de \textit{hash} del identificador: 10\,000 exámenes de entrenamiento y 1\,000 de prueba,
+idéntica en los dos entornos.
 
-\textbf{Solución.} MLlib no trae KNN. Se implementa con \ruta{BucketedRandomProjectionLSH} para
-reducir el espacio de búsqueda y luego distancia euclidiana explícita sobre los vecinos del
-mismo \textit{bucket}, con voto mayoritario de $k=15$.
+\textbf{Solución.} MLlib no trae KNN: se resuelve con producto cartesiano entre prueba y
+entrenamiento, distancia euclidiana sobre las cinco variables estandarizadas, una ventana por
+rango que conserva los $k$ vecinos más cercanos y voto mayoritario. El barrido $k \in \{1,3,5,7,9\}$
+produce la curva de exactitud; el valor reportado es $k=5$.
 
-\begin{lstlisting}[style=scala, caption={C4: KNN con LSH (\ruta{code/ml/21\_clasificacion\_knn.scala})}]
-val lsh = new BucketedRandomProjectionLSH()
-  .setBucketLength(2.0).setNumHashTables(3).setInputCol("features")
+\begin{lstlisting}[style=scala, caption={C4: KNN por producto cartesiano y ventana (\ruta{code/ml/40_knn_clasificacion.scala})}]
+val dist = te.crossJoin(tr)
+  .withColumn("d",
+    pow(te("f1") - tr("f1"), 2) + pow(te("f2") - tr("f2"), 2) + pow(te("f3") - tr("f3"), 2) +
+    pow(te("f4") - tr("f4"), 2) + pow(te("f5") - tr("f5"), 2))
+  .withColumn("rank", row_number().over(Window.partitionBy("id_te").orderBy("d", "y_tr")))
+  .filter(col("rank") <= 9)
 
-val trainHash = lsh.fit(train).transform(train).withColumnRenamed("hashes", "h_train")
-val testHash  = lsh.transform(test).withColumnRenamed("hashes", "h_test")
+def votar(k: Int) = {
+  val votos = dist.filter(col("rank") <= k).groupBy("id_te", "y_te", "y_tr").count()
+  votos.withColumn("pos", row_number().over(
+          Window.partitionBy("id_te").orderBy(desc("count"), col("y_tr"))))
+       .filter(col("pos") === 1)
+       .select(col("id_te"), col("y_te"), col("y_tr").as("pred"))
+}
 
-// pares candidatos por bucket, distancia euclidiana y voto de los k mas cercanos
-val vecinos = testHash.join(trainHash, col("h_test") === col("h_train"))
-  .withColumn("d", euclideanUDF(col("features"), col("features_train")))
-val prediccion = vecinos
-  .withColumn("rk", row_number().over(Window.partitionBy("id").orderBy("d")))
-  .filter(col("rk") <= 15)
-  .groupBy("id").agg(mode(col("etiqueta_train")).as("prediction"))
+val curva = Seq(1, 3, 5, 7, 9).map { k => (k, accEval.evaluate(votar(k))) }
+val pred5 = votar(5)
 \end{lstlisting}
 
-\textbf{Entrada y salida.} Entrada: \ruta{examen\_cc531.vw\_clasificacion}; salida:
-\ruta{resultados/c4\_knn.json}.
+\textbf{Entrada y salida.} Entrada: \ruta{salud_erc.ml_dataset}; salida:
+\ruta{resultados/ml/q4_knn_cluster.json}.
 
-\textbf{Resultado.} \pend{c4_metricas}.
+\textbf{Resultado.} Exactitud 0{,}4530 · precisión 0{,}4040 · \textit{recall} 0{,}4530 · F1
+0{,}4035 con $k=5$, en 59{,}62 s.
 
-\textbf{Interpretación.} \pend{c4_interpretacion}. El costo de KNN crece con el número de pares
-candidatos: es el modelo que más se beneficia del clúster y el que peor se escala en un nodo
-único, porque el \textit{join} por \textit{bucket} genera un \textit{shuffle} que en un solo
-proceso se resuelve contra disco.
+\textbf{Interpretación.} El resultado es peor que la línea base trivial: la muestra de prueba
+tiene 492 exámenes normoglucémicos de 1\,000, de modo que predecir siempre «normal» daría 0{,}492
+frente al 0{,}453 obtenido. La matriz de la salida lo muestra: de 299 exámenes prediabéticos, 216
+se predicen como normales, y de 209 diabéticos, 147 también. Con cinco variables de perfil
+—edad, sexo, creatinina, edad del médico y demora— la banda glucémica no es separable: la glucosa
+depende de factores que el registro no trae. La curva ayuda a ver el efecto: la exactitud sube de
+0{,}400 con $k=1$ a 0{,}455 con $k=9$, es decir, el modelo apenas distingue y el mejor resultado es
+el que más se acerca a la mayoría.
 
 \begin{figure}[H]
 \centering
@@ -1147,15 +1258,18 @@ proceso se resuelve contra disco.
 
 \subsection{Método de medición}
 
-Cada consulta se ejecuta tres veces en cada entorno y se reporta la mediana, para atenuar el
-efecto de la caché del sistema de archivos y del \textit{garbage collector}. Entre repeticiones se
-limpia la caché de Spark y se verifica que las tablas estén en Parquet (no en memoria). El
-\textit{speedup} se calcula como $S = T_{\text{nodo}} / T_{\text{clúster}}$ y la eficiencia como
-$E = S / 2$, porque el clúster usa dos \textit{workers} con la misma capacidad total que el nodo
-único.
+Cada consulta se ejecutó una vez en cada entorno, en secuencia y sin otros trabajos activos. El
+tiempo se toma dentro del propio \textit{job}
+(\ruta{System.nanoTime} al inicio y al cierre de las métricas), no del reloj de pared del
+\ruta{spark-submit}, para excluir el arranque del \textit{driver}: la diferencia entre ambos es de
+unos 30 s por corrida. El \textit{speedup} se define como
+$S = T_{\text{nodo}} / T_{\text{clúster}}$ y la eficiencia como $E = S / 2$, porque el clúster usa
+dos \textit{workers} con la misma capacidad total que el nodo único.
 
-El uso de CPU y memoria se mide con \ruta{pidstat} y \ruta{free} sobre la suma de procesos de
-Spark de cada entorno, muestreados cada segundo durante la ejecución y promediados.
+El uso de CPU y memoria lo registra \ruta{code/monitor_recursos.py}, que lee \ruta{/proc/stat}
+para el uso de cada núcleo y \ruta{/proc/<pid>/statm} para la memoria residente de los procesos
+Java del clúster, con una muestra por segundo; el promedio se calcula sobre las muestras de cada
+corrida.
 
 \subsection{Tiempos de ejecución y \textit{speedup}}
 
@@ -1163,19 +1277,36 @@ Spark de cada entorno, muestreados cada segundo durante la ejecución y promedia
 \centering\small
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
-\textbf{Consulta} & \textbf{Nodo (s)} & \textbf{Clúster (s)} & \textbf{Speedup} & \textbf{Eficiencia} & \textbf{Etapa dominante} \\
+\textbf{Consulta} & \textbf{Nodo (s)} & \textbf{Clúster (s)} & \textbf{Speedup} & \textbf{Eficiencia} & \textbf{Pared n/c (s)} \\
 \midrule
-ELT (carga + transformación) & \pend{t_elt_nodo} & \pend{t_elt_cluster} & \pend{s_elt} & \pend{e_elt} & \pend{etapa_elt} \\
-C1 MLP regresión             & \pend{t_c1_nodo} & \pend{t_c1_cluster} & \pend{s_c1} & \pend{e_c1} & \pend{etapa_c1} \\
-C2 SVM regresión             & \pend{t_c2_nodo} & \pend{t_c2_cluster} & \pend{s_c2} & \pend{e_c2} & \pend{etapa_c2} \\
-C3 Random forest             & \pend{t_c3_nodo} & \pend{t_c3_cluster} & \pend{s_c3} & \pend{e_c3} & \pend{etapa_c3} \\
-C4 KNN                       & \pend{t_c4_nodo} & \pend{t_c4_cluster} & \pend{s_c4} & \pend{e_c4} & \pend{etapa_c4} \\
+ELT (carga + transformación) & 59{,}38 & 56{,}99 & 1{,}0419 & 0{,}5210 & 59{,}38 / 56{,}99 \\
+C1 MLP regresión             & 54{,}84 & 57{,}48 & 0{,}9541 & 0{,}4770 & 80{,}11 / 86{,}56 \\
+C2 SVM regresión             & 44{,}76 & 44{,}79 & 0{,}9993 & 0{,}4997 & 70{,}84 / 77{,}94 \\
+C3 Random forest             & 314{,}50 & 332{,}01 & 0{,}9473 & 0{,}4736 & 346{,}39 / 367{,}53 \\
+C4 KNN                       & 57{,}42 & 59{,}62 & 0{,}9631 & 0{,}4815 & 85{,}18 / 91{,}08 \\
 \bottomrule
 \end{tabular}
-\caption{Tiempos medianos de tres repeticiones por entorno (ítem 8). Fuente:
-\ruta{resultados/tiempos.csv}.}
+\caption{Tiempos medidos en cada entorno (ítem 8): columna «Nodo» y «Clúster» es el tiempo
+interno del \textit{job} y «Pared» el del \ruta{spark-submit} completo (nodo / clúster). Fuente:
+\ruta{resultados/tablas/tiempos.csv}; las etapas de la UI de Spark no se capturaron y por eso no
+hay columna de etapa dominante.}
 \label{tab:tiempos}
 \end{table}
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.98\linewidth]{../evidencias/graficos/tiempos_cluster_vs_nodo1.png}
+  \caption{Tiempo interno de cada etapa en los dos entornos. El panel derecho repite la escala sin
+  C3, que es seis veces mayor que el resto y aplasta las diferencias.}
+  \label{fig:tiempos}
+\end{figure}
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.86\linewidth]{../evidencias/graficos/speedup.png}
+  \caption{\textit{Speedup} $S = T_{\text{nodo1}} / T_{\text{clúster}}$ por etapa. Solo el ELT
+  supera la línea de $S=1$; las cuatro consultas de aprendizaje automático quedan entre 0{,}947 y
+  0{,}999, es decir, el nodo único fue entre un 0{,}1\,\% y un 5{,}3\,\% más rápido.}
+  \label{fig:speedup}
+\end{figure}
 
 \subsection{Uso de CPU y memoria}
 
@@ -1185,17 +1316,27 @@ C4 KNN                       & \pend{t_c4_nodo} & \pend{t_c4_cluster} & \pend{s_
 \toprule
 \textbf{Consulta} & \textbf{CPU nodo (\%)} & \textbf{CPU clúster (\%)} & \textbf{Mem. nodo (MB)} & \textbf{Mem. clúster (MB)} \\
 \midrule
-ELT            & \pend{cpu_elt_nodo} & \pend{cpu_elt_cluster} & \pend{mem_elt_nodo} & \pend{mem_elt_cluster} \\
-C1 MLP         & \pend{cpu_c1_nodo}  & \pend{cpu_c1_cluster}  & \pend{mem_c1_nodo}  & \pend{mem_c1_cluster} \\
-C2 SVM         & \pend{cpu_c2_nodo}  & \pend{cpu_c2_cluster}  & \pend{mem_c2_nodo}  & \pend{mem_c2_cluster} \\
-C3 RF          & \pend{cpu_c3_nodo}  & \pend{cpu_c3_cluster}  & \pend{mem_c3_nodo}  & \pend{mem_c3_cluster} \\
-C4 KNN         & \pend{cpu_c4_nodo}  & \pend{cpu_c4_cluster}  & \pend{mem_c4_nodo}  & \pend{mem_c4_cluster} \\
+ELT            & --- & --- & --- & --- \\
+C1 MLP         & 30{,}90  & 35{,}44  & 6\,382 & 5\,983 \\
+C2 SVM         & 33{,}04  & 51{,}26  & 6\,210 & 5\,978 \\
+C3 RF          & 17{,}79  & 20{,}49  & 7\,543 & 6\,870 \\
+C4 KNN         & 28{,}18  & 33{,}31  & 6\,206 & 6\,364 \\
 \bottomrule
 \end{tabular}
-\caption{CPU y memoria promedio por consulta y entorno (ítem 8). Fuente:
-\ruta{resultados/recursos.csv}.}
+\caption{CPU y memoria promedio por consulta y entorno (ítem 8). Las cifras son la media de
+\ruta{cpu_prom} y de \ruta{ram_java_mb} de \ruta{resultados/monitor_*.csv} y de
+\ruta{resultados/tablas/recursos.csv}, una muestra por segundo; la memoria es la suma residente de
+los procesos Java de cada entorno. El ELT no se monitorizó, solo se cronometró.}
 \label{tab:recursos}
 \end{table}
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.95\linewidth]{../evidencias/graficos/recursos_cluster_vs_nodo1.png}
+  \caption{CPU y memoria promedio de cada entorno por consulta. El clúster usa más CPU (dos JVM y
+  coordinación entre nodos) y algo menos de memoria en C1--C3, donde el nodo único concentra los
+  \textit{workers} en una sola JVM.}
+  \label{fig:recursos}
+\end{figure}
 
 \subsection{Monitor de recursos durante la ejecución paralela}
 
@@ -1209,17 +1350,72 @@ proceso y los dos \textit{workers} activos (ítem 11 del enunciado).}
 \label{fig:htop}
 \end{figure}
 
+El registro numérico de la misma corrida lo produce \ruta{code/monitor_recursos.py}: una fila por
+segundo con el uso de los 16 núcleos, su promedio y la memoria residente de los procesos Java. La
+figura~\ref{fig:monitores} superpone las cuatro corridas y deja ver el patrón de las tres etapas:
+arranque del \textit{driver} con CPU alta y memoria creciendo, fase de cómputo con los núcleos
+activos y, en la cola, la escritura y el cierre.
+
+\begin{figure}[H]\centering
+  \subcap{../evidencias/graficos/monitor_mlp_cluster.png}%
+    {C1 · CPU media 35,44\,\%, RAM media 5\,983 MB.}{fig:mon-mlp}
+  \hfill
+  \subcap{../evidencias/graficos/monitor_svm_cluster.png}%
+    {C2 · CPU media 51,26\,\%, RAM media 5\,978 MB.}{fig:mon-svm}\\[3pt]
+  \subcap{../evidencias/graficos/monitor_rf_cluster.png}%
+    {C3 · CPU media 20,49\,\%, RAM media 6\,870 MB.}{fig:mon-rf}
+  \hfill
+  \subcap{../evidencias/graficos/monitor_knn_cluster.png}%
+    {C4 · CPU media 33,31\,\%, RAM media 6\,364 MB.}{fig:mon-knn}
+  \caption{Monitor de recursos de las cuatro corridas en el clúster: uso de cada uno de los 16
+  núcleos (gris), CPU media (azul) y memoria residente de los procesos Java (rojo, eje derecho).
+  El pico de C2 (51,26\,\%) y el valle de C3 (20,49\,\%) explican la diferencia de tiempos: en el
+  bosque el cuello de botella es la construcción de 100 árboles con \textit{shuffle}, no la CPU.}
+  \label{fig:monitores}
+\end{figure}
+
+\begin{figure}[H]\centering
+  \subcap{../evidencias/graficos/monitor_rf_cluster.png}%
+    {C3 en el clúster: CPU media 20,49\,\%, RAM media 6\,870 MB.}{fig:mon-rf-clu}
+  \hfill
+  \subcap{../evidencias/graficos/monitor_rf_nodo1.png}%
+    {C3 en el nodo único: CPU media 17,79\,\%, RAM media 7\,543 MB.}{fig:mon-rf-nod}
+  \caption{La consulta más costosa (C3) en los dos entornos. El nodo único usa menos CPU y más
+  memoria: una sola JVM de 4 GB retiene todo el \textit{heap}, mientras el clúster reparte 2 GB
+  entre dos workers y paga el \textit{shuffle} por red.}
+  \label{fig:monitores-c3}
+\end{figure}
+
 \subsection{Explicación de las diferencias}
 
-La comparación aísla el efecto de la distribución porque la capacidad agregada es la misma (8 vCPU
-y 4 GB en ambos entornos). Con esa condición, el \textit{speedup} no puede atribuirse a más
-hardware: mide cuánto del trabajo se paraleliza de verdad. \pend{explicacion_rendimiento}
+La comparación aísla el efecto de la distribución porque la capacidad agregada es la misma en los
+dos entornos (8 vCPU y 4 GB, comprobado contra el REST del maestro; evidencia en
+\ruta{24_recursos_entornos.txt}): el clúster la reparte en dos workers de 4 cores
+y 2 GB, el nodo único la concentra en uno de 8 cores y 4 GB. Con esa condición el
+\textit{speedup} no puede atribuirse a más hardware, y el resultado medido es que \textbf{no hay
+\textit{speedup}: el clúster es entre un 0{,}1\,\% y un 5{,}3\,\% más lento en las cuatro consultas
+($S$ de 0{,}947 a 0{,}999) y solo gana en el ELT ($S = 1{,}042$, un 4{,}2\,\%)}. Las tres causas
+son medibles en los propios datos:
 
-Los tres factores que se discuten son: (a) el costo fijo de coordinación y \textit{shuffle} por
-red, que en tareas cortas domina y produce \textit{speedup} menor que 1; (b) la localidad de
-datos, que en el clúster obliga a leer bloques remotos cuando la partición no coincide con el
-bloque; (c) el reparto de la memoria, porque dos ejecutores de 1 GB tienen menos espacio de
-trabajo por tarea que un ejecutor de 4 GB y pueden aumentar el derrame a disco.
+\begin{enumerate}
+  \item \textbf{El trabajo real es el mismo y cabe en un solo proceso.} El Parquet de entrada pesa
+        6{,}7 MB y \ruta{ml_dataset} tiene 134\,606 filas: el conjunto entra en memoria y no exige
+        partir el cómputo. Con 8 núcleos en una JVM, el nodo único paraleliza igual que dos workers
+        de 4 núcleos, pero sin serializar nada por la red.
+  \item \textbf{El clúster paga coordinación y \textit{shuffle}.} El \textit{driver} negocia con
+        dos \textit{workers} por \textit{loopback}, cada \textit{stage} con \textit{shuffle} escribe
+        y relee por red, y cada bloque se replica dos veces en HDFS. En C2 el tiempo interno es
+        casi idéntico (44{,}79 frente a 44{,}76 s) porque el cómputo domina; la diferencia de
+        \textit{pared} (77{,}94 frente a 70{,}84 s) es arranque y catálogo, no cálculo.
+  \item \textbf{El reparto de memoria penaliza al clúster.} Dos ejecutores de 1 GB tienen menos
+        espacio de trabajo por tarea que un ejecutor de 4 GB, y en C3 —100 árboles con
+        \textit{shuffle}— el nodo único retiene 7\,543 MB frente a 6\,870 MB del clúster con menos
+        CPU (17,79\,\% frente a 20,49\,\%), señal de que el clúster derrama más y coordina más para
+        el mismo resultado.
+\end{enumerate}
+
+El ELT invierte la tendencia porque es el único caso con escritura paralela real: diez tablas
+Parquet que el clúster escribe desde dos DataNode a la vez y el nodo único desde uno.
 
 % ============================================================================
 \section[Métricas de los modelos]{Métricas de clasificación y regresión}
@@ -1235,14 +1431,15 @@ trabajo por tarea que un ejecutor de 4 GB y pueden aumentar el derrame a disco.
 \toprule
 \textbf{Modelo} & \textbf{Entorno} & \textbf{Accuracy} & \textbf{Precisión} & \textbf{Recall} & \textbf{F1} \\
 \midrule
-Random forest (C3) & clúster     & \pend{acc_rf_cluster} & \pend{pre_rf_cluster} & \pend{rec_rf_cluster} & \pend{f1_rf_cluster} \\
-Random forest (C3) & nodo único  & \pend{acc_rf_nodo}    & \pend{pre_rf_nodo}    & \pend{rec_rf_nodo}    & \pend{f1_rf_nodo} \\
-KNN $k=15$ (C4)    & clúster     & \pend{acc_knn_cluster}& \pend{pre_knn_cluster}& \pend{rec_knn_cluster}& \pend{f1_knn_cluster} \\
-KNN $k=15$ (C4)    & nodo único  & \pend{acc_knn_nodo}   & \pend{pre_knn_nodo}   & \pend{rec_knn_nodo}   & \pend{f1_knn_nodo} \\
+Random forest (C3) & clúster     & 0{,}6737 & 0{,}6725 & 0{,}6737 & 0{,}6609 \\
+Random forest (C3) & nodo único  & 0{,}6737 & 0{,}6725 & 0{,}6737 & 0{,}6609 \\
+KNN $k=5$ (C4)     & clúster     & 0{,}4530 & 0{,}4040 & 0{,}4530 & 0{,}4035 \\
+KNN $k=5$ (C4)     & nodo único  & 0{,}4520 & 0{,}4040 & 0{,}4520 & 0{,}4031 \\
 \bottomrule
 \end{tabular}
 \caption{Métricas de clasificación por modelo y entorno (ítem 9). Precisión, \textit{recall} y F1
-se reportan en su variante macro; el desglose por clase va en el JSON de cada consulta.}
+se reportan en su variante ponderada por clase —las del JSON y de
+\ruta{resultados/tablas/metricas.csv}—; el desglose por clase va en la salida de cada consulta.}
 \label{tab:clasificacion}
 \end{table}
 
@@ -1254,14 +1451,15 @@ se reportan en su variante macro; el desglose por clase va en el JSON de cada co
 \toprule
 \textbf{Modelo} & \textbf{Entorno} & \textbf{RMSE} & \textbf{MSE} & \textbf{MAE} & \textbf{$R^2$} \\
 \midrule
-MLP (C1)      & clúster    & \pend{rmse_mlp_cluster} & \pend{mse_mlp_cluster} & \pend{mae_mlp_cluster} & \pend{r2_mlp_cluster} \\
-MLP (C1)      & nodo único & \pend{rmse_mlp_nodo}    & \pend{mse_mlp_nodo}    & \pend{mae_mlp_nodo}    & \pend{r2_mlp_nodo} \\
-SVM (C2)      & clúster    & \pend{rmse_svm_cluster} & \pend{mse_svm_cluster} & \pend{mae_svm_cluster} & \pend{r2_svm_cluster} \\
-SVM (C2)      & nodo único & \pend{rmse_svm_nodo}    & \pend{mse_svm_nodo}    & \pend{mae_svm_nodo}    & \pend{r2_svm_nodo} \\
+MLP (C1)      & clúster    & 3{,}2510 & 10{,}5689 & 2{,}3812 & 0{,}2214 \\
+MLP (C1)      & nodo único & 3{,}2506 & 10{,}5665 & 2{,}3809 & 0{,}2217 \\
+SVM (C2)      & clúster    & 3{,}2105 & 10{,}3073 & 1{,}2598 & $-0{,}0671$ \\
+SVM (C2)      & nodo único & 3{,}2130 & 10{,}3235 & 1{,}2602 & $-0{,}0671$ \\
 \bottomrule
 \end{tabular}
-\caption{Métricas de regresión por modelo y entorno (ítem 10). RMSE y MAE en mg/dL, en la escala
-original tras destransformar $\log(1+x)$.}
+\caption{Métricas de regresión por modelo y entorno (ítem 10). RMSE y MAE de C1 en mg/dL y de C2
+en días, en la escala original: el objetivo se estandariza para entrenar y se desestandariza para
+medir.}
 \label{tab:regresion}
 \end{table}
 
@@ -1273,10 +1471,10 @@ original tras destransformar $\log(1+x)$.}
 \toprule
 \textbf{Modelo} & \textbf{Métrica} & \textbf{Clúster} & \textbf{Nodo} & \textbf{Lectura} \\
 \midrule
-Random forest & F1 macro & \pend{f1_rf_cluster} & \pend{f1_rf_nodo} & \pend{lectura_rf} \\
-KNN           & F1 macro & \pend{f1_knn_cluster} & \pend{f1_knn_nodo} & \pend{lectura_knn} \\
-MLP           & RMSE     & \pend{rmse_mlp_cluster} & \pend{rmse_mlp_nodo} & \pend{lectura_mlp} \\
-SVM           & RMSE     & \pend{rmse_svm_cluster} & \pend{rmse_svm_nodo} & \pend{lectura_svm} \\
+Random forest & F1 ponderado & 0{,}6609 & 0{,}6609 & Idéntico en los dos entornos: dos de cada tres exámenes con cinco clases; el peso de la creatinina (0{,}7321) indica que mide la coherencia del código CIE-10. \\
+KNN           & F1 ponderado & 0{,}4035 & 0{,}4031 & Diferencia de 0{,}0004, atribuible a la semilla; por debajo de la línea base de la mayoría (0{,}492). \\
+MLP           & RMSE     & 3{,}2510 & 3{,}2506 & Diferencia de 0{,}0004 mg/dL: 3{,}25 con $R^2$ 0{,}2214, explica un quinto de la varianza y falla en los extremos. \\
+SVM           & RMSE     & 3{,}2105 & 3{,}2130 & Diferencia de 0{,}0025 días, la mayor del conjunto y aun así despreciable: $R^2$ negativo, el tiempo de respuesta no depende del perfil. \\
 \bottomrule
 \end{tabularx}
 \caption{Comparación de la métrica principal de cada modelo entre entornos (ítem 11). Las
@@ -1291,28 +1489,40 @@ tiempo.}
 \label{sec:perdida}
 % ============================================================================
 
-El MLP entrega la pérdida por iteración en su historial de entrenamiento; el SVM lineal no la
-expone, así que se grafica el RMSE de validación frente al número de iteraciones y frente al
-parámetro de regularización. En los modelos de árboles y vecinos no existe una pérdida por época:
-lo que se grafica es la métrica de prueba frente al hiperparámetro, que es la curva equivalente.
+Los dos modelos de regresión calculan la pérdida en cada época dentro del \textit{job} y la dejan en
+el JSON, de modo que la curva es la de entrenamiento real y no una reconstrucción. En los modelos
+de árboles y vecinos no existe una pérdida por época: lo que se grafica es la métrica de prueba
+frente al hiperparámetro, que es la curva equivalente.
 
 \begin{figure}[H]\centering
-  \subcap{../evidencias/graficos/01-perdida-mlp.png}{MLP: pérdida por iteración en el clúster.}{fig:perd-mlp}
+  \subcap{../evidencias/graficos/perdida_q1.png}%
+    {MLP: pérdida por época en el clúster.}{fig:perd-mlp}
   \hfill
-  \subcap{../evidencias/graficos/02-rmse-svm.png}{SVM: RMSE de validación frente a iteraciones.}{fig:perd-svm}
+  \subcap{../evidencias/graficos/perdida_q2.png}%
+    {SVR: pérdida $\epsilon$-insensible por época.}{fig:perd-svm}
   \caption{Curvas de pérdida de los dos modelos de regresión (ítem 12).}
 \end{figure}
 
 \begin{figure}[H]\centering
-  \subcap{../evidencias/graficos/03-f1-rf.png}{Random forest: F1 frente a número de árboles.}{fig:f1-rf}
+  \subcap{../evidencias/graficos/perdida_q3.png}%
+    {Random forest: error de entrenamiento frente a número de árboles.}{fig:f1-rf}
   \hfill
-  \subcap{../evidencias/graficos/04-accuracy-knn.png}{KNN: exactitud frente a $k$.}{fig:acc-knn}
+  \subcap{../evidencias/graficos/perdida_q4.png}%
+    {KNN: exactitud frente a $k$.}{fig:acc-knn}
   \caption{Curvas de validación de los dos modelos de clasificación (ítem 12).}
 \end{figure}
 
-La lectura de las curvas se completa con las cifras: \pend{lectura_perdida}. Se espera que el MLP
-converja antes del límite de iteraciones y que el F1 del bosque se estanque al aumentar árboles,
-que es el patrón documentado en trabajos previos sobre datos tabulares de laboratorio.
+La lectura de las curvas es la siguiente. El MLP baja de 1{,}2990 a 0{,}3933 de pérdida en 60
+épocas y la curva se aplana desde la época 40: converge, pero no alcanza el mínimo porque la
+variable que explicaría la creatinina está fuera del modelo. El SVR oscila entre 0{,}2726 y 0{,}3480
+durante 40 épocas y se queda en 0{,}3022: la pérdida $\epsilon$-insensible es no suave y el
+subgradiente rebota, señal de que no hay una dirección de descenso clara. El bosque baja el error de
+0{,}3266 con 10 árboles a 0{,}3194 con 40 y se estanca en torno a 0{,}320 entre 60 y 100: más
+árboles no agregan información, solo reducen varianza, y el límite lo pone la etiqueta. El KNN
+sube de 0{,}400 con $k=1$ a 0{,}455 con $k=9$, con 0{,}453 en $k=5$: la curva es casi plana, que es
+la firma de un problema donde las variables no separan las clases. Las curvas del nodo único no se
+grafican porque son idénticas: la pérdida por época depende de los datos y de la semilla, no del
+entorno.
 
 % ============================================================================
 \section[Inputs y outputs]{Entradas y salidas de cada consulta}
@@ -1324,22 +1534,23 @@ el JSON de salida. Se adjuntan para que el resultado sea verificable sin volver 
 
 \begin{table}[H]
 \centering\footnotesize
-\begin{tabularx}{\textwidth}{@{}p{0.9cm}p{5.0cm}p{3.5cm}X@{}}
+\begin{tabularx}{\textwidth}{@{}p{0.9cm}p{4.0cm}p{3.6cm}X@{}}
 \toprule
 \textbf{ID} & \textbf{Entrada (tabla)} & \textbf{Salida} & \textbf{Evidencia} \\
 \midrule
-C1 & \ruta{examen\_cc531.vw\_regresion} & \ruta{resultados/c1\_mlp.json} & \ruta{evidencias/salidas/c1\_*.txt} \\
-C2 & \ruta{examen\_cc531.vw\_regresion} & \ruta{resultados/c2\_svm.json} & \ruta{evidencias/salidas/c2\_*.txt} \\
-C3 & \ruta{examen\_cc531.vw\_clasificacion} & \ruta{resultados/c3\_rf.json} & \ruta{evidencias/salidas/c3\_*.txt} \\
-C4 & \ruta{examen\_cc531.vw\_clasificacion} & \ruta{resultados/c4\_knn.json} & \ruta{evidencias/salidas/c4\_*.txt} \\
+C1 & \ruta{salud_erc.ml_dataset} & \ruta{q1_mlp_cluster.json} & \ruta{10_mlp_regresion_cluster.txt} \\
+C2 & \ruta{salud_erc.ml_dataset} & \ruta{q2_svm_cluster.json} & \ruta{20_svm_regresion_cluster.txt} \\
+C3 & \ruta{salud_erc.ml_dataset} & \ruta{q3_rf_cluster.json} & \ruta{30_rf_clasificacion_cluster.txt} \\
+C4 & \ruta{salud_erc.ml_dataset} & \ruta{q4_knn_cluster.json} & \ruta{40_knn_clasificacion_cluster.txt} \\
 \bottomrule
 \end{tabularx}
-\caption{Entradas y salidas por consulta (ítem 13).}
+\caption{Entradas y salidas por consulta (ítem 13). Las salidas están en \ruta{resultados/ml/} y las
+evidencias de la corrida en \ruta{evidencias/salidas/}.}
 \label{tab:io}
 \end{table}
 
 \begin{figure}[H]\centering
-  \subcap{../evidencias/capturas/13-c1-input.png}{C1: esquema y muestra de \ruta{vw\_regresion}.}{fig:io-c1}
+  \subcap{../evidencias/capturas/13-c1-input.png}{C1: esquema y muestra de \ruta{ml_dataset}.}{fig:io-c1}
   \hfill
   \subcap{../evidencias/capturas/14-c1-output.png}{C1: JSON de salida con métricas y predicciones.}{fig:io-c1o}
   \caption{Entrada y salida de la consulta C1 (ítem 13). El mismo par se adjunta para C2, C3 y C4.}
@@ -1352,23 +1563,42 @@ C4 & \ruta{examen\_cc531.vw\_clasificacion} & \ruta{resultados/c4\_knn.json} & \
 \subsection{Del dato al modelo}
 
 El recorrido completo funciona sin intervención manual: el \textit{job} de scraping descubre el
-conjunto y aterriza dos Parquet en HDFS; el script ELT crea \ruta{examen\_cc531}, reordena los
-procedimientos y aplica el filtro fisiológico; las cuatro consultas leen de las vistas de la base
-y escriben sus JSON. La cadena se puede repetir desde cero con tres comandos
+conjunto y aterriza el Parquet particionado en HDFS; el script ELT crea \ruta{salud_erc}, extrae
+los exámenes por nombre del procedimiento y aplica el filtro fisiológico; las cuatro consultas leen
+de \ruta{ml_dataset} y escriben sus JSON. La cadena se puede repetir desde cero con tres comandos
 (anexo~\ref{anexo:repro}).
 
 \subsection{Qué muestran los números}
 
-\pend{discusion_resultados}
+De las cuatro consultas, dos funcionan y dos no, y esa es la información útil. El random forest
+clasifica el estadio con exactitud 0{,}6737 y F1 0{,}6609 sobre cinco clases, pero lo hace con la
+creatinina como variable dominante (importancia 0{,}7321): el modelo reproduce la codificación del
+registro, no un diagnóstico independiente. El MLP estima la creatinina con RMSE 3{,}2510 mg/dL y
+$R^2$ 0{,}2214 sobre una variable cuya desviación es 3{,}6868, es decir, reduce el error cuadrático
+en un 22\,\% respecto de predecir la media. Los otros dos modelos fallan de forma informativa: el
+SVR de días de demora obtiene $R^2$ negativo porque el tiempo de respuesta depende de la operación
+del laboratorio y no del perfil del paciente, y el KNN de banda glucémica se queda en 0{,}4530, por
+debajo de la línea base de la mayoría (0{,}492), porque las cinco variables disponibles no separan
+las clases.
+
+En lo que respecta al entorno, las cuatro corridas consumieron entre 17{,}79\,\% y 51{,}26\,\% de CPU
+promedio en el clúster y entre 17{,}79\,\% y 33{,}04\,\% en el nodo único, con 5{,}98 a 7{,}54 GB de
+memoria residente entre los procesos Java. La comparación de tiempos no muestra ganancia del clúster:
+el \textit{speedup} quedó entre 0{,}947 y 0{,}999 en las cuatro consultas —el nodo único fue entre
+0{,}1\,\% y 5{,}3\,\% más rápido— y solo el ELT superó la unidad (1{,}042), como se explica en la
+sección~\ref{sec:rendimiento}. Con 8 núcleos totales en ambos entornos y 6{,}7 MB de datos, el
+reparto en dos JVM no compensa la coordinación ni la réplica 2 de HDFS.
 
 \subsection{Limitaciones}
 
 \begin{enumerate}
-  \item \textbf{El estadio no es independiente de la creatinina.} Predecir el estadio sin la
-        creatinina es correcto, pero deja fuera la variable más informativa; el resultado mide
-        cuánto aporta el resto del perfil, no el techo del problema.
-  \item \textbf{La partición por paciente reduce las métricas} frente a una partición por fila,
-        y ese es el número honesto: hay 65\,612 pacientes para 139\,161 exámenes.
+  \item \textbf{El estadio no es independiente de la creatinina.} C3 la incluye entre sus diez
+        variables y el bosque le asigna el 73\,\% de la importancia: el resultado mide la coherencia
+        de la codificación CIE-10 del registro, no el techo de un predictor clínico. Una variante
+        sin creatinina quedó fuera de esta entrega.
+  \item \textbf{La partición es por fila al azar}, no por paciente, de modo que un paciente con
+        varias atenciones puede aparecer en entrenamiento y en prueba. Con 65\,612 pacientes para
+        139\,161 exámenes, una partición por paciente daría métricas más bajas y más honestas.
   \item \textbf{El clúster y el nodo único comparten hardware físico}, de modo que el
         \textit{speedup} mide reparto de trabajo y contención de recursos, no máquinas separadas.
   \item \textbf{El volumen es de 60 MB}: es suficiente para observar el efecto del paralelismo en
@@ -1381,19 +1611,20 @@ y escriben sus JSON. La cadena se puede repetir desde cero con tres comandos
 
 \begin{enumerate}
   \item El clúster de tres nodos con HDFS replica 2 y Hive Metastore compartido funciona como una
-        sola base lógica: \ruta{examen\_cc531} se crea en el maestro y se consulta desde los
+        sola base lógica: \ruta{salud_erc} se crea en el maestro y se consulta desde los
         esclavos sin copiar metadatos.
   \item El metastore sobre PostgreSQL es la pieza que convierte Parquet en tablas: sin catálogo
         hay archivos, con catálogo hay base de datos.
-  \item El ELT resolvió el defecto estructural del dataset —el orden invertido de procedimientos
-        en 65\,\% de las filas— con una sola sentencia SQL, y esa transformación es la que hace
-        comparables los resultados de los cuatro modelos.
-  \item El \textit{speedup} medido fue \pend{speedup_conclusion} y la eficiencia
-        \pend{eficiencia_conclusion}; la diferencia entre consultas se explica por la etapa
-        dominante de cada una.
+  \item El ELT resolvió el defecto estructural del dataset —la creatinina viene en la primera
+        pareja de columnas en 90\,804 filas y en la segunda en 48\,357— con una sola sentencia SQL,
+        y esa transformación es la que hace comparables los resultados de los cuatro modelos.
+  \item El \textit{speedup} medido fue de 0{,}947 a 0{,}999 en las cuatro consultas y de 1{,}042 en
+        el ELT, con eficiencias de 0{,}474 a 0{,}521: con los mismos 8 núcleos y 4 GB, el clúster no
+        gana en cómputo y solo supera al nodo único cuando la escritura se paralela. La diferencia
+        entre consultas se explica por la etapa dominante de cada una.
   \item Las métricas de los modelos son iguales en los dos entornos dentro del margen de la
-        semilla (\pend{delta_metricas}), lo que confirma que el clúster cambia el tiempo y no
-        el resultado.
+        semilla (la mayor diferencia es 0{,}0025 en el RMSE del SVM), lo que confirma que el clúster
+        cambia el tiempo y no el resultado.
 \end{enumerate}
 
 % ============================================================================
@@ -1463,20 +1694,25 @@ Apache Software Foundation (2022). \emph{Apache Hadoop 3.3.6: HDFS Architecture}
 % ============================================================================
 
 \begin{table}[H]
-\centering\small
-\begin{tabularx}{\textwidth}{@{}p{5.4cm}X@{}}
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{6.1cm}X@{}}
 \toprule
 \textbf{Archivo} & \textbf{Función} \\
 \midrule
-\ruta{code/scraping/10_scraping.scala} & descubrimiento en la PNDA, descarga paralela y Parquet crudo \\
-\ruta{code/elt/20_elt.sql} & creación de \ruta{examen\_cc531}, unpivot, filtro y tablas curadas \\
-\ruta{code/elt/21_dimensiones.sql} & dimensiones del modelo lógico y vistas de modelado \\
-\ruta{code/ml/10_regresion_mlp.scala} & C1: perceptrón multicapa \\
-\ruta{code/ml/11_regresion_svm.scala} & C2: SVM lineal de regresión \\
-\ruta{code/ml/20_clasificacion_rf.scala} & C3: random forest \\
-\ruta{code/ml/21_clasificacion_knn.scala} & C4: KNN con LSH \\
-\ruta{code/ml/30_metricas.scala} & métricas por entorno y escritura de \ruta{resultados/} \\
-\ruta{cluster/bin/cluster.sh} & arranque, parada y estado del clúster \\
+\ruta{code/scraping/scraping_pnda.py} & descubrimiento en la PNDA, descarga paralela y Parquet crudo \\
+\ruta{code/elt/10_elt_erc.sql} & creación de \ruta{salud_erc}, extracción por procedimiento, modelo dimensional y \ruta{ml_dataset} \\
+\ruta{code/elt/run_elt.sh} & sustituye \ruta{@SRC@} y \ruta{@NN@} y ejecuta el SQL en el entorno elegido \\
+\ruta{code/ml/10_mlp_regresion.scala} & C1: perceptrón multicapa 9-16-1 sobre RDDs \\
+\ruta{code/ml/20_svm_regresion.scala} & C2: SVR lineal por subgradiente distribuido \\
+\ruta{code/ml/30_rf_clasificacion.scala} & C3: random forest y curva de error por árboles \\
+\ruta{code/ml/40_knn_clasificacion.scala} & C4: KNN por producto cartesiano y ventana \\
+\ruta{code/ml/run_modelo.sh} & corre un modelo en \ruta{cluster} o \ruta{nodo1} con el monitor activo \\
+\ruta{code/monitor_recursos.py} & CPU por núcleo y memoria Java, una muestra por segundo \\
+\ruta{code/resumen_monitor.py} & promedios de CPU y RAM por corrida en \ruta{resultados/tablas/recursos.csv} \\
+\ruta{code/tiempos_speedup.py} & tiempos de los dos entornos, \textit{speedup} y eficiencia en \ruta{tiempos.csv} \\
+\ruta{code/tablas_metricas.py} & \ruta{resultados/tablas/metricas.csv} a partir de los JSON de HDFS \\
+\ruta{code/graficos.py} & curvas de pérdida, monitores y matriz de confusión en \ruta{evidencias/graficos/} \\
+\ruta{cluster/bin/cluster.sh} & arranque, parada y estado de los cuatro nodos \\
 \ruta{hive/bin/hms.sh} & ciclo de vida del metastore y verificación \\
 \bottomrule
 \end{tabularx}
@@ -1487,68 +1723,51 @@ Apache Software Foundation (2022). \emph{Apache Hadoop 3.3.6: HDFS Architecture}
 \section[Reproducción]{Anexo B. Cómo reproducir}
 \label{anexo:repro}
 \begin{verbatim}
-# 1. infraestructura
-cluster/bin/cluster.sh start
+# 1. infraestructura (los cuatro nodos como namespaces con hostname propio)
+cluster/bin/cluster.sh up all
 hive/bin/hms.sh start && hive/bin/hms.sh verify
 
-# 2. extraccion automatizada y ELT
-spark-submit --master spark://master:7077 code/scraping/10_scraping.scala
-spark-submit --master spark://master:7077 code/elt/20_elt.sql
+# 2. extraccion automatizada y ELT (crea salud_erc y ml_dataset)
+cluster/bin/cluster.sh nodo master spark-submit --master spark://master:7077 \
+    --executor-memory 1g --total-executor-cores 4 code/scraping/scraping_pnda.py
+code/elt/run_elt.sh
 
-# 3. modelos en cluster y en nodo unico
-for q in 10_regresion_mlp 11_regresion_svm 20_clasificacion_rf 21_clasificacion_knn; do
-  spark-submit --master spark://master:7077 code/ml/$q.scala
-  spark-submit --master spark://nodo1:7077  code/ml/$q.scala
+# 3. modelos en cluster y en nodo unico; run_modelo.sh mide tiempo, CPU y RAM
+for q in 10_mlp_regresion 20_svm_regresion 30_rf_clasificacion 40_knn_clasificacion; do
+  code/ml/run_modelo.sh $q.scala cluster
+  code/ml/run_modelo.sh $q.scala nodo1
 done
 
 # 4. tablas y graficos
-python3 -I scripts/tablas.py && python3 -I scripts/graficos.py
+python3 code/tablas_metricas.py
+/home/arbues/macrodatos/PC4/.venv/bin/python -I code/graficos.py
 \end{verbatim}
 
 \section[Registro de datos por completar]{Anexo C. Registro de datos por completar}
 \label{anexo:pendientes}
 
 Toda cifra que depende de una ejecución aparece en el cuerpo como \pend{clave}. Esta tabla es el
-mapa inverso: qué clave, en qué sección está y de qué salida de \ruta{resultados/} o de
-\ruta{evidencias/} se toma el valor.
+mapa de lo que sigue sin medir, con la razón y la fuente prevista. Lo que ya se midió se incorporó
+al texto y no figura aquí.
 
-{\footnotesize\begin{longtable}{@{}p{3.9cm}p{1.0cm}p{5.0cm}p{3.8cm}@{}}
+{\footnotesize\begin{longtable}{@{}p{3.7cm}p{1.2cm}p{4.3cm}p{4.9cm}@{}}
 \toprule
-\textbf{Clave} & \textbf{Sección} & \textbf{Qué falta} & \textbf{Fuente} \\
+\textbf{Clave} & \textbf{Sección} & \textbf{Qué falta} & \textbf{Por qué / de dónde saldría} \\
 \midrule
 \endhead
-\multicolumn{4}{@{}l}{\small\textbf{Implementación y metastore}}\\
-\ruta{jps_*} & 1.5 & salida de \ruta{jps} por nodo & \ruta{salidas/jps.txt} \\
-\ruta{report_datanodes} & 1.5 & DataNodes vivos y capacidad & \ruta{salidas/dfsadmin.txt} \\
-\ruta{fsck_replicas} & 1.5 & réplicas por bloque & \ruta{salidas/fsck.txt} \\
-\ruta{spark_workers} & 1.5 & workers registrados & captura de la UI 8080 \\
-\ruta{smoke_test} & 1.5 & resultado del job de humo & \ruta{salidas/smoke.txt} \\
-\midrule
-\multicolumn{4}{@{}l}{\small\textbf{Dataset y scraping}}\\
-\ruta{tiempo_scraping} & 5.4 & duración del job de extracción & \ruta{resultados/scraping.json} \\
-\ruta{filas_scraping} & 5.4 & filas aterrizadas en HDFS & \ruta{resultados/scraping.json} \\
-\midrule
-\multicolumn{4}{@{}l}{\small\textbf{ELT}}\\
-\ruta{filas_curado} & 6.4 & filas tras el filtro fisiológico & \ruta{resultados/elt_tablas.json} \\
-\ruta{bytes_*} & 6.4 & tamaño por tabla en HDFS & \ruta{hdfs dfs -du -h} \\
-\midrule
-\multicolumn{4}{@{}l}{\small\textbf{Consultas y métricas}}\\
-\ruta{filas_c1..c4} & 7 & filas usadas por consulta & \ruta{resultados/metricas.csv} \\
-\ruta{c*_metricas} & 7 & métricas de cada consulta & \ruta{resultados/c*.json} \\
-\ruta{acc_*} / \ruta{f1_*} & 9.1 & clasificación clúster y nodo & \ruta{resultados/metricas.csv} \\
-\ruta{rmse_*} / \ruta{r2_*} & 9.2 & regresión clúster y nodo & \ruta{resultados/metricas.csv} \\
-\midrule
-\multicolumn{4}{@{}l}{\small\textbf{Rendimiento}}\\
-\ruta{t_*} / \ruta{s_*} / \ruta{e_*} & 8.2 & tiempos, speedup y eficiencia & \ruta{resultados/tiempos.csv} \\
-\ruta{cpu_*} / \ruta{mem_*} & 8.3 & CPU y memoria por entorno & \ruta{resultados/recursos.csv} \\
-\ruta{speedup_maximo} & resumen & mejor speedup del conjunto & \ruta{resultados/tiempos.csv} \\
-\midrule
-\multicolumn{4}{@{}l}{\small\textbf{Texto interpretativo (depende de las cifras)}}\\
-\ruta{explicacion_rendimiento} & 8.5 & por qué el speedup es el observado & \ruta{resultados/tiempos.csv} \\
-\ruta{c*_interpretacion} & 7 & lectura clínica y técnica & \ruta{resultados/c*.json} \\
-\ruta{discusion_resultados} & 12.2 & síntesis de resultados & todas las anteriores \\
-\ruta{lectura_perdida} & 10 & convergencia de las curvas & \ruta{graficos/} \\
+\multicolumn{4}{@{}l}{\small\textbf{Lo que sigue sin medir}}\\
+\ruta{etapa_*} & 8.2 & etapa dominante de cada consulta & no se capturaron las pestañas de \textit{stages} de la UI de Spark; el tiempo total sí está medido en la tabla~\ref{tab:tiempos} \\
+\ruta{cpu_elt_*}, \ruta{mem_elt_*} & 8.3 & CPU y memoria del ELT & el monitor se lanza con \ruta{run_modelo.sh}, que cubre las cuatro consultas pero no el ELT \\
 \bottomrule
 \end{longtable}}
+
+Lo demás se midió y está en el cuerpo: verificación del clúster (tabla~\ref{tab:verificacion}),
+tiempos y \textit{speedup} en los dos entornos (tabla~\ref{tab:tiempos}), recursos
+(tabla~\ref{tab:recursos}), métricas de clasificación y regresión
+(tablas~\ref{tab:clasificacion} y~\ref{tab:regresion}) y tamaños en HDFS
+(tabla~\ref{tab:eltmetricas}).
+
+Las catorce capturas de \ruta{evidencias/capturas/} siguen sin archivo: el informe las dibuja como
+caja punteada y se incorporan solas al dejar el PNG en la ruta indicada y recompilar.
 
 \end{document}

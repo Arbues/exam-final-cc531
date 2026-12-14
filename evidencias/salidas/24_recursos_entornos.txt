@@ -1,0 +1,16 @@
+### Recursos de cada entorno (Spark Master REST /json/) — 2026-12-13T19:06:43-05:00
+
+--- cluster (http://127.0.1.11:8080/json/) ---
+status        : ALIVE
+aliveworkers  : 2
+cores         : 8  used: 0
+memory MB     : 4096  used: 0
+  worker worker-20261213180810-127.0.1.13-7078 host=127.0.1.13:7078 state=ALIVE cores=4 mem=2048MB
+  worker worker-20261213180807-127.0.1.12-7078 host=127.0.1.12:7078 state=ALIVE cores=4 mem=2048MB
+
+--- nodo1 (http://127.0.2.11:8085/json/) ---
+status        : ALIVE
+aliveworkers  : 1
+cores         : 8  used: 0
+memory MB     : 4096  used: 0
+  worker worker-20261213181504-127.0.2.11-7078 host=127.0.2.11:7078 state=ALIVE cores=8 mem=4096MB

@@ -1,0 +1,47 @@
+==============================================================
+ HIVE METASTORE DEL NODO ÚNICO (nodo1) — examen final CC531
+ host: DESKTOP-I5DH4P1   fecha: 2026-12-13T19:05:57-05:00
+==============================================================
+
+--- 1. configuración ---------------------------------------------
+HIVE_CONF_DIR : /home/arbues/macrodatos/exam_final/hive/conf_nodo1/hive-site.xml
+base metastore: metastore_nodo1 @ 127.0.0.1:5433 (instancia compartida con el clúster)
+thrift        : 0.0.0.0:9084   (publicado como thrift://nodo1:9084)
+warehouse     : hdfs://127.0.2.11:9000/user/hive/warehouse
+
+--- 2. dos metastores independientes escuchando -------------------
+LISTEN 0      50                                          *:9084             *:*    users:(("java",pid=170435,fd=621)) 
+LISTEN 0      50                                          *:9083             *:*    users:(("java",pid=87854,fd=621))  
+
+--- 3. procesos metastore (nodo1 y clúster) -----------------------
+87854 /usr/lib/jvm/java-11-openjdk-amd64/bin/java -Dproc_jar --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-U
+170435 /usr/lib/jvm/java-11-openjdk-amd64/bin/java -Dproc_jar --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-
+
+--- 4. esquema en PostgreSQL (schematool -info, base metastore_nodo1) -------
+SLF4J: Class path contains multiple SLF4J bindings.
+SLF4J: Found binding in [jar:file:/home/arbues/macrodatos/exam_final/hive/apache-hive-3.1.3-bin/lib/log4j-slf4j-impl-2.17.1.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/home/arbues/macrodatos/exam_final/.descargas/hadoop-3.3.6/share/hadoop/common/lib/slf4j-reload4j-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+Metastore connection URL:	 jdbc:postgresql://127.0.0.1:5433/metastore_nodo1
+Metastore Connection Driver :	 org.postgresql.Driver
+Metastore connection User:	 hive
+Hive distribution version:	 3.1.0
+Metastore schema version:	 3.1.0
+schemaTool completed
+
+--- 5. bases de datos del catálogo de nodo1 (tabla DBS) ----------
+ DB_ID |   NAME    |                     DB_LOCATION_URI                     
+-------+-----------+---------------------------------------------------------
+     1 | default   | hdfs://127.0.2.11:9000/user/hive/warehouse
+     6 | salud_erc | hdfs://127.0.2.11:9000/user/hive/warehouse/salud_erc.db
+(2 rows)
+
+tablas del esquema: 74
+
+--- 6. aislamiento: catálogo del clúster (base metastore) --------
+  cluster: default
+  cluster: examen_cc531
+  cluster: salud_erc
+
+RESULTADO: dos metastores independientes sobre la misma instancia PostgreSQL.

@@ -1,0 +1,7 @@
+### hdfs fsck / — 2026-12-13T19:20:26-05:00
+ Missing internal blocks:	0
+ Blocks queued for replication:	0
+FSCK ended at Sun Dec 13 19:20:29 PET 2026 in 37 milliseconds
+
+
+The filesystem under path '/' is HEALTHY

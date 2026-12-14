@@ -1,0 +1,20 @@
+### Spark SQL de nodo1 contra su propio metastore (thrift://nodo1:9084)
+### 2026-12-13T18:48:07-05:00
+
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+Spark Web UI available at http://10.255.255.254:4045
+Spark master: spark://nodo1:7077, Application Id: app-20261213184813-0004
+default
+Time taken: 3.398 seconds, Fetched 1 row(s)
+
+--- 2026-12-13T19:05:58-05:00 — verificación posterior al reinicio del metastore de nodo1 ---
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+Spark Web UI available at http://10.255.255.254:4045
+Spark master: spark://nodo1:7077, Application Id: app-20261213190604-0011
+default
+salud_erc
+Time taken: 3.423 seconds, Fetched 2 row(s)
+134606
+Time taken: 6.394 seconds, Fetched 1 row(s)

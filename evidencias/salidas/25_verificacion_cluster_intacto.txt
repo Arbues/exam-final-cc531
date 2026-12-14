@@ -1,0 +1,24 @@
+### Verificación: el clúster de 3 nodos sigue intacto tras el trabajo en nodo1 — 2026-12-13T19:12:13-05:00
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+Spark Web UI available at http://10.255.255.254:4040
+Spark master: spark://master:7077, Application Id: app-20261213191219-0037
+default
+examen_cc531
+salud_erc
+Time taken: 3.547 seconds, Fetched 3 row(s)
+Time taken: 0.29 seconds
+dim_diagnostico
+dim_establecimiento
+dim_geografia
+dim_paciente
+dim_servicio
+dim_tiempo
+examen_limpio
+fact_examen
+ml_dataset
+stg_examenes
+Time taken: 1.596 seconds, Fetched 10 row(s)
+134606
+Time taken: 7.113 seconds, Fetched 1 row(s)
+Time taken: 0.159 seconds

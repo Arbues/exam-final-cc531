@@ -152,8 +152,8 @@
       {\footnotesize
       \begin{itemize}\setlength{\itemsep}{1pt}
         \item URI: \texttt{hdfs://master:9000} vs.\ \texttt{hdfs://nodo1:9000}
-        \item Metastore: \texttt{:9083} de cada entorno
-        \item Dos ejecutores de 1 GB vs.\ uno de 4 GB
+        \item Metastore propio: \texttt{:9083} en el clúster y \texttt{:9084} en \texttt{nodo1}
+        \item Dos \textit{workers} de 2 GB vs.\ uno de 4 GB, con 8 núcleos en ambos
       \end{itemize}}
     \column{0.48\textwidth}
       {\footnotesize\bfseries\color{tinta}Lo que no cambia}\\[2pt]
