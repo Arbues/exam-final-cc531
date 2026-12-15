@@ -1,24 +1,36 @@
 % ============================================================================
 % Presentación del Examen Final — CC531 A Análisis en Macrodatos 2026-2
-% 20 láminas · 12 minutos de exposición · una lámina por ítem del enunciado
+% Bloques en el orden del enunciado. Cada lámina muestra datos; la explicación
+% está en guion-exposicion.md. Demo en vivo según DEMO.md.
 % Compilar: latexmk -pdf -interaction=nonstopmode presentacion.tex
-% Las cifras que dependen de una ejecución van como \pend{clave}.
 % ============================================================================
 \documentclass[10pt,aspectratio=169,t]{beamer}
 \input{estilo}
 
 \title{Clúster Spark sobre HDFS con Hive Metastore}
-\subtitle{Comparación de rendimiento clúster vs.\ nodo único sobre datos de salud de la PNDA}
-\author{Arbués Enrique Pérez Villanueva \and Sergio Sebastián Pezo Jiménez}
+\author{Arbués Enrique Pérez Villegas \and Sergio Sebastián Pezo Jiménez}
 \institute{CC531 A — Análisis en Macrodatos · UNI, Facultad de Ciencias}
 \date{16 de diciembre de 2026}
 
 \begin{document}
-\input{secciones/01-arquitectura}
-\input{secciones/02-dataset}
-\input{secciones/03-elt}
-\input{secciones/04-consultas}
-\input{secciones/05-rendimiento}
-\input{secciones/06-metricas}
-\input{secciones/07-cierre}
+\input{secciones/01-apertura}
+\section{Implementación del clúster y nodo único}
+\input{secciones/02-implementacion}
+\section{Hive Metastore}
+\input{secciones/03-hive}
+\section{Dataset}
+\input{secciones/04-dataset}
+\section{Web scraping}
+\input{secciones/05-scraping}
+\section{ELT y base de datos lógica}
+\input{secciones/06-elt}
+\section{Consultas de machine learning}
+\input{secciones/08-consultas}
+\section{Resultados}
+\input{secciones/09-resultados}
+\section{Conclusiones}
+\input{secciones/10-conclusiones}
+\appendix
+\section{Anexos}
+\input{secciones/90-anexos}
 \end{document}

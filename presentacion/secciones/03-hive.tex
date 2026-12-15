@@ -1,0 +1,30 @@
+% Lámina 5 · Hive Metastore compartido (figura 7 del informe) · Arbués
+
+\begin{frame}{Hive Metastore compartido}
+  \vspace{10pt}
+  \begin{center}
+  \resizebox{0.86\linewidth}{!}{%
+  \begin{tikzpicture}[font=\footnotesize,
+    caja/.style={draw=tinta!45,rounded corners=3pt,align=center,inner sep=5pt,fill=white},
+    fl/.style={-{Latex[length=2mm]},draw=texto2!80,line width=0.6pt},
+    et/.style={font=\scriptsize,text=texto2,inner sep=2pt,fill=white}]
+    \node[caja,text width=2.6cm] (m)  at (0,2.2)   {\textbf{master}\\ Spark SQL};
+    \node[caja,text width=2.6cm] (s1) at (3.4,2.2) {\textbf{slave1}\\ Spark SQL};
+    \node[caja,text width=2.6cm] (s2) at (6.8,2.2) {\textbf{slave2}\\ Spark SQL};
+    \node[caja,text width=8.8cm,fill=fondo2] (hms) at (3.4,0.6)
+      {\textbf{Hive Metastore 3.1.3} · \ruta{thrift://master:9083}\\
+       \scriptsize Catálogo con \ruta{default} y \ruta{salud_erc} · \textit{warehouse}
+       \ruta{hdfs://master:9000/user/hive/warehouse}};
+    \node[caja,text width=5.2cm] (pg) at (0.6,-1.2)
+      {PostgreSQL 16.16 · :5433\\ \scriptsize Base \ruta{metastore}, 74 tablas (\textit{DBS}, \textit{TBLS},
+       \textit{COLUMNS\_V2}, \textit{SDS}, \textit{PARTITIONS})};
+    \node[caja,text width=4.6cm] (hdfs) at (6.4,-1.2)
+      {HDFS\\ \scriptsize Parquet de las tablas};
+    \draw[fl] (m) -- node[et,left]{thrift} (hms);
+    \draw[fl] (s1) -- (hms);
+    \draw[fl] (s2) -- (hms);
+    \draw[fl] (hms) -- node[et,left]{JDBC} (pg);
+    \draw[fl,dashed] (hms) -- node[et,right]{datos} (hdfs);
+  \end{tikzpicture}}
+  \end{center}
+\end{frame}

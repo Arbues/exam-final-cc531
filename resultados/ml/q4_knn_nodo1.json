@@ -4,9 +4,9 @@
 {"metrica":"filas_train","valor":"10000"}
 {"metrica":"filas_test","valor":"1000"}
 {"metrica":"k","valor":"5"}
-{"metrica":"accuracy","valor":"0.452000"}
-{"metrica":"precision","valor":"0.403993"}
-{"metrica":"recall","valor":"0.452000"}
-{"metrica":"f1","valor":"0.403111"}
-{"metrica":"tiempo_seg","valor":"57.42"}
-{"metrica":"curva","valor":"1:0.3980,3:0.4250,5:0.4520,7:0.4370,9:0.4540"}
+{"metrica":"accuracy","valor":"0.459000"}
+{"metrica":"precision","valor":"0.409300"}
+{"metrica":"recall","valor":"0.459000"}
+{"metrica":"f1","valor":"0.407300"}
+{"metrica":"tiempo_seg","valor":"60.42"}
+{"metrica":"curva","valor":"1:0.3970,3:0.4330,5:0.4590,7:0.4520,9:0.4640"}

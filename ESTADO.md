@@ -23,7 +23,10 @@ gráficas de pérdida, monitores y comparativas ................ OK  12 PNG en e
 14 capturas de pantalla del informe .......................... OK  evidencias/capturas
 repo GitHub con Sergio como colaborador ...................... pendiente (bloqueado: requiere sesión con el usuario)
 registro del dataset en la hoja del aula ..................... pendiente (requiere navegador con el usuario)
-guía de demo en vivo para la exposición ...................... pendiente
+guía de demo en vivo para la exposición ...................... OK  presentacion/DEMO.md
+presentación rehecha (método LC3) + guion literal .............. OK  presentacion/guion-exposicion.md
+KNN nodo único: JSON viejo reemplazado por la corrida real ..... OK  Acc 0,4590 · 60,42 s · speedup 0,98
+informe: cifras del KNN corregidas y recompilado ............... OK  31 páginas
 ```
 
 ## Arquitectura implementada

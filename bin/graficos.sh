@@ -6,4 +6,5 @@ set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$DIR"
 uv run --with matplotlib --with numpy python3 code/graficos.py
+uv run --with matplotlib python3 code/grafico_metricas.py
 echo "gráficas en $DIR/evidencias/graficos/"

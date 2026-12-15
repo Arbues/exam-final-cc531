@@ -55,7 +55,7 @@
     \fill[acento] (current page.south west) rectangle
       ([yshift=1.2pt,xshift=\insertframenumber/\inserttotalframenumber*\paperwidth]current page.south west);
     \node[anchor=south west,font=\scriptsize,text=gris] at ([xshift=9mm,yshift=2.2mm]current page.south west)
-      {Clúster Spark + HDFS · Examen Final CC531};
+      {Examen Final CC531\ifx\insertsection\empty\else\ · \insertsection\fi};
     \node[anchor=south east,font=\scriptsize,text=gris] at ([xshift=-9mm,yshift=2.2mm]current page.south east)
       {\insertframenumber\,/\,\inserttotalframenumber};
   \end{tikzpicture}}
@@ -64,16 +64,16 @@
 % Etiqueta del ítem del enunciado: \chip{ÍTEM 1}{implementación}
 \newcommand{\chip}[2]{\tikz[baseline=(c.base)]\node[fill=acento,text=white,rounded corners=2pt,
   inner xsep=4pt,inner ysep=2.4pt,font=\scriptsize\bfseries] (c) {#1};\hspace{5pt}%
-  {\scriptsize\bfseries\color{texto2}\MakeUppercase{#2}}}
+  {\scriptsize\bfseries\color{texto2}\MakeUppercase{#2}}\hspace{8pt}}
 % Tipo de pregunta.
 \newcommand{\tipo}[1]{\tikz[baseline=(t.base)]\node[fill=fondo2,text=texto2,rounded corners=2pt,
   inner xsep=4pt,inner ysep=3.2pt,font=\scriptsize\bfseries] (t) {\MakeUppercase{#1}};\hspace{6pt}}
 
 % Recuadro de respuesta.
-\newcommand{\respuesta}[1]{%
+\newcommand{\respuesta}[2][IDEA CLAVE]{%
   \par\noindent\begin{tikzpicture}
     \node[fill=acento!9,text width=\linewidth-14pt,inner xsep=7pt,inner ysep=4pt,align=left,
-      font=\small] (r) {{\scriptsize\bfseries\color{acento}RESPUESTA}\quad\textbf{#1}};
+      font=\small] (r) {\textbf{#2}};
     \fill[acento] (r.north west) rectangle ([xshift=2.5pt]r.south west);
   \end{tikzpicture}\par\vspace{3pt}}
 
@@ -107,3 +107,30 @@
 
 % Fila de tabla con la cifra pendiente, alineada.
 \newcommand{\pf}{\hfill}
+
+% ---------------------------------------------------------------- fichas de consulta
+% Misma estructura del LC3: pregunta -> entrada -> código -> salida -> respuesta.
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\tiny,columns=fullflexible,keepspaces=true,
+  backgroundcolor=\color{fondo2},frame=none,xleftmargin=3pt,framexleftmargin=3pt,
+  aboveskip=2pt,belowskip=2pt,keywordstyle=\color{serie1}\bfseries,
+  commentstyle=\color{gris},stringstyle=\color{acento},showstringspaces=false,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1 {Á}{{\'A}}1 {É}{{\'E}}1}
+\lstdefinelanguage{SparkSQL}{morekeywords={CREATE,DATABASE,TABLE,USING,PARQUET,AS,SELECT,FROM,
+  WHERE,CASE,WHEN,THEN,ELSE,END,LOCATION,IF,NOT,EXISTS,LIKE,AND,JOIN,ON,INSERT,OVERWRITE},
+  sensitive=true,morecomment=[l]{--},morestring=[b]'}
+
+% Pregunta en lenguaje natural, arriba de cada ficha.
+\newcommand{\pregunta}[1]{%
+  \par\noindent{\normalsize\itshape #1}\par\vspace{3pt}}
+% Rótulo pequeño de bloque (ENTRADA, CÓDIGO, SALIDA).
+\newcommand{\rotulo}[1]{{\scriptsize\bfseries\color{texto2}#1}\par\vspace{1pt}}
+% Métrica grande en línea.
+\newcommand{\metrica}[2]{\tikz[baseline=(m.base)]\node[tile,inner sep=3pt] (m)
+  {{\large\bfseries\color{serie1}#1}\\[-1pt]{\tiny\color{texto2}#2}};}
+
+% Ruta o identificador en monoespaciado, con guiones bajos literales.
+\newcommand{\ruta}[1]{\texttt{\detokenize{#1}}}
+% Paso numerado para listas de procedimiento.
+\newcommand{\npaso}[1]{\tikz[baseline=(n.base)]\node[circle,fill=serie1,text=white,font=\tiny\bfseries,
+  inner sep=1.4pt,minimum size=3.6mm] (n) {#1};\hspace{4pt}}

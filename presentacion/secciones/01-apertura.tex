@@ -1,0 +1,55 @@
+% Láminas 1-2 · portada y contenido · Arbués
+
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[tinta] (current page.north west) rectangle (current page.south east);
+  \fill[acento] ([yshift=-2.2cm]current page.north west) rectangle ([yshift=-2.28cm]current page.north east);
+  \node[anchor=north west,align=left,text width=13.4cm] at ([xshift=1.1cm,yshift=-1.15cm]current page.north west)
+    {{\scriptsize\bfseries\color{acento}EXAMEN FINAL · CC531 A · ANÁLISIS EN MACRODATOS · UNI}};
+  \node[anchor=north west,align=left,text width=13.6cm] at ([xshift=1.1cm,yshift=-2.85cm]current page.north west)
+    {{\LARGE\bfseries\color{white}Clúster Spark sobre HDFS\\[2pt] con Hive Metastore}\\[7pt]
+     {\normalsize\color{borde}Exámenes de laboratorio de pacientes renales de EsSalud\\
+      procesados en un clúster de tres nodos y en un nodo único}};
+  \node[anchor=south west,align=left,text width=13.6cm] at ([xshift=1.1cm,yshift=0.95cm]current page.south west)
+    {{\small\color{white}Arbués Enrique Pérez Villegas · Sergio Sebastián Pezo Jiménez}\\[3pt]
+     {\scriptsize\color{gris}16 de diciembre de 2026 · Prof.\ Eduardo Yauri Lozano}};
+\end{tikzpicture}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Contenido}
+  \vspace{8pt}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      {\small
+      \begin{tabular}{@{}r@{\hspace{8pt}}l@{}}
+        \textbf{\color{serie1}1} & Implementación del clúster y nodo único \\[5pt]
+        \textbf{\color{serie1}2} & Hive Metastore \\[5pt]
+        \textbf{\color{serie1}3} & Dataset de salud \\[5pt]
+        \textbf{\color{serie1}4} & Web scraping con Spark \\[5pt]
+        \textbf{\color{serie1}5} & ELT y base de datos lógica \\
+      \end{tabular}}
+    \column{0.48\textwidth}
+      {\small
+      \begin{tabular}{@{}r@{\hspace{8pt}}l@{}}
+        \textbf{\color{serie1}6} & Consultas de machine learning \\[5pt]
+        \textbf{\color{serie1}7} & Resultados en clúster y nodo único \\[5pt]
+        \textbf{\color{serie1}8} & Conclusiones \\[5pt]
+        \textbf{\color{serie1}9} & Demostración en vivo \\
+      \end{tabular}}
+  \end{columns}
+  \vspace{18pt}
+  \begin{center}
+  \begin{tikzpicture}[node distance=3.5mm,
+      p/.style={paso,text width=1.75cm,minimum height=1.1cm},
+      pc/.style={pasoclave,text width=1.75cm,minimum height=1.1cm}]
+    \node[p]  (a) {PNDA};
+    \node[pc,right=of a] (b) {Web scraping\\ con Spark};
+    \node[p,right=of b]  (c) {Parquet\\ en HDFS};
+    \node[pc,right=of c] (d) {ELT con\\ Spark SQL};
+    \node[p,right=of d]  (e) {Base lógica\\ salud\_erc};
+    \node[pc,right=of e] (f) {4 modelos\\ de ML};
+    \foreach \x/\y in {a/b,b/c,c/d,d/e,e/f} \draw[flecha] (\x) -- (\y);
+  \end{tikzpicture}
+  \end{center}
+\end{frame}

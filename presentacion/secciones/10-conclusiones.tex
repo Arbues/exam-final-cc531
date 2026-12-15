@@ -1,0 +1,21 @@
+% Lámina 21 · conclusiones · Sergio
+
+\begin{frame}{Conclusiones}
+  \vspace{6pt}
+  \begin{tikzpicture}[x=1cm,y=1cm,
+      ok/.style={circle,fill=aqua,text=white,font=\scriptsize\bfseries,inner sep=1.6pt},
+      t/.style={anchor=west,font=\small,text width=12.4cm}]
+    \foreach \i/\txt in {
+      0/{\textbf{Clúster Spark sobre HDFS} de 3 nodos y \textbf{nodo único} con la misma capacidad},
+      1/{\textbf{Hive Metastore} sobre PostgreSQL con la base lógica salud\_erc},
+      2/{\textbf{Web scraping con Spark} de la PNDA a Parquet en HDFS},
+      3/{\textbf{ELT con Spark SQL} de 139\,161 a 134\,606 filas},
+      4/{\textbf{4 modelos} con las mismas métricas en los dos entornos},
+      5/{\textbf{Speedup cercano a 1} con 60 MB de datos}} {
+      \node[ok] at (0,-0.78*\i) {\checkmark};
+      \node[t] at (0.35,-0.78*\i) {\txt};
+    }
+  \end{tikzpicture}
+  \vfill
+  \begin{center}{\large\bfseries\color{serie1}Demostración en vivo}\end{center}
+\end{frame}

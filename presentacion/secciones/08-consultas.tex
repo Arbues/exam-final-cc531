@@ -1,0 +1,103 @@
+% Láminas 14-18 · las cuatro consultas · Sergio
+% Cada ficha: pregunta, entrada, código, gráfico y dato (método LC3).
+
+\begin{frame}{Las cuatro consultas de machine learning}
+  \vspace{6pt}
+  {\small
+  \begin{tabularx}{\linewidth}{@{}l l X l@{}}
+    \toprule
+    & \encabezado{Tipo} & \encabezado{Pregunta} & \encabezado{Modelo} \\
+    \midrule
+    \textbf{C1} & Regresión     & ¿Qué creatinina tendrá el paciente?                & Perceptrón multicapa \\[3pt]
+    \textbf{C2} & Regresión     & ¿Cuántos días tardará el resultado del laboratorio? & SVM de regresión \\[3pt]
+    \textbf{C3} & Clasificación & ¿En qué estadio de enfermedad renal está?           & Random Forest \\[3pt]
+    \textbf{C4} & Clasificación & ¿Su glucosa es normal, prediabetes o diabetes?      & KNN \\
+    \bottomrule
+  \end{tabularx}}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}[fragile]{C1 · Regresión con perceptrón multicapa}
+  \pregunta{¿Qué creatinina tendrá el paciente?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.38\textwidth}
+      \rotulo{ENTRADA}
+      {\scriptsize Edad, sexo, glucosa, edad del médico, días de demora, año, mes, servicio y departamento
+      $\rightarrow$ \textbf{creatinina (mg/dL)}}\\[5pt]
+\begin{lstlisting}[language=Scala]
+// Red 9-16-1, cada worker calcula el gradiente
+// de su partición y el driver los suma
+val parciales = trainRDD.mapPartitions { ... }
+val (gTotal, lossTotal, nTotal) = parciales.treeReduce { ... }
+W1(k) -= lr * gTotal(k)
+\end{lstlisting}
+      \vspace{4pt}
+      \metrica{3,25}{RMSE mg/dL}\hspace{2pt}\metrica{2,38}{MAE mg/dL}\hspace{2pt}\metrica{0,22}{R²}
+    \column{0.60\textwidth}
+      \includegraphics[width=\linewidth]{../evidencias/graficos/perdida_q1.png}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}[fragile]{C2 · Regresión con máquina de vectores de soporte}
+  \pregunta{¿Cuántos días tardará el resultado del laboratorio?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.38\textwidth}
+      \rotulo{ENTRADA}
+      {\scriptsize Edad, sexo, glucosa, creatinina, edad del médico, año, mes, servicio y departamento
+      $\rightarrow$ \textbf{días entre la muestra y el resultado}}\\[5pt]
+\begin{lstlisting}[language=Scala]
+// SVR lineal, solo penaliza errores mayores que epsilon
+loss += (if (math.abs(r) > epsilon)
+           math.abs(r) - epsilon else 0.0)
+\end{lstlisting}
+      \vspace{4pt}
+      \metrica{1,26}{MAE días}\hspace{2pt}\metrica{3,21}{RMSE días}
+    \column{0.60\textwidth}
+      \includegraphics[width=\linewidth]{../evidencias/graficos/perdida_q2.png}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}[fragile]{C3 · Clasificación con Random Forest}
+  \pregunta{¿En qué estadio renal está el paciente?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.46\textwidth}
+      \rotulo{ENTRADA}
+      {\scriptsize Las mismas variables más la creatinina $\rightarrow$ \textbf{5 estadios} según el código
+      CIE-10 del diagnóstico}\\[5pt]
+\begin{lstlisting}[language=Scala]
+val rf = new RandomForestClassifier()
+  .setLabelCol("label").setFeaturesCol("features")
+  .setNumTrees(100).setMaxDepth(8).setMaxBins(64).setSeed(11)
+  .fit(train)
+\end{lstlisting}
+      \vspace{4pt}
+      \metrica{0,67}{Accuracy}\hspace{2pt}\metrica{0,66}{F1}\hspace{2pt}\metrica{92\,\%}{Aciertos en estadio 5-6}\par
+      \vspace{4pt}
+      \metrica{73\,\%}{Peso de la creatinina}
+    \column{0.50\textwidth}
+      \centering\includegraphics[height=5.3cm]{../evidencias/graficos/matriz_confusion_rf.png}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}[fragile]{C4 · Clasificación con KNN}
+  \pregunta{¿Su glucosa es normal, prediabetes o diabetes?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.38\textwidth}
+      \rotulo{ENTRADA}
+      {\scriptsize Edad, sexo, creatinina, edad del médico y días de demora
+      $\rightarrow$ \textbf{3 clases de glucosa}}\\[5pt]
+\begin{lstlisting}[language=Scala]
+// MLlib no trae KNN, se mide la distancia contra todos
+te.crossJoin(tr).withColumn("d", pow(...) + ...)
+  .withColumn("rank", row_number().over(
+     Window.partitionBy("id_te").orderBy("d", "y_tr")))
+\end{lstlisting}
+      \vspace{4pt}
+      \metrica{0,46}{Accuracy con k = 5}\hspace{2pt}\metrica{0,41}{F1}
+    \column{0.60\textwidth}
+      \includegraphics[width=\linewidth]{../evidencias/graficos/perdida_q4.png}
+  \end{columns}
+\end{frame}

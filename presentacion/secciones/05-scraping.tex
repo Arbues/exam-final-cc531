@@ -1,0 +1,68 @@
+% Láminas · web scraping con Spark: arquitectura, código y resultado · Sergio
+
+\begin{frame}{Web scraping automatizado con Spark}
+  \vspace{6pt}
+  \begin{center}
+  \resizebox{0.97\linewidth}{!}{%
+  \begin{tikzpicture}[font=\scriptsize,
+    caja/.style={draw=tinta!45,line width=0.7pt,rounded corners=3pt,align=center,inner sep=4pt,fill=white},
+    ext/.style={draw=texto2!50,dashed,rounded corners=3pt,align=center,inner sep=4pt,fill=fondo2},
+    hd/.style={draw=acento,line width=0.8pt,rounded corners=3pt,align=center,inner sep=4pt,fill=acento!6},
+    fl/.style={-{Latex[length=1.8mm]},draw=texto2!80,line width=0.6pt},
+    et/.style={font=\tiny,text=texto2,inner sep=1.5pt,fill=white,align=center}]
+
+    \node[ext,text width=3.0cm] (pnda) at (0,1.6)
+      {\textbf{PNDA}\\ datosabiertos.gob.pe\\ API CKAN};
+    \node[caja,text width=3.6cm] (drv) at (4.6,3.0)
+      {\textbf{Driver} · master\\[2pt]
+       1 · package\_list con 3\,652 datasets\\ 2 · Filtro por palabras de salud\\ 313 candidatos};
+    \node[caja,text width=3.6cm] (ex) at (4.6,0.2)
+      {\textbf{Ejecutores} · slave1 y slave2\\[2pt]
+       3 · package\_show en paralelo\\ (mapPartitions)\\
+       4 · Descarga de los 2 CSV\\ (flatMap) y SHA-256};
+    \node[caja,text width=2.6cm] (df) at (8.9,0.2)
+      {\textbf{DataFrame}\\ 139\,161 filas\\ Columnas por nombre};
+    \node[hd,text width=3.0cm] (hdfs) at (8.9,3.0)
+      {\textbf{HDFS}\\ /parquet/pnda\_erc\\ Parquet · 59 particiones\\ por anio\_mes};
+
+    \draw[fl] (drv.west) -- node[et,above,sloped]{HTTP} (pnda.north east);
+    \draw[fl] (ex.west) -- node[et,below,sloped]{HTTP} (pnda.south east);
+    \draw[fl] (drv) -- node[et,right]{candidatos} (ex);
+    \draw[fl] (ex) -- (df);
+    \draw[fl] (df) -- node[et,right]{5 · write.parquet} (hdfs);
+  \end{tikzpicture}}
+  \end{center}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}[fragile]{Web scraping · pasos, código y resultado en HDFS}
+  \vspace{2pt}
+  \begin{center}
+  \begin{tikzpicture}[node distance=3mm,p/.style={paso,text width=2.0cm,minimum height=1.15cm}]
+    \node[p] (a) {\textbf{1 · Listar}\\ 3\,652 datasets\\ del portal};
+    \node[p,right=of a] (b) {\textbf{2 · Consultar}\\ 313 candidatos de salud en paralelo};
+    \node[p,right=of b] (c) {\textbf{3 · Elegir}\\ El de EsSalud\\ por su id};
+    \node[p,right=of c] (d) {\textbf{4 · Leer}\\ Los 2 CSV\\ desde la web};
+    \node[pasoclave,text width=2.0cm,minimum height=1.15cm,right=of d] (e) {\textbf{5 · Guardar}\\ Parquet en HDFS\\ 59 particiones};
+    \foreach \x/\y in {a/b,b/c,c/d,d/e} \draw[flecha] (\x) -- (\y);
+  \end{tikzpicture}
+  \end{center}
+  \vspace{2pt}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.34\textwidth}
+      \vspace{14pt}
+\begin{lstlisting}[language=Python,basicstyle=\ttfamily\fontsize{4.6}{5.6}\selectfont]
+rdd_catalogo = sc.parallelize(
+    candidatos, particiones) \
+  .mapPartitions(consultar_paquetes)
+
+(df.repartition(4, F.col(COL_PARTICION))
+   .write.mode("overwrite")
+   .partitionBy(COL_PARTICION)
+   .parquet(args.salida))
+\end{lstlisting}
+    \column{0.63\textwidth}
+      \rotulo{SALIDA · PARQUET EN HDFS}
+      \includegraphics[width=\linewidth,height=4.25cm,keepaspectratio]{../evidencias/capturas/10-parquet-hdfs.png}
+  \end{columns}
+\end{frame}

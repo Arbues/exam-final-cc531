@@ -1,0 +1,69 @@
+% Láminas · ELT paso a paso, modelo lógico y decisiones sobre los datos · Sergio
+% Las sentencias son extractos literales de code/elt/10_elt_erc.sql.
+
+\newcommand{\sql}[1]{{\ttfamily\tiny #1}}
+
+\begin{frame}{Proceso ELT paso a paso}
+  \vspace{2pt}
+  {\scriptsize
+  \renewcommand{\arraystretch}{1.55}
+  \begin{tabularx}{\linewidth}{@{}l p{2.5cm} X r@{}}
+    \toprule
+    & \encabezado{Paso} & \encabezado{Sentencia en Spark SQL} & \encabezado{Resultado} \\
+    \midrule
+    \npaso{1} & Crear la base lógica &
+      \sql{CREATE DATABASE IF NOT EXISTS salud\_erc LOCATION 'hdfs://127.0.1.11:9000/user/hive/warehouse/salud\_erc.db'} &
+      Base en HDFS \\
+    \npaso{2} & Load &
+      \sql{CREATE TABLE stg\_examenes USING PARQUET AS SELECT * FROM parquet.`hdfs://master:9000/parquet/pnda\_erc`} &
+      139\,161 filas \\
+    \npaso{3} & Transform &
+      \sql{CREATE TABLE examen\_limpio AS SELECT ... CASE WHEN UPPER(PROCEDIMIENTO\_1) LIKE '\%CREATININA\%' THEN RESULTADO\_1 ... END AS creatinina\_mgdl} &
+      139\,161 filas \\
+    \npaso{4} & Modelo dimensional &
+      \sql{CREATE TABLE dim\_tiempo, dim\_geografia, dim\_establecimiento, dim\_diagnostico, dim\_servicio, dim\_paciente · fact\_examen JOIN dim\_diagnostico} &
+      6 dimensiones + hecho \\
+    \npaso{5} & Tabla para ML &
+      \sql{CREATE TABLE ml\_dataset AS SELECT ... FROM fact\_examen WHERE creatinina\_mgdl BETWEEN 0.2 AND 25 AND glucosa\_mgdl BETWEEN 20 AND 600} &
+      134\,606 filas \\
+    \bottomrule
+  \end{tabularx}}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Modelo lógico de la base de datos salud\_erc}
+  \vspace{-2pt}
+  \begin{center}
+  \resizebox{0.97\linewidth}{!}{%
+  \begin{tikzpicture}[font=\tiny,
+    hecho/.style={draw=acento,line width=0.8pt,rounded corners=2pt,align=left,inner sep=3pt,
+                  fill=acento!6,text width=3.5cm},
+    dim/.style={draw=serie1!60,rounded corners=2pt,align=left,inner sep=3pt,fill=serie1!5,text width=2.9cm},
+    fl/.style={draw=texto2!70,line width=0.6pt}]
+    \node[hecho] (h) at (0,0)
+      {{\scriptsize\textbf{fact\_examen}} · una fila por examen\\[2pt]
+       id\_examen (PK)\\
+       id\_tiempo · id\_geografia\\
+       id\_establecimiento · id\_diagnostico\\
+       id\_servicio\\
+       edad\_paciente · sexo\_masculino · edad\_medico\\
+       creatinina\_mgdl · glucosa\_mgdl\\
+       dias\_muestra\_resultado\\
+       estadio · estadio\_num};
+    \node[dim] (t) at (-5.0,1.75) {{\scriptsize\textbf{dim\_tiempo}}\\ id\_tiempo\\ Año, mes, trimestre};
+    \node[dim] (g) at (-5.0,-1.75) {{\scriptsize\textbf{dim\_geografia}}\\ ubigeo\\ Departamento, provincia, distrito};
+    \node[dim] (d) at (5.0,1.75) {{\scriptsize\textbf{dim\_diagnostico}}\\ cod\_diag\\ Diagnóstico, estadio};
+    \node[dim] (e) at (5.0,-1.75) {{\scriptsize\textbf{dim\_establecimiento}}\\ ipress\\ Red, ubigeo};
+    \node[dim] (s) at (0,2.75) {{\scriptsize\textbf{dim\_servicio}}\\ servicio · área · actividad};
+    \node[dim] (p) at (-5.0,0) {{\scriptsize\textbf{dim\_paciente}}\\ id\_paciente\\ Edad, sexo, n\_examenes};
+    \node[dim,draw=acento,fill=white] (ml) at (5.0,0) {{\scriptsize\textbf{ml\_dataset}}\\ 134\,606 filas para los 4 modelos};
+    \draw[fl] (t) -- node[above,sloped]{1:N} (h);
+    \draw[fl] (g) -- node[below,sloped]{1:N} (h);
+    \draw[fl] (d) -- node[above,sloped]{1:N} (h);
+    \draw[fl] (e) -- node[below,sloped]{1:N} (h);
+    \draw[fl] (s) -- node[right]{1:N} (h);
+    \draw[fl,dashed] (p) -- node[above]{agregado} (h);
+    \draw[-{Latex[length=1.6mm]},draw=acento,line width=0.6pt] (h) -- node[above]{filtra} (ml);
+  \end{tikzpicture}}
+  \end{center}
+\end{frame}

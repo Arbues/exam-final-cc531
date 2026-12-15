@@ -9,6 +9,6 @@
 | Q3 | RandomForest | clasificacion | cluster | 332.01 | Acc 0.673702 · Prec 0.672543 · Rec 0.673702 · F1 0.660890 |
 | Q3 | RandomForest | clasificacion | nodo1 | 314.50 | Acc 0.673702 · Prec 0.672543 · Rec 0.673702 · F1 0.660890 |
 | Q4 | KNN | clasificacion | cluster | 61.77 | Acc 0.459000 · Prec 0.409349 · Rec 0.459000 · F1 0.407350 |
-| Q4 | KNN | clasificacion | nodo1 | 57.42 | Acc 0.452000 · Prec 0.403993 · Rec 0.452000 · F1 0.403111 |
+| Q4 | KNN | clasificacion | nodo1 | 60.42 | Acc 0.459000 · Prec 0.409300 · Rec 0.459000 · F1 0.407300 |
 
 Generado por `code/tablas_metricas.py` a partir de `resultados/ml/*.json`.

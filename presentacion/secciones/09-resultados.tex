@@ -1,0 +1,60 @@
+% Láminas 19-20 · métricas y rendimiento en clúster y nodo único · Sergio
+
+\begin{frame}{Métricas en el clúster y en el nodo único}
+  \vspace{-2pt}
+  \begin{center}\includegraphics[width=\linewidth]{../evidencias/graficos/metricas_cluster_vs_nodo1.png}\end{center}
+  \vspace{-4pt}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      {\tiny
+      \begin{tabularx}{\linewidth}{@{}l l X rrrr@{}}
+        \toprule
+        & & & \encabezado{RMSE} & \encabezado{MSE} & \encabezado{MAE} & \encabezado{R²} \\
+        \midrule
+        C1 & Clúster & & 3,2510 & 10,5689 & 2,3812 & 0,2214 \\
+           & Nodo    & & 3,2506 & 10,5665 & 2,3809 & 0,2217 \\
+        C2 & Clúster & & 3,2105 & 10,3073 & 1,2598 & $-$0,0671 \\
+           & Nodo    & & 3,2130 & 10,3235 & 1,2602 & $-$0,0671 \\
+        \bottomrule
+      \end{tabularx}}
+    \column{0.48\textwidth}
+      {\tiny
+      \begin{tabularx}{\linewidth}{@{}l l X rrrr@{}}
+        \toprule
+        & & & \encabezado{Acc.} & \encabezado{Prec.} & \encabezado{Recall} & \encabezado{F1} \\
+        \midrule
+        C3 & Clúster & & 0,6737 & 0,6725 & 0,6737 & 0,6609 \\
+           & Nodo    & & 0,6737 & 0,6725 & 0,6737 & 0,6609 \\
+        C4 & Clúster & & 0,4590 & 0,4093 & 0,4590 & 0,4073 \\
+           & Nodo    & & 0,4590 & 0,4093 & 0,4590 & 0,4073 \\
+        \bottomrule
+      \end{tabularx}}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Tiempos, speedup, CPU y memoria}
+  \vspace{2pt}
+  {\scriptsize
+  \begin{tabularx}{\linewidth}{@{}X rr r rr rr@{}}
+    \toprule
+    & \multicolumn{2}{c}{\encabezado{Tiempo (s)}} & & \multicolumn{2}{c}{\encabezado{CPU media (\%)}} & \multicolumn{2}{c}{\encabezado{RAM Java (MB)}} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+    & \encabezado{Clúster} & \encabezado{Nodo} & \encabezado{Speedup} &
+    \encabezado{Clúster} & \encabezado{Nodo} & \encabezado{Clúster} & \encabezado{Nodo} \\
+    \midrule
+    ELT      & 56,99  & 59,38  & 1,04 & —     & —     & —      & —      \\
+    C1 · MLP & 57,48  & 54,84  & 0,95 & 35,44 & 30,90 & 5\,983 & 6\,382 \\
+    C2 · SVM & 44,79  & 44,76  & 1,00 & 51,26 & 33,04 & 5\,978 & 6\,210 \\
+    C3 · RF  & 332,01 & 314,50 & 0,95 & 20,49 & 17,79 & 6\,870 & 7\,543 \\
+    C4 · KNN & 61,77  & 60,42  & 0,98 & 33,31 & 28,18 & 6\,364 & 6\,206 \\
+    \bottomrule
+  \end{tabularx}}
+  \vspace{4pt}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.50\textwidth}
+      \includegraphics[width=\linewidth]{../evidencias/graficos/speedup.png}
+    \column{0.47\textwidth}
+      \nota{Speedup $S = T_{\text{nodo}} / T_{\text{clúster}}$}
+  \end{columns}
+\end{frame}

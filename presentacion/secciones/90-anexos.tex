@@ -1,0 +1,90 @@
+% Anexos · solo se abren si el profesor pregunta. No cuentan en los 12 minutos.
+
+\begin{frame}{Anexos}
+  \vspace{8pt}
+  {\small
+  \begin{tabular}{@{}l l@{}}
+    \textbf{A1} & Monitor htop durante una corrida en el clúster \\[3pt]
+    \textbf{A2} & CPU por núcleo y memoria de la C1 en los dos entornos \\[3pt]
+    \textbf{A3} & Tiempo de cada consulta en los dos entornos \\[3pt]
+    \textbf{A4} & Error de entrenamiento del Random Forest \\[3pt]
+    \textbf{A5} & Entrada y salida de la consulta C1 \\[3pt]
+    \textbf{A6} & Comandos para levantar todo \\[3pt]
+    \textbf{A7} & Referencias \\
+  \end{tabular}}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Anexo A1 · Monitor htop durante una corrida en el clúster}
+  \begin{center}\includegraphics[height=6.4cm]{../evidencias/capturas/12-htop.png}\end{center}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Anexo A2 · CPU por núcleo y memoria de la C1}
+  \vspace{4pt}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.49\textwidth}
+      \includegraphics[width=\linewidth]{../evidencias/graficos/monitor_mlp_cluster.png}
+    \column{0.49\textwidth}
+      \includegraphics[width=\linewidth]{../evidencias/graficos/monitor_mlp_nodo1.png}
+  \end{columns}
+  \vspace{6pt}
+  \nota{Línea azul con la CPU media de los 16 núcleos · líneas grises con cada núcleo · línea roja con la memoria de Java}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Anexo A3 · Tiempo de cada consulta en los dos entornos}
+  \begin{center}\includegraphics[width=0.92\linewidth]{../evidencias/graficos/tiempos_cluster_vs_nodo1.png}\end{center}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Anexo A4 · Error de entrenamiento del Random Forest}
+  \begin{center}\includegraphics[height=6.2cm]{../evidencias/graficos/perdida_q3.png}\end{center}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Anexo A5 · Entrada y salida de la consulta C1}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.49\textwidth}
+      \rotulo{ENTRADA · FILAS DE ml\_dataset}
+      \includegraphics[width=\linewidth]{../evidencias/capturas/13-c1-input.png}
+    \column{0.49\textwidth}
+      \rotulo{SALIDA · CREATININA REAL Y PREDICHA}
+      \includegraphics[width=\linewidth]{../evidencias/capturas/14-c1-output.png}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}[fragile]{Anexo A6 · Comandos para levantar todo}
+  \vspace{2pt}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\scriptsize]
+bash cluster/bin/cluster.sh up all                 # clúster + nodo único
+bash hive/bin/hms.sh start                         # metastore del clúster  :9083
+bash hive/bin/hms_nodo1.sh start                   # metastore del nodo     :9084
+bash cluster/bin/cluster.sh nodo master spark-submit \
+  --master spark://master:7077 code/scraping/scraping_pnda.py   # PNDA -> Parquet
+bash code/elt/run_elt.sh                           # ELT -> salud_erc.db
+bash code/ml/run_modelo.sh 10_mlp_regresion.scala cluster
+bash code/ml/run_modelo.sh 10_mlp_regresion.scala nodo1
+\end{lstlisting}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Anexo A7 · Referencias}
+  \vspace{4pt}
+  {\scriptsize
+  \begin{itemize}\setlength\itemsep{5pt}
+    \item EsSalud (2024). \emph{Exámenes de Laboratorio de Consulta Externa de Pacientes Diagnosticados con
+      Patologías Relacionadas a Enfermedad Renal}. Plataforma Nacional de Datos Abiertos. Publicado el
+      31/05/2024, licencia ODC-BY.
+    \item EsSalud (2024). \emph{EsSalud publica datos abiertos sobre exámenes de laboratorio relacionados a
+      enfermedades crónicas}. Nota de prensa, gob.pe.
+    \item KDIGO CKD Work Group (2024). \emph{KDIGO 2024 Clinical Practice Guideline for the Evaluation and
+      Management of Chronic Kidney Disease}. Kidney International, 105(4S), S117--S314.
+    \item Levey, A. S. et al.\ (2009). A new equation to estimate glomerular filtration rate.
+      \emph{Annals of Internal Medicine}, 150(9), 604--612.
+    \item Tangri, N. et al.\ (2011). A predictive model for progression of chronic kidney disease to kidney
+      failure. \emph{JAMA}, 305(15), 1553--1559.
+    \item Apache Software Foundation. Documentación de Spark 3.5, Hadoop 3.3.6 y Hive 3.1.3.
+  \end{itemize}}
+\end{frame}
