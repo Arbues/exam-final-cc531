@@ -45,7 +45,8 @@ bash cluster/bin/cluster.sh status
 bash hive/bin/hms.sh start
 
 # 3. extracción automatizada desde la PNDA -> Parquet en HDFS
-bash code/scraping/run_scraping.sh
+bash cluster/bin/cluster.sh nodo master spark-submit --master spark://master:7077 \
+  --executor-memory 1g --total-executor-cores 4 code/scraping/scraping_pnda.py
 
 # 4. ELT: base de datos lógica + modelo dimensional + tabla de ML
 bash code/elt/run_elt.sh
@@ -57,6 +58,10 @@ bash code/ml/run_modelo.sh 30_rf_clasificacion.scala cluster
 bash code/ml/run_modelo.sh 40_knn_clasificacion.scala cluster
 bash cluster/bin/cluster.sh up nodo1
 bash code/ml/run_modelo.sh 10_mlp_regresion.scala nodo1   # idem para el resto
+
+# 6. tablas y gráficas (bin/graficos.sh usa uv sin tocar el python del sistema)
+python3 code/tablas_metricas.py
+bash bin/graficos.sh
 ```
 
 El detalle de estado, cifras y decisiones está en `ESTADO.md`.

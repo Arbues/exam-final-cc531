@@ -11,6 +11,7 @@ code/elt/.generado/
 __pycache__/
 # Datos temporales y resultados regenerables
 resultados/monitor_*.csv
+*.crc
 evidencias/salidas/*.tmp
 # LaTeX auxiliares
 informe/*.aux

@@ -64,22 +64,43 @@ detiene() {
     esac ) || true
 }
 
+# Cliente HDFS dentro del namespace de un nodo del clúster (resuelve master/slaveN)
+hdfs_master() {
+  ( entorno_nodo master; en_nodo master hdfs "$@" )
+}
+
 espera_safemode() {
-  ( entorno_nodo master
-    for _ in $(seq 1 40); do
-      hdfs dfsadmin -safemode get 2>/dev/null | grep -q 'OFF' && return 0
-      sleep 2
-    done
-    hdfs dfsadmin -safemode wait >/dev/null 2>&1 || true )
+  for _ in $(seq 1 40); do
+    hdfs_master dfsadmin -safemode get 2>/dev/null | grep -q 'OFF' && return 0
+    sleep 2
+  done
+  hdfs_master dfsadmin -safemode wait >/dev/null 2>&1 || true
 }
 
 prepara_hdfs() {
-  ( entorno_nodo master
-    hdfs dfs -mkdir -p /user/arbues /user/hive/warehouse /spark-logs /tmp/hive /datos /parquet >/dev/null 2>&1 || true
-    hdfs dfs -chmod -R 777 /user /spark-logs /tmp /datos /parquet >/dev/null 2>&1 || true )
+  hdfs_master dfs -mkdir -p /user/arbues /user/hive/warehouse /spark-logs /tmp/hive /datos /parquet >/dev/null 2>&1 || true
+  hdfs_master dfs -chmod -R 777 /user /spark-logs /tmp /datos /parquet >/dev/null 2>&1 || true
+}
+
+# Borra pid files cuyo proceso ya no existe (o fue reutilizado por otro proceso
+# tras un reinicio de WSL). Sin esto, hdfs/spark --daemon start se niega a
+# arrancar porque el PID del pidfile viejo está vivo y pertenece a otro programa.
+limpia_pids_viejos() {
+  local nd="$1" f pid
+  for f in "$nd"/pid/*.pid; do
+    [[ -e "$f" ]] || continue
+    pid="$(cat "$f" 2>/dev/null || true)"
+    if [[ "$pid" =~ ^[0-9]+$ ]] && [[ -r "/proc/$pid/cmdline" ]] && tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null | grep -qF "$nd/"; then
+      continue
+    fi
+    rm -f "$f"
+  done
 }
 
 arriba_cluster() {
+  limpia_pids_viejos "$(nodo_dir master)"
+  limpia_pids_viejos "$(nodo_dir slave1)"
+  limpia_pids_viejos "$(nodo_dir slave2)"
   arranca_hdfs master namenode
   sleep 4
   arranca_hdfs master secondarynamenode
@@ -120,32 +141,40 @@ entorno_nodo1() {
   mkdir -p "$HADOOP_LOG_DIR" "$SPARK_LOG_DIR" "$SPARK_LOCAL_DIRS" "$HADOOP_TMP" "$ND/pid"
 }
 
+# Cliente HDFS dentro del namespace de nodo1 (allí resuelven nodo1 y master)
+hdfs_nodo1() {
+  ( entorno_nodo1; en_nodo nodo1 hdfs "$@" )
+}
+
 arriba_nodo1() {
+  limpia_pids_viejos "$EXAM_DIR/nodo_unico"
   ( entorno_nodo1
+    # cada en_nodo hace exec: debe ir en su propio subshell para que el
+    # arranque continúe con el siguiente daemon
     if puerto_arriba "$NU_IP" 9000; then log "NameNode de nodo1 ya está arriba"
-    else en_nodo nodo1 hdfs --daemon start namenode; sleep 5; fi
+    else ( en_nodo nodo1 hdfs --daemon start namenode ); sleep 5; fi
     if puerto_arriba "$NU_IP" 9966; then log "DataNode de nodo1 ya está arriba"
-    else en_nodo nodo1 hdfs --daemon start datanode; sleep 3; fi
+    else ( en_nodo nodo1 hdfs --daemon start datanode ); sleep 3; fi
     for _ in $(seq 1 30); do
-      hdfs dfsadmin -safemode get 2>/dev/null | grep -q OFF && break; sleep 2
+      hdfs_nodo1 dfsadmin -safemode get 2>/dev/null | grep -q OFF && break; sleep 2
     done
-    hdfs dfsadmin -safemode wait >/dev/null 2>&1 || true
-    hdfs dfs -mkdir -p /user/hive/warehouse /spark-logs /tmp/hive /datos /parquet >/dev/null 2>&1 || true
-    hdfs dfs -chmod -R 777 /user /spark-logs /tmp /datos /parquet >/dev/null 2>&1 || true
+    hdfs_nodo1 dfsadmin -safemode wait >/dev/null 2>&1 || true
+    hdfs_nodo1 dfs -mkdir -p /user/hive/warehouse /spark-logs /tmp/hive /datos /parquet >/dev/null 2>&1 || true
+    hdfs_nodo1 dfs -chmod -R 777 /user /spark-logs /tmp /datos /parquet >/dev/null 2>&1 || true
     if ! puerto_arriba "$NU_IP" 7077; then
-      en_nodo nodo1 "$SPARK_HOME/sbin/start-master.sh" --host "$NU_IP" --port 7077 --webui-port 8085; sleep 3
+      ( en_nodo nodo1 "$SPARK_HOME/sbin/start-master.sh" --host "$NU_IP" --port 7077 --webui-port 8085 ); sleep 3
     fi
     if ! puerto_arriba "$NU_IP" 7078; then
-      en_nodo nodo1 "$SPARK_HOME/sbin/start-worker.sh" "$NU_SPARK_URI" --host "$NU_IP" --port 7078 --webui-port 8086; sleep 4
+      ( en_nodo nodo1 "$SPARK_HOME/sbin/start-worker.sh" "$NU_SPARK_URI" --host "$NU_IP" --port 7078 --webui-port 8086 ); sleep 4
     fi )
 }
 
 abajo_nodo1() {
   ( entorno_nodo1
-    en_nodo nodo1 "$SPARK_HOME/sbin/stop-worker.sh" || true
-    en_nodo nodo1 "$SPARK_HOME/sbin/stop-master.sh" || true
-    en_nodo nodo1 hdfs --daemon stop datanode || true
-    en_nodo nodo1 hdfs --daemon stop namenode || true )
+    ( en_nodo nodo1 "$SPARK_HOME/sbin/stop-worker.sh" ) || true
+    ( en_nodo nodo1 "$SPARK_HOME/sbin/stop-master.sh" ) || true
+    ( en_nodo nodo1 hdfs --daemon stop datanode ) || true
+    ( en_nodo nodo1 hdfs --daemon stop namenode ) || true )
 }
 
 estado() {

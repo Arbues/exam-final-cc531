@@ -149,6 +149,8 @@ añadió un alias en `nodo_unico/etc/hosts` para que ese URI apunte al **NameNod
 ```
 
 Así los resultados de nodo1 quedan en `hdfs://nodo1:9000/resultados/ml/` sin tocar el código Scala.
+`cluster/bin/generar-conf.sh` vuelve a escribir ese alias cada vez que regenera la configuración
+(las dos líneas apuntan a `127.0.2.11`: `nodo1` y `master`).
 Primer intento sin el alias: el modelo entrenó bien pero el volcado del JSON falló con
 `java.net.UnknownHostException: master` (no se reescribió ningún `.scala`).
 

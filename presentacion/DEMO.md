@@ -19,7 +19,7 @@ cd /home/arbues/macrodatos/exam_final
 
 ## 1. Antes de entrar al aula (30 minutos antes)
 
-Si WSL se reinició, todos los daemons se apagaron. Levanta todo en este orden:
+Si WSL se reinició, todos los daemons se apagaron. Levanta todo en este orden (el arranque completo tarda unos minutos: espera a que HDFS salga de modo seguro y suben 11 daemons):
 
 ```bash
 bash cluster/bin/cluster.sh up all        # HDFS + Spark del clúster y del nodo único
@@ -69,9 +69,10 @@ Si algo falla, todavía hay tiempo de arreglarlo.
 
 Sube el tamaño de letra de las terminales (`Ctrl` + `+`) para que se lea desde el fondo del aula.
 
-**Importante:** deja el clúster **encendido** también cuando corras el nodo único. Los scripts de ML guardan su
-JSON de resultados en `hdfs://master:9000/resultados/ml/`, incluso cuando corren en `nodo1`. Si el clúster está
-apagado, la corrida del nodo único falla al final.
+**Importante:** el nodo único es independiente del clúster. Sus scripts de ML escriben el JSON de
+resultados en `hdfs://master:9000/resultados/ml/`, pero dentro de nodo1 `master` es un alias de
+`127.0.2.11` (`nodo_unico/etc/hosts`, lo genera `cluster/bin/generar-conf.sh`), así que el JSON cae en
+el HDFS propio del nodo único y el clúster no necesita estar encendido para esa corrida.
 
 ---
 
@@ -151,7 +152,7 @@ Muestra las métricas:
 grep -h "MLP_regresion\|TIEMPO_SEG" evidencias/salidas/10_mlp_regresion_cluster.txt
 ```
 
-Esperado (la última cifra puede variar ligeramente):
+Esperado (la última cifra puede variar ligeramente; el RMSE ronda 3,25, por ejemplo 3,2510 o 3,2506):
 
 ```
 [Q1] MLP_regresion rmse=3.2510 mse=10.5689 mae=2.3812 r2=0.2214
@@ -201,7 +202,7 @@ print('workers vivos:', d.get('aliveworkers'), '| núcleos usados:', d.get('core
 grep -h "MLP_regresion\|TIEMPO_SEG" evidencias/salidas/10_mlp_regresion_cluster.txt evidencias/salidas/10_mlp_regresion_nodo1.txt
 ```
 
-Esperado: RMSE prácticamente igual (3,2510 y 3,2506) y tiempos parecidos (alrededor de 57 s y 55 s).
+Esperado: RMSE prácticamente igual (alrededor de 3,25 en ambos) y tiempos parecidos (alrededor de 57 s y 55 s).
 
 > **Di:** «Comparemos. El error es prácticamente igual en los dos entornos, tres coma veinticinco, y el
 > tiempo también: cincuenta y siete segundos en el clúster y cincuenta y cinco en el nodo único. Es lo mismo
@@ -237,7 +238,7 @@ cat evidencias/salidas/24_recursos_entornos.txt
 | HDFS tarda en salir de modo seguro tras arrancar | Esperar; `cluster.sh up` ya espera hasta 80 s. |
 | La consulta falla al leer `salud_erc.ml_dataset` | Falta un metastore: `bash hive/bin/hms.sh status` y `bash hive/bin/hms_nodo1.sh status`; arrancar el que falte. |
 | `hms_nodo1.sh start` falla | Requiere PostgreSQL arriba: primero `bash hive/bin/hms.sh start`. |
-| La corrida del nodo único falla al final, al escribir el JSON | El clúster está apagado: el JSON se guarda en `hdfs://master:9000`. Levantar el clúster. |
+| La corrida del nodo único falla al final, al escribir el JSON | Falta el alias `master` en `nodo_unico/etc/hosts`: `bash cluster/bin/generar-conf.sh` lo regenera (debe apuntar a `127.0.2.11`). |
 | Daemons a medias tras una corrida cortada | `bash cluster/bin/cluster.sh down all` y luego `up all`. |
 | `curl` no responde | Verificar el estado con `cluster.sh status`; el Master del clúster está en `127.0.1.11:8080` y el del nodo único en `127.0.2.11:8085`. |
 

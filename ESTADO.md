@@ -1,4 +1,4 @@
-# ESTADO — Examen Final CC531 (13-dic-2026)
+# ESTADO — Examen Final CC531 (16-dic-2026)
 
 Enunciado: `material/Finalcc531_262.pdf` · Entrega **16-dic-2026 20:00** · Exposición 12 min.
 Integrantes: Pezo Sergio · Pérez Arbués.
@@ -14,19 +14,20 @@ base de datos lógica salud_erc + modelo dimensional en HDFS .... OK  code/elt/1
 ml_dataset (filas útiles para ML) ............................. OK  134 606 filas
 Q1 MLP regresión (clúster) .................................... OK  RMSE 3,251 · R² 0,221
 Q2 SVR regresión (clúster) .................................... OK  RMSE 3,211 · R² -0,067
-Q3 Random Forest clasificación (clúster) ...................... OK  Acc 0,6737 · F1 0,6609
-Q4 KNN clasificación (clúster) ................................ OK  Acc 0,4530 · F1 0,4035
+Q3 Random Forest clasificación (clúster) ....................... OK  Acc 0,6737 · F1 0,6609
+Q4 KNN clasificación (clúster) ................................ OK  Acc 0,4590 · F1 0,4074
 web scraping con Spark -> Parquet en HDFS ..................... OK  /parquet/pnda_erc · 139 161 filas
 nodo único: Hive Metastore propio + ELT + 4 modelos ........... OK  9084 · 134 606 filas · speedup 0,95-1,04
-informe LaTeX + presentación Beamer .......................... OK  30 páginas · 21 láminas · 0 marcadores
-gráficas de pérdida, monitores y comparativas ................ OK  12 PNG en evidencias/graficos
+informe LaTeX + presentación Beamer .......................... OK  31 páginas · 26 láminas · 0 marcadores
+gráficas de pérdida, monitores y comparativas ................ OK  17 PNG en evidencias/graficos
 14 capturas de pantalla del informe .......................... OK  evidencias/capturas
-repo GitHub con Sergio como colaborador ...................... pendiente (bloqueado: requiere sesión con el usuario)
+repo GitHub con Sergio como colaborador ...................... OK  thsergitox con permiso write
 registro del dataset en la hoja del aula ..................... pendiente (requiere navegador con el usuario)
 guía de demo en vivo para la exposición ...................... OK  presentacion/DEMO.md
 presentación rehecha (método LC3) + guion literal .............. OK  presentacion/guion-exposicion.md
 KNN nodo único: JSON viejo reemplazado por la corrida real ..... OK  Acc 0,4590 · 60,42 s · speedup 0,98
 informe: cifras del KNN corregidas y recompilado ............... OK  31 páginas
+demo ensayada de punta a punta (16-dic) ....................... OK  up all -> 11 daemons UP · catálogos 134606 · C1 cluster y nodo1 OK
 ```
 
 ## Arquitectura implementada
@@ -74,9 +75,13 @@ Versiones de la guía del curso: Hadoop 3.3.6 y Spark 3.5.8, Java 11.
   glucemia derivada (Q4).
 - **Extracción de exámenes por nombre del procedimiento**: en el dataset la
   pareja (PROCEDIMIENTO_i, RESULTADO_i) no está ordenada de forma fija.
+- **Alias `master` dentro de nodo1**: los `.scala` escriben el JSON de resultados en
+  `hdfs://master:9000/resultados/ml/`; en `nodo_unico/etc/hosts` `master` resuelve a
+  `127.0.2.11` (generado por `cluster/bin/generar-conf.sh`), así que en el nodo único
+  cae en su HDFS propio sin tocar los `.scala` (ver `docs/04-nodo-unico.md` §3.3).
 
 ## Qué falta
 
-Ver `docs/90-pendientes-informe.md` (lo mantiene el subagente del informe).
-Los tres bloqueantes externos son: corridas de Q3/Q4 en ambos entornos,
-scraping a Parquet y el repo en GitHub con el colaborador.
+Solo el registro del dataset en la hoja del aula (externo, requiere navegador con el
+usuario). El resto está cerrado; el detalle de los datos no medidos y la verificación
+de las compilaciones está en `docs/90-pendientes-informe.md`.

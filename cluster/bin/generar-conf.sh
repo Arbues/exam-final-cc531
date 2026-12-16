@@ -31,6 +31,9 @@ genera_nodo() {
       for f in "${NODOS[@]}"; do IFS='|' read -r nn nip _ <<<"$f"; echo "$nip $nn"; done
     else
       echo "$ip nodo1"
+      # alias documentado en docs/04-nodo-unico.md §3.3: los .scala escriben el
+      # resumen en hdfs://master:9000/... y en nodo1 debe caer en su propio HDFS
+      echo "$ip master"
     fi
   } > "$nd/etc/hosts"
 

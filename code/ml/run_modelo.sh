@@ -35,7 +35,7 @@ bash "$CL" nodo "$NODO" env ENTORNO="$ENTORNO" spark-shell \
      --driver-memory 2g --conf spark.ui.showConsoleProgress=false \
      -i "$DIR/code/ml/$SCRIPT" 2>&1 \
   | grep -viE '^([0-9]{2}/[0-9]{2}/[0-9]{2}|WARN |INFO |log4j)' >> "$SALIDA"
-CODIGO=$?
+CODIGO=${PIPESTATUS[0]}
 set -e
 
 FIN=$(date +%s.%N)
