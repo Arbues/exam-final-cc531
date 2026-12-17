@@ -73,8 +73,12 @@ die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
 detectar_hadoop() {
   local c
-  for c in "${HADOOP_HOME:-}" "$DESCARGAS/hadoop-3.3.6" "$EXAM_DIR/cluster/hadoop-3.3.6" \
-           "$EXAM_DIR/cluster/hadoop" "/home/$USER/macrodatos/hadoop"; do
+  # Primero el Hadoop del proyecto (.descargas/hadoop-3.3.6). Un HADOOP_HOME
+  # exportado en .bashrc (p. ej. ~/macrodatos/hadoop 3.3.0) trae un Guava
+  # incompatible con Hive 3.1.3 y rompe schematool con NoSuchMethodError.
+  for c in "$DESCARGAS/hadoop-3.3.6" "$EXAM_DIR/cluster/hadoop-3.3.6" \
+           "$EXAM_DIR/cluster/hadoop" "${HADOOP_HOME:-}" \
+           "/home/$USER/macrodatos/hadoop"; do
     if [[ -n "$c" && -x "$c/bin/hadoop" ]]; then echo "$c"; return 0; fi
   done
   return 1
